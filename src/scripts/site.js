@@ -161,8 +161,26 @@ if (!still) {
         });
     });
 
+    // The four objects play their 3D loop while on screen. The frames load only when the cards come near.
+    const near = new IntersectionObserver((list) => list.forEach(async ({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        near.unobserve(target);
+        const frames = new Image();
+        frames.src = target.firstElementChild.src.replace('.webp', '-move.webp');
+        try {
+            await frames.decode();
+        } catch {
+            return; // the still picture stays
+        }
+        target.style.backgroundImage = `url(${frames.src})`;
+        target.classList.add('moving');
+        target.replaceChildren();
+        swim.observe(target);
+    }), { rootMargin: '300px' });
+    document.querySelectorAll('.thing i').forEach((thing) => near.observe(thing));
+
     // The four objects drop onto their cards.
-    const things = [...document.querySelectorAll('.check img')].filter(below);
+    const things = [...document.querySelectorAll('.check .thing')].filter(below);
     if (things.length) {
         gsap.set(things, { opacity: 0, y: -90, rotation: (i) => (i % 2 ? 16 : -16) });
         ScrollTrigger.batch(things, { start: 'top 88%', once: true, onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, rotation: 0, duration: 0.9, ease: 'bounce.out', stagger: 0.12, clearProps: 'transform,opacity' }) });

@@ -1,10 +1,14 @@
 ---
-/** The four things every review looks at. The pictures are rendered from the same 3D kit as Ah Ba. */
+/**
+ * The four things every review looks at. The objects are rendered from the same 3D kit as Ah Ba.
+ * {art}.webp is the still; {art}-move.webp holds 48 frames (8 across, 6 down) that site.js starts on screen.
+ * size: width and height on desktop, then on phones, in whole pixels so frames never wobble.
+ */
 const CHECKS = [
-    { art: 'licence', w: 241, h: 330, title: 'Licence records', href: '/guide/verify-online-casino-licence', tone: 'mint' },
-    { art: 'bonus', w: 303, h: 330, title: 'Bonus terms', href: '/bonus', tone: 'gold' },
-    { art: 'myr', w: 285, h: 330, title: 'MYR payment options', href: '/best-online-casino-malaysia-ringgit', tone: 'sky' },
-    { art: 'withdraw', w: 271, h: 330, title: 'Withdrawal rules', href: '/guide/online-casino-withdrawal-guide-malaysia', tone: 'peach' },
+    { art: 'licence', size: [138, 171, 110, 136], title: 'Licence records', href: '/guide/verify-online-casino-licence', tone: 'mint' },
+    { art: 'bonus', size: [146, 193, 116, 154], title: 'Bonus terms', href: '/bonus', tone: 'gold' },
+    { art: 'myr', size: [132, 151, 105, 121], title: 'MYR payment options', href: '/best-online-casino-malaysia-ringgit', tone: 'sky' },
+    { art: 'withdraw', size: [132, 159, 105, 127], title: 'Withdrawal rules', href: '/guide/online-casino-withdrawal-guide-malaysia', tone: 'peach' },
 ];
 ---
 <section class="wrap checks" aria-labelledby="checks-h">
@@ -16,7 +20,7 @@ const CHECKS = [
         {CHECKS.map((c) => (
             <li>
                 <a class={`check ${c.tone}`} href={c.href}>
-                    <img src={`/assets/img/aba/things/${c.art}.webp`} alt="" width={c.w} height={c.h} decoding="async">
+                    <span class="thing"><i style={`--w:${c.size[0]}px;--h:${c.size[1]}px;--pw:${c.size[2]}px;--ph:${c.size[3]}px`}><img src={`/assets/img/aba/things/${c.art}.webp`} alt="" width={c.size[0]} height={c.size[1]} decoding="async"></i></span>
                     <span>{c.title}</span>
                 </a>
             </li>
