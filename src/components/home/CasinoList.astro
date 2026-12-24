@@ -38,8 +38,11 @@ const filters = [
     </div>
     <div class="wall">
         <div class="wall__top">
-            <div class="filters" role="group" aria-label="Filter by licence status">
-                {filters.map((f) => <button type="button" data-filter={f.key} aria-pressed={f.key === 'all' ? 'true' : 'false'}>{f.label} <span>{f.n}</span></button>)}
+            <div class="dock" role="group" aria-label="Filter by licence status">
+                <div class="dock__row">
+                    <i class="dock__glide" aria-hidden="true"></i>
+                    {filters.map((f) => <button type="button" data-filter={f.key} aria-pressed={f.key === 'all' ? 'true' : 'false'}><b class={LICENCE_STATUS[f.key]?.tone}>{f.n}</b><span>{f.key === 'all' ? 'All casinos' : f.label}</span></button>)}
+                </div>
             </div>
             <p id="wall-hint">Casino reviews, in alphabetical order. Pick a logo for a short summary.</p>
         </div>

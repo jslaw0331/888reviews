@@ -104,12 +104,28 @@ document.querySelectorAll('.stars, .logos').forEach((list) => {
     });
 });
 
+// The gold marker stretches towards the picked filter, then settles on it.
+const glide = document.querySelector('.dock__glide');
+function moveGlide() {
+    const on = buttons.find((b) => b.getAttribute('aria-pressed') === 'true');
+    if (!glide || !on) return;
+    const left = on.offsetLeft;
+    glide.classList.toggle('right', left > glide.offsetLeft);
+    glide.classList.toggle('left', left < glide.offsetLeft);
+    glide.style.left = `${left}px`;
+    glide.style.right = `${on.parentElement.offsetWidth - left - on.offsetWidth}px`;
+}
+if (glide) new ResizeObserver(moveGlide).observe(glide.parentElement);
+
 buttons.forEach((button) => {
     button.addEventListener('click', () => {
         // Logos still waiting for their scroll entrance must not stay invisible.
         tiles.forEach((tile) => tile.removeAttribute('style'));
         const before = new Map(tiles.map((tile) => [tile, tile.hidden ? null : tile.getBoundingClientRect()]));
         buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        moveGlide();
+        const dock = button.closest('.dock');
+        dock.scrollTo({ left: button.offsetLeft - (dock.clientWidth - button.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
         tiles.forEach((tile) => {
             tile.hidden = button.dataset.filter !== 'all' && tile.dataset.status !== button.dataset.filter;
         });
