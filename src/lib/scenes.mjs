@@ -930,6 +930,36 @@ function popups(id, html, art) {
     return `<section${id} class="sc popups"><div class="txt">${html}</div><div class="popups__show"><div class="popups__ab" aria-hidden="true">${pose(art)}</div><div class="phone"><div class="phone__screen"><p class="popups__done" role="status"></p></div>${asks.map(([name, ask], i) => `<div class="popup p${i}">${thing(`app-${name}`)}<p>This app asks to <b>${ask}</b></p><button type="button">Close it</button></div>`).join('')}</div></div></section>`;
 }
 
+/** The wallets of a table as cards in an open wallet. A card comes out of its pocket when a visitor asks for it; ewallet.js. */
+const PURSE = { "Touch 'n Go eWallet": 'ew-tap', DuitNow: 'pay-route', GrabPay: 'ew-car', ShopeePay: 'ew-bag', Boost: 'news-rocket', 'Skrill, Neteller, AstroPay': 'ew-globe' };
+function purse(id, x, art) {
+    const { heads, rows, before, after } = gridOf(x);
+    const slots = rows.map(([name, good, check], i) => {
+        if (!PURSE[name]) throw new Error(`No card for ${name}`);
+        return `<li class="slot"><div class="wcard c${i}"><i aria-hidden="true">${thing(PURSE[name])}</i><button type="button" aria-expanded="false" aria-controls="wcard-${i}">${name}</button><dl id="wcard-${i}"><div><dt>${heads[1]}</dt><dd>${good}</dd></div><div><dt>${heads[2]}</dt><dd>${check}</dd></div></dl></div><i class="slot__pocket" aria-hidden="true"></i></li>`;
+    });
+    return `<section${id} class="sc purse"><noscript><style>.slot__pocket{display:none}.purse .slot{height:auto}.purse .wcard{position:static}.purse .wcard dl{visibility:visible}</style></noscript><div class="perch"><div class="txt">${before}</div>${pose(art)}</div><ul class="purse__in">${slots.join('')}</ul>${after.map((el) => x.$.html(el)).join('')}</section>`;
+}
+
+/** A table with one row and no figures in it yet: a receipt that is still waiting for them. */
+function receipt(id, x, art) {
+    const { heads, rows, before, after } = gridOf(x);
+    if (rows.length !== 1 || rows[0].some((cell) => cell !== 'Not yet verified')) throw new Error('The empty receipt is only for a list with nothing verified yet');
+    return `<section${id} class="sc receipt"><div class="txt">${before}<div class="receipt__ab" aria-hidden="true">${pose(art)}</div></div><div class="receipt__out"><dl>${rows[0].map((cell, i) => `<div><dt>${heads[i]}</dt><dd>${cell}</dd></div>`).join('')}</dl></div>${after.map((el) => x.$.html(el)).join('')}</section>`;
+}
+
+/** The three steps of a deposit beside a phone to practise them on. The wallet asks for more than was typed, which is the point of step three. */
+function deposit(id, x, art) {
+    const { intro, parts, tail } = headed(x);
+    if (parts.length !== 3 || !parts[2].includes('check the amount before confirming')) throw new Error('The practice phone follows the three steps');
+    return `<section${id} class="sc deposit"><div class="txt">${intro}</div><div class="deposit__in"><div class="deposit__show"><div class="deposit__ab" aria-hidden="true">${pose(art)}</div><div class="phone"><div class="phone__screen"><small>Practice only, no real money</small><div class="deposit__screen" role="status"></div></div></div></div><ol>${parts.map((part, i) => `<li><b class="deposit__n" aria-hidden="true">${i + 1}</b><div>${part}</div></li>`).join('')}</ol></div>${tail}</section>`;
+}
+
+/** One line of advice with the things it names, in order. */
+function trio(id, html, art, icons) {
+    return `<section${id} class="sc trio"><div class="txt">${html}</div><div class="trio__row" aria-hidden="true">${icons.map((icon) => `<i>${thing(icon)}</i>`).join('')}</div>${pose(art)}</section>`;
+}
+
 /** Topic tiles that lead to the shelf of the same name. */
 const toShelves = (html) => SHELVES.reduce((out, { id, name }) => {
     const head = `<h3>${esc(name)}</h3>`;
@@ -949,6 +979,10 @@ function scene(section, x, [kind, opt = '', , icons], art, ids) {
     if (kind === 'tape') return tape(id, x, art);
     if (kind === 'versus') return versus(id, x, art);
     if (kind === 'popups') return popups(id, section.html, art);
+    if (kind === 'purse') return purse(id, x, art);
+    if (kind === 'receipt') return receipt(id, x, art);
+    if (kind === 'deposit') return deposit(id, x, art);
+    if (kind === 'trio') return trio(id, section.html, art, icons);
     if (kind === 'library') return library(id, x, art);
     if (kind === 'topics') return toShelves(scene(section, x, ['tiles', opt, '', icons], art, ids)).replace('sc tiles', 'sc tiles topics');
     if (kind === 'faq') {
