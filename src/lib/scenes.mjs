@@ -900,6 +900,36 @@ function newsroom(id, { $, top }, art) {
 <div class="newsroom__list"><ul>${stories.map((story) => story.html).join('')}</ul><button type="button" class="newsroom__all" hidden></button></div></div></section>`;
 }
 
+/** The checks before an install: a phone wrapped in warning tape. Each check a visitor ticks takes one tape off; apps.js counts them. */
+const CHECKS = { 'Official source': 'deal-providers', Permissions: 'app-shield', 'Cashier match': 'pay-methods', 'Licence details': 'licence' };
+function tape(id, x, art) {
+    const { heads, rows, before, after } = gridOf(x);
+    const cards = rows.map(([check, look, status], i) => {
+        if (!CHECKS[check]) throw new Error(`No object for the ${check} check`);
+        return `<li><label class="tape__check"><input type="checkbox" data-tape="${i}"><i class="tape__pic" aria-hidden="true">${thing(CHECKS[check])}</i><span class="tape__txt"><b><span class="sr">${heads[0]}: </span>${check}</b> <span><span class="sr">${heads[1]}: </span>${look}</span> <em>${heads[2]}: ${status}</em></span><i class="tape__box" aria-hidden="true"></i></label></li>`;
+    });
+    if (rows.length !== 4) throw new Error('The taped phone has four tapes');
+    return `<section${id} class="sc tape"><div class="txt">${before}</div><div class="tape__in"><div class="tape__show"><div class="tape__ab" aria-hidden="true">${pose(art)}</div><div class="phone"><div class="phone__screen"><i class="tape__app" aria-hidden="true">${thing('app-install')}</i><p role="status"><b>0 of 4 checked</b></p></div>${rows.map((_, i) => `<i class="tape__strip s${i}" aria-hidden="true"></i>`).join('')}</div></div><ul>${cards.join('')}</ul></div>${after.map((el) => x.$.html(el)).join('')}</section>`;
+}
+
+/** App against mobile website: the table's two columns are two phones, with the factors between them. */
+const FACTORS = { Install: 'app-install', 'Safety risk': 'app-shield', Updates: 'app-update', Storage: 'app-storage' };
+function versus(id, x, art) {
+    const { heads, rows, before, after } = gridOf(x);
+    const lines = rows.map(([factor, app, site]) => {
+        if (!FACTORS[factor]) throw new Error(`No object for ${factor}`);
+        return `<tr><th scope="row"><i aria-hidden="true">${thing(FACTORS[factor])}</i>${factor}</th><td>${app}</td><td>${site}</td></tr>`;
+    });
+    return `<section${id} class="sc versus"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div><div class="versus__in"><i class="versus__phone" aria-hidden="true"></i><i class="versus__phone site" aria-hidden="true"></i><table><thead><tr><th scope="col"><span class="sr">${heads[0]}</span></th><th scope="col">${heads[1]}</th><th scope="col">${heads[2]}</th></tr></thead><tbody>${lines.join('')}</tbody></table></div>${after.map((el) => x.$.html(el)).join('')}</section>`;
+}
+
+/** Two pop-ups that ask for too much. The only answer is the one in the text: close it. */
+function popups(id, html, art) {
+    if (!html.includes('asks to read your messages or contacts') || !html.includes('Close it.')) throw new Error('The pop-ups follow the text about messages and contacts');
+    const asks = [['contacts', 'read your contacts'], ['messages', 'read your messages']];
+    return `<section${id} class="sc popups"><div class="txt">${html}</div><div class="popups__show"><div class="popups__ab" aria-hidden="true">${pose(art)}</div><div class="phone"><div class="phone__screen"><p class="popups__done" role="status"></p></div>${asks.map(([name, ask], i) => `<div class="popup p${i}">${thing(`app-${name}`)}<p>This app asks to <b>${ask}</b></p><button type="button">Close it</button></div>`).join('')}</div></div></section>`;
+}
+
 /** Topic tiles that lead to the shelf of the same name. */
 const toShelves = (html) => SHELVES.reduce((out, { id, name }) => {
     const head = `<h3>${esc(name)}</h3>`;
@@ -916,6 +946,9 @@ function scene(section, x, [kind, opt = '', , icons], art, ids) {
     if (kind === 'band') return `<section${id} class="sc band"><div class="txt">${section.html}</div>${pic}</section>`;
     if (kind === 'stories') return `<section${id} class="sc"><div class="perch"><div class="txt">${html(top.filter((el) => !$(el).hasClass('stories')))}</div>${pose(art)}</div>${$.html('.stories')}</section>`;
     if (kind === 'newsroom') return newsroom(id, x, art);
+    if (kind === 'tape') return tape(id, x, art);
+    if (kind === 'versus') return versus(id, x, art);
+    if (kind === 'popups') return popups(id, section.html, art);
     if (kind === 'library') return library(id, x, art);
     if (kind === 'topics') return toShelves(scene(section, x, ['tiles', opt, '', icons], art, ids)).replace('sc tiles', 'sc tiles topics');
     if (kind === 'faq') {

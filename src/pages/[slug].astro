@@ -5,6 +5,7 @@ import ContentPage from '../components/ContentPage.astro';
 import { loadHtmlPage, withMainHtml } from '../lib/html-page.mjs';
 import { LOOKS } from '../lib/looks.mjs';
 import LiveMotion from '../components/LiveMotion.astro';
+import AppsMotion from '../components/AppsMotion.astro';
 import BaccaratMotion from '../components/BaccaratMotion.astro';
 import BlackjackMotion from '../components/BlackjackMotion.astro';
 import GuidesMotion from '../components/GuidesMotion.astro';
@@ -31,7 +32,7 @@ if (slug === 'news') {
     page = withMainHtml(page, injectListing(page.mainHtml, 'news-grid', completedNews(), 'news'));
 }
 ---
-<BaseLayout {...page} {...(['reviews', 'slots', 'blackjack', 'roulette', 'baccarat', 'guides', 'news'].includes(slug) && { bodyClass: `at-${slug}` })}>
+<BaseLayout {...page} {...(['reviews', 'slots', 'blackjack', 'roulette', 'baccarat', 'guides', 'news', 'casino-apps-malaysia'].includes(slug) && { bodyClass: `at-${slug}` })}>
     <ContentPage html={page.mainHtml} look={LOOKS[slug]} />
     {slug === 'live' && <LiveMotion />}
     {slug === 'blackjack' && <BlackjackMotion />}
@@ -39,6 +40,7 @@ if (slug === 'news') {
     {slug === 'baccarat' && <BaccaratMotion />}
     {slug === 'guides' && <GuidesMotion />}
     {slug === 'news' && <NewsMotion />}
+    {slug === 'casino-apps-malaysia' && <AppsMotion />}
     {slug === 'slots' && <><CasinoPops only={['1xbet', '20-bet', 'bc-game', 'bk-8', 'm88', 'melbet']} /><SlotsMotion /></>}
     {slug === 'reviews' && <><CasinoPops /><ReviewsMotion /></>}
 </BaseLayout>
