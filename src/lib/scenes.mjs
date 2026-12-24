@@ -356,6 +356,14 @@ function dealt(id, html) {
 <div class="dealer__room"><div class="dealer__ab" aria-hidden="true">${actor('dealer', 600, 533)}</div><div class="dealer__felt"><ul>${cards.join('')}</ul><p class="dealer__say"><span role="status">Turn over what our reviews compare.</span><button type="button" class="btn dealer__again" hidden>Deal again</button></p></div></div></section>`;
 }
 
+/** The four studios the text names, as cartridges for Ah Ba's console. The screen only repeats what the text says. */
+const STUDIOS = [['a', 'Pragmatic Play', '043-pragmatic_play_009a829a14', 140, 50], ['b', 'Evolution', '045-evolution_fd481f0a68', 150, 60], ['c', 'NetEnt', '046-netent_7e95e6d5f9', 150, 60], ['d', "Play'n GO", '044-playngo_3be762f566', 150, 60]];
+function studios(id, html) {
+    if (STUDIOS.some(([, name]) => !html.includes(name))) throw new Error('A studio on the console is not in the text');
+    const carts = STUDIOS.map(([art, name, logo, w, h]) => `<li><button type="button" class="cart" aria-pressed="false" data-studio="${esc(name)}"><img src="/assets/img/aba/things/cart-${art}.webp" alt="" width="272" height="237" loading="lazy" decoding="async"><span><img src="/media/${logo}.webp" alt="${esc(name)}" width="${w}" height="${h}" loading="lazy" decoding="async"></span></button></li>`);
+    return `<section${id} class="sc studios"><div class="txt">${html}</div><div class="console">${actor('console', 640, 625)}<div class="console__screen" role="status"><p class="console__hint">Plug in a studio</p></div></div><ul class="carts">${carts.join('')}</ul></section>`;
+}
+
 function scene(section, x, [kind, opt = ''], art) {
     const id = section.id ? ` id="${esc(section.id)}"` : '';
     const pic = art ? `<div class="art">${pose(art)}</div>` : '';
@@ -368,6 +376,7 @@ function scene(section, x, [kind, opt = ''], art) {
         const at = top.findIndex((el) => el.name !== 'h2' && ($(el).hasClass('faq') || el.name === 'h3'));
         return `<section${id} class="sc faqs"><div class="side">${html(top.slice(0, at))}${pose(art)}</div><div class="txt">${html(top.slice(at))}</div></section>`;
     }
+    if (kind === 'studios') return studios(id, section.html);
     if (kind === 'table') return dealt(id, section.html);
     if (kind === 'vault') return vault(id, x, art);
     if (kind === 'cabinet') return cabinet(id, x, art);

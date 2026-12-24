@@ -564,3 +564,66 @@ if (watchCard) {
         }, still ? 0 : 3600);
     });
 }
+
+/* ---------- the studio console ---------- */
+
+const studios = document.querySelector('.studios');
+
+if (studios) {
+    const carts = [...studios.querySelectorAll('.cart')];
+    const box = studios.querySelector('.console');
+    const screen = studios.querySelector('.console__screen');
+    const thump = actor(studios, 24, 800);
+    let turn = 0;
+
+    const line = (text, cls) => {
+        const p = document.createElement('p');
+        p.className = cls;
+        p.textContent = text;
+        return p;
+    };
+    const plug = async (cart) => {
+        if (cart.getAttribute('aria-pressed') === 'true') return;
+        turn += 1;
+        const mine = turn;
+        carts.forEach((other) => other.setAttribute('aria-pressed', other === cart));
+        if (!still) {
+            // A copy of the cartridge flies into the slot, then Ah Ba thumps the console and the picture clears.
+            const from = cart.getBoundingClientRect();
+            const to = box.getBoundingClientRect();
+            const copy = cart.cloneNode(true);
+            copy.className = 'cart cart--fly';
+            copy.inert = true;
+            copy.style.cssText = `left:${from.left - to.left}px;top:${from.top - to.top}px;width:${from.width}px`;
+            box.append(copy);
+            const x = to.left + to.width * 0.42 - from.left - from.width / 2;
+            const y = to.top + to.height * 0.905 - from.top - from.height;
+            const size = (to.width * 0.36) / from.width;
+            screen.classList.add('noise');
+            screen.replaceChildren();
+            await copy.animate([
+                { transform: 'none' },
+                { transform: `translate(${x}px, ${y - 60}px) rotate(-6deg) scale(${size})`, offset: 0.7, easing: 'ease-in' },
+                { transform: `translate(${x}px, ${y + 8}px) scale(${size}, ${size * 0.12})`, opacity: 1, offset: 0.98 },
+                { transform: `translate(${x}px, ${y + 8}px) scale(${size}, ${size * 0.12})`, opacity: 0 },
+            ], { duration: 620, easing: 'cubic-bezier(.4, 0, .3, 1)' }).finished;
+            copy.remove();
+            if (mine !== turn) return;
+            thump();
+            await new Promise((done) => setTimeout(done, 430));
+            if (mine !== turn) return;
+            box.animate([{ transform: 'none' }, { transform: 'translateY(7px) rotate(1.2deg) scale(1.01, .98)', offset: 0.25 }, { transform: 'translateY(-3px) rotate(-.6deg)', offset: 0.6 }, { transform: 'none' }], { duration: 340 });
+        }
+        screen.classList.remove('noise');
+        screen.replaceChildren(line('Who made the game?', 'console__q'), line(cart.dataset.studio, 'console__a'), line('Is the casino trustworthy?', 'console__q'), line("The name can't tell you.", 'console__no'));
+    };
+    carts.forEach((cart) => {
+        cart.addEventListener('click', () => plug(cart));
+        // Resting on a cartridge plugs it in; just passing over it doesn't.
+        let rest = 0;
+        cart.addEventListener('pointerenter', (event) => {
+            if (event.pointerType === 'mouse') rest = setTimeout(() => plug(cart), 160);
+        });
+        cart.addEventListener('pointerleave', () => clearTimeout(rest));
+    });
+}
