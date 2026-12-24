@@ -20,6 +20,17 @@ const LOGOS = {
     'shuffle-com': '/media/016-shuffle_png_f2d0c2744e.webp',
     stake: '/media/008-stake_png_ef8b6aefd1.webp',
     vave: '/media/011-vave_casino_png_0ba233b16a.webp',
+    '12play': '/media/logos/12play.webp',
+    '96m': '/media/logos/96m.webp',
+    bearbrick888: '/media/logos/bearbrick888.webp',
+    god55: '/media/logos/god55.webp',
+    jk8: '/media/logos/jk8.webp',
+    kk8: '/media/logos/kk8.webp',
+    mamak24: '/media/logos/mamak24.webp',
+    maxim88: '/media/logos/maxim88.webp',
+    mb8: '/media/logos/mb8.webp',
+    me88: '/media/logos/me88.webp',
+    we88: '/media/logos/we88.webp',
     'wsm-casino': '/media/017-wsm_casino_png_3764783a34.webp',
 };
 
