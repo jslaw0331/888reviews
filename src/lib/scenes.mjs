@@ -326,6 +326,20 @@ function vault(id, { $, top, list }, art) {
 <p class="vault__say" role="status">Tick all five steps to let Ah Ba out.</p></div></div>${html(top.slice(top.indexOf(list) + 1))}</section>`;
 }
 
+/** Two cards to play with. home.js runs the frames; the reels can only ever land on what the text says about RTP. */
+const GAMES = ['slots', 'blackjack', 'roulette', 'poker', 'jackpots', 'Sic Bo', 'baccarat', 'bingo', 'lotto', 'live dealer', 'sports betting', 'scratch cards'];
+const actor = (name, w, h) => `<i class="play__act"><img src="/assets/img/aba/poses/play-${name}.webp" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"></i>`;
+const PLAY = {
+    dice(id, html) {
+        const text = html.replace(/<p>We cover .*?<\/p>/s, (line) => line.replace(new RegExp(GAMES.join('|'), 'g'), '<span data-game>$&</span>'));
+        if (text.split('data-game').length !== GAMES.length + 1) throw new Error('A game is missing from the dice card');
+        return `<section${id} class="card play play--dice"><div class="stage"><p class="play__word" role="status">Roll for a game</p><div class="ab" aria-hidden="true">${actor('dice', 560, 633)}</div></div><button class="btn play__go" type="button">Roll the dice</button><div class="txt">${text}</div></section>`;
+    },
+    slots(id, html) {
+        return `<section${id} class="card play play--slot"><div class="stage"><div class="play__bulbs" aria-hidden="true"></div><div class="ab" aria-hidden="true">${actor('slot', 620, 568)}<b class="play__sign">RTP</b>${['♦', '7', '●'].map((s) => `<span class="reel"><span><b>${s}</b></span></span>`).join('')}</div></div><button class="btn play__go" type="button">Pull the lever</button><p class="sr" role="status"></p><div class="txt">${html}</div></section>`;
+    },
+};
+
 function scene(section, x, [kind, opt = ''], art) {
     const id = section.id ? ` id="${esc(section.id)}"` : '';
     const pic = art ? `<div class="art">${pose(art)}</div>` : '';
@@ -341,6 +355,7 @@ function scene(section, x, [kind, opt = ''], art) {
     if (kind === 'vault') return vault(id, x, art);
     if (kind === 'cabinet') return cabinet(id, x, art);
     if (kind === 'lens') return `<section${id} class="sc glance"><div class="txt">${section.html}</div>${LENS}</section>`;
+    if (kind === 'card' && opt === 'play') return PLAY[art](id, section.html);
     if (kind === 'card') return `<section${id} class="card ${opt}"><div class="stage">${pose(art)}</div><div class="txt">${section.html}</div></section>`;
     if (kind === 'tiles') {
         let at;

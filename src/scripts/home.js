@@ -348,3 +348,111 @@ if (vault) {
         load();
     }, { rootMargin: '300px' }).observe(vault);
 }
+
+/* ---------- the dice and the slot machine ---------- */
+
+/** Plays a one-shot sheet, eight frames across, on an actor that shows its still picture until the sheet is ready. */
+function actor(card, frames, length) {
+    const el = card.querySelector('.play__act');
+    const rows = frames / 8;
+    let ready = false;
+    new IntersectionObserver(async (entries, watcher) => {
+        if (!entries[0].isIntersecting || still) return;
+        watcher.disconnect();
+        const sheet = new Image();
+        sheet.src = el.firstElementChild.src.replace('.webp', '-move.webp');
+        try {
+            await sheet.decode();
+        } catch {
+            return; // the still picture stays
+        }
+        el.style.backgroundImage = `url(${sheet.src})`;
+        el.style.backgroundSize = `800% ${rows * 100}%`;
+        el.replaceChildren();
+        ready = true;
+    }, { rootMargin: '300px' }).observe(card);
+    return () => {
+        if (!ready) return;
+        const start = performance.now();
+        const step = (now) => {
+            const n = Math.max(0, Math.floor(((now - start) / length) * frames));
+            const f = n < frames ? n : 0;
+            el.style.backgroundPosition = `${((f % 8) / 7) * 100}% ${(Math.floor(f / 8) / (rows - 1)) * 100}%`;
+            if (n < frames) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    };
+}
+
+/** Runs on the button, and when a mouse arrives on the picture. One go at a time. */
+function playable(card, length, run) {
+    let busy = false;
+    const go = () => {
+        if (busy) return;
+        busy = true;
+        card.classList.add('on');
+        run();
+        setTimeout(() => {
+            busy = false;
+            card.classList.remove('on');
+        }, still ? 0 : length);
+    };
+    card.querySelector('.play__go').addEventListener('click', go);
+    card.querySelector('.stage').addEventListener('pointerenter', (event) => event.pointerType === 'mouse' && go());
+}
+
+const diceCard = document.querySelector('.play--dice');
+
+if (diceCard) {
+    const games = [...diceCard.querySelectorAll('[data-game]')];
+    const word = diceCard.querySelector('.play__word');
+    const act = actor(diceCard, 40, 2000);
+    let last = -1;
+    playable(diceCard, 2100, () => {
+        act();
+        games.forEach((game) => game.classList.remove('on'));
+        let next = Math.floor(Math.random() * (games.length - 1));
+        if (next >= last && last >= 0) next += 1;
+        last = next;
+        word.classList.remove('hit');
+        if (!still) word.textContent = '';
+        setTimeout(() => {
+            word.textContent = games[next].textContent;
+            word.classList.add('hit');
+            games[next].classList.add('on');
+        }, still ? 0 : 1560);
+    });
+}
+
+const slotCard = document.querySelector('.play--slot');
+
+if (slotCard) {
+    const reels = [...slotCard.querySelectorAll('.reel > span')];
+    const words = ['not', 'a', 'promise'];
+    const act = actor(slotCard, 24, 1200);
+    const face = (text) => {
+        const b = document.createElement('b');
+        b.textContent = text;
+        if (text.length > 1) b.className = 'word';
+        return b;
+    };
+    playable(slotCard, 2700, () => {
+        act();
+        reels.forEach((reel, i) => {
+            const target = face(words[i]);
+            target.className = 'word';
+            if (still) {
+                reel.replaceChildren(target);
+                return;
+            }
+            const run = ['7', '♦', '●', '♣', '7', '♥', '♦', '●', '♣', '7', '♥', '♦'].slice(0, 7 + i * 2).map(face);
+            const from = reel.lastElementChild;
+            reel.replaceChildren(target, ...run, from);
+            const height = 100 * (run.length + 1);
+            reel.animate([{ transform: `translateY(-${height}%)` }, { transform: 'translateY(5%)', offset: 0.93 }, { transform: 'none' }], { duration: 1150 + i * 420, delay: 480, easing: 'cubic-bezier(.35, .1, .3, 1)', fill: 'backwards' }).onfinish = () => reel.replaceChildren(target);
+        });
+        setTimeout(() => {
+            slotCard.querySelector('[role=status]').textContent = 'RTP: not a promise';
+        }, still ? 0 : 2500);
+    });
+}
