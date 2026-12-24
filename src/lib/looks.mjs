@@ -121,6 +121,15 @@ export const LOOKS = {
             ['faq', '', 'question'],
         ],
     },
+    news: {
+        act: ['news', 600, 471],
+        cta: ['#news-directory-heading', 'Watch the headlines'],
+        plan: [
+            ['newsroom', '', 'inspect'],
+            ['panel', 'gold flip', 'book'],
+            ['faq', '', 'question'],
+        ],
+    },
     baccarat: {
         act: ['baccarat', 600, 532],
         cta: ['#how-to-play-baccarat-a-beginner-s-guide', 'Count a hand'],

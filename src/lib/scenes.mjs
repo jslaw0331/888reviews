@@ -2,7 +2,7 @@
  * Turns the stored page HTML into the Ah Ba design at build time.
  * Every word, link, table and FAQ is kept; only the wrapping markup changes.
  */
-import { SHELVES, bookOf } from './shelves.mjs';
+import { SHELVES, TOPICS, bookOf, storyOf } from './shelves.mjs';
 import * as cheerio from 'cheerio';
 import POSES from '../data/poses.json';
 import { LICENCE_STATUS, licenceOf } from './licences.mjs';
@@ -880,6 +880,26 @@ function library(id, { $, top }, art) {
 <div class="library__case">${rows.map((shelf) => `<div class="library__shelf ${shelf.id}" id="shelf-${shelf.id}"><h3>${esc(shelf.name)}</h3><ul>${shelf.books.map((book) => book.html).join('')}</ul><div class="library__plank"><button type="button" hidden></button></div></div>`).join('')}</div></section>`;
 }
 
+/** The news as a television and a list of headlines. news.js switches the channel, filters by topic and folds the list. */
+function newsroom(id, { $, top }, art) {
+    const stories = $('.story').toArray().map((el) => {
+        const $el = $(el);
+        const href = $el.find('a').attr('href');
+        const [topic, object] = storyOf(href.replace(/\/$/, '').split('/').pop(), $el.find('h3').text());
+        const [kind, time] = $el.find('.story__meta span').toArray().map((x) => $(x).text());
+        return {
+            topic,
+            html: `<li class="item" data-topic="${topic}"><a href="${esc(href)}"><span class="item__pic">${thing(object)}</span><span class="item__meta"><span>${kind}</span> <span>${time}</span></span><h3>${$el.find('h3').html()}</h3><span class="item__more"><p>${$el.find('p').html()}</p><b>${$el.find('.story__more').html()}</b></span></a></li>`,
+        };
+    });
+    const order = ['regulation', 'operators', 'launches'].map((key) => TOPICS.find((topic) => topic.id === key)).filter((topic) => stories.some((story) => story.topic === topic.id));
+    const count = (key) => stories.filter((story) => story.topic === key).length;
+    return `<section${id} class="sc newsroom"><div class="txt">${top.filter((el) => !$(el).hasClass('stories')).map((el) => $.html(el)).join('')}</div>
+<div class="newsroom__topics" role="group" aria-label="News topics" hidden><button type="button" data-topic="" aria-pressed="true">All news <span>${stories.length}</span></button>${order.map((topic) => `<button type="button" data-topic="${topic.id}" aria-pressed="false">${topic.name} <span>${count(topic.id)}</span></button>`).join('')}</div>
+<div class="newsroom__in"><div class="tv" hidden><div class="tv__ab" aria-hidden="true">${pose(art)}</div><div class="tv__set"><div class="tv__screen"><a class="tv__link" tabindex="-1" aria-hidden="true"></a></div><div class="tv__base"><i aria-hidden="true"></i><i aria-hidden="true"></i><button type="button">Next story</button></div></div></div>
+<div class="newsroom__list"><ul>${stories.map((story) => story.html).join('')}</ul><button type="button" class="newsroom__all" hidden></button></div></div></section>`;
+}
+
 /** Topic tiles that lead to the shelf of the same name. */
 const toShelves = (html) => SHELVES.reduce((out, { id, name }) => {
     const head = `<h3>${esc(name)}</h3>`;
@@ -895,6 +915,7 @@ function scene(section, x, [kind, opt = '', , icons], art, ids) {
     if (kind === 'raw') return `<section${id} class="sc plain ${opt}">${section.html}</section>`;
     if (kind === 'band') return `<section${id} class="sc band"><div class="txt">${section.html}</div>${pic}</section>`;
     if (kind === 'stories') return `<section${id} class="sc"><div class="perch"><div class="txt">${html(top.filter((el) => !$(el).hasClass('stories')))}</div>${pose(art)}</div>${$.html('.stories')}</section>`;
+    if (kind === 'newsroom') return newsroom(id, x, art);
     if (kind === 'library') return library(id, x, art);
     if (kind === 'topics') return toShelves(scene(section, x, ['tiles', opt, '', icons], art, ids)).replace('sc tiles', 'sc tiles topics');
     if (kind === 'faq') {
