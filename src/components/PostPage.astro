@@ -1,21 +1,32 @@
 ---
 /** Guides and news stories. */
 import OceanHero from './OceanHero.astro';
-import { poseFor, scenesFromBody } from '../lib/scenes.mjs';
+import { actor, scenesFromBody, thing } from '../lib/scenes.mjs';
+import { SHELVES, TOPICS, bookOf, storyOf } from '../lib/shelves.mjs';
 
-const { post, html, image, kicker, hub, note, hubLabel } = Astro.props;
-const used = [];
-const art = poseFor(post.title, used);
+const { post, posts, html, kicker, hub, note, hubLabel } = Astro.props;
+const news = hub.href === '/news';
+const sortOf = news ? storyOf : bookOf;
+const [topic, object] = sortOf(post.slug, post.title);
+const topicName = (news ? TOPICS : SHELVES).find(({ id }) => id === topic).name;
+
+/** The next three of the same topic, starting after this one, so that every page leads on to different ones. */
+const group = posts.filter((other) => sortOf(other.slug, other.title)[0] === topic);
+const here = group.findIndex(({ slug }) => slug === post.slug);
+const same = [...group.slice(here + 1), ...group.slice(0, here)];
+const others = posts.filter((other) => !group.includes(other));
+const next = [...same, ...others].slice(0, 3);
+
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const act = news ? 'telly' : 'popbook';
 const hero = {
     h1: esc(post.title),
     h1Id: 'page-h1',
     kicker,
     text: post.excerpt ? `<p>${esc(post.excerpt)}</p>` : '',
-    photo: { src: image, alt: '' },
-    pose: art,
+    act: `${actor(act, 600, news ? 377 : 378)}<i class="leap leap--${act}">${thing(object).replace('loading="lazy"', 'loading="eager"')}</i>`,
 };
-const body = scenesFromBody(html, { used });
+const body = scenesFromBody(html, { used: [], object });
 ---
 <main id="main-content">
     <OceanHero crumbs={[{ text: 'Home', href: '/' }, hub, { text: post.title, href: '' }]} hero={hero} />
@@ -23,9 +34,22 @@ const body = scenesFromBody(html, { used });
         <slot name="before" />
         <Fragment set:html={body} />
         <slot />
+        <section class="sc onward" aria-labelledby="onward">
+            <h2 id="onward">{news ? 'More news' : 'More guides'}</h2>
+            <p class="onward__topic">{topicName}</p>
+            <ul>
+                {next.map((other) => (
+                    <li><a href={`${news ? '/news' : '/guide'}/${other.slug}`}><i aria-hidden="true" set:html={thing(sortOf(other.slug, other.title)[1])} /><span>{other.title}</span></a></li>
+                ))}
+            </ul>
+        </section>
         <section class="sc plain ending">
             <p>{note}</p>
             <p class="btns"><a href={hub.href} class="btn">{hubLabel}</a><a href="/reviews" class="btn line">Casino reviews</a></p>
         </section>
     </div>
+    <div class="swim" aria-hidden="true"><i></i><img src="/assets/img/aba/things/crumb-head.webp" alt="" width="150" height="111" decoding="async"></div>
 </main>
+<script>
+    import '../scripts/posts.js';
+</script>

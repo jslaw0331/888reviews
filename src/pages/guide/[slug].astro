@@ -25,7 +25,7 @@ const image = coverUrl(post);
     canonical={canonical}
     ogType="article"
     ogImage={image.startsWith('http') ? image : `${SITE}${image}`}
-    bodyClass="post"
+    bodyClass="post post--guide"
     jsonLd={[
         {
             '@context': 'https://schema.org',
@@ -49,8 +49,8 @@ const image = coverUrl(post);
 >
     <PostPage
         post={post}
+        posts={completedGuides()}
         html={bodyHtml}
-        image={image}
         kicker={`Guide, ${mins} min read`}
         hub={{ text: 'Guides', href: '/guides' }}
         hubLabel="Browse all guides"

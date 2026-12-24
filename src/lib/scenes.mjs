@@ -517,7 +517,7 @@ function tickets(id, { $, top }, art, icons) {
 
 /** Two cards to play with. home.js runs the frames; the reels can only ever land on what the text says about RTP. */
 const GAMES = ['slots', 'blackjack', 'roulette', 'poker', 'jackpots', 'Sic Bo', 'baccarat', 'bingo', 'lotto', 'live dealer', 'sports betting', 'scratch cards'];
-const actor = (name, w, h) => `<i class="play__act"><img src="/assets/img/aba/poses/play-${name}.webp" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"></i>`;
+export const actor = (name, w, h) => `<i class="play__act"><img src="/assets/img/aba/poses/play-${name}.webp" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"></i>`;
 const TERMS = ['wagering requirement', 'eligible games', 'game contribution', 'maximum bet', 'withdrawal cap', 'expiry', 'excluded payment methods'];
 const PLAY = {
     gift(id, html) {
@@ -622,7 +622,7 @@ function gridOf({ $, top }) {
     };
 }
 
-const thing = (name) => `<img src="/assets/img/aba/things/${name}.webp" alt="" loading="lazy" decoding="async">`;
+export const thing = (name) => `<img src="/assets/img/aba/things/${name}.webp" alt="" loading="lazy" decoding="async">`;
 
 /** Awards nobody has been given yet: the trophy cabinet, with only the shadow of each trophy in it. */
 function ghosts(id, x, art, icons) {
@@ -995,7 +995,7 @@ const toShelves = (html) => SHELVES.reduce((out, { id, name }) => {
 
 function scene(section, x, [kind, opt = '', , icons], art, ids) {
     const id = section.id ? ` id="${esc(section.id)}"` : '';
-    const pic = art ? `<div class="art">${art.startsWith('play-') ? actor(art.slice(5), 600, 533) : pose(art)}</div>` : '';
+    const pic = art && kind !== 'lead' ? `<div class="art">${art.startsWith('play-') ? actor(art.slice(5), 600, 533) : pose(art)}</div>` : '';
     const { $, top } = x;
     const html = (list) => list.map((el) => $.html(el)).join('');
     if (kind === 'raw') return `<section${id} class="sc plain ${opt}">${section.html}</section>`;
@@ -1012,6 +1012,8 @@ function scene(section, x, [kind, opt = '', , icons], art, ids) {
     if (kind === 'jargon') return jargon(id, section.html, art);
     if (kind === 'offer') return offer(id, section.html, art);
     if (kind === 'doors') return doors(id, section.html, art);
+    if (kind === 'chapters') return chapters(id, x, art);
+    if (kind === 'lead') return `<section${id} class="sc lead"><i aria-hidden="true">${thing(art)}</i><div class="txt">${section.html}</div></section>`;
     if (kind === 'library') return library(id, x, art);
     if (kind === 'topics') return toShelves(scene(section, x, ['tiles', opt, '', icons], art, ids)).replace('sc tiles', 'sc tiles topics');
     if (kind === 'faq') {
@@ -1074,8 +1076,25 @@ function scene(section, x, [kind, opt = '', , icons], art, ids) {
     return `<section${id} class="sc ${kind} ${opt}"><div class="txt">${section.html}</div>${pic}</section>`;
 }
 
-function renderScenes(sections, { used = [], plan: fixed } = {}) {
-    const { m, plan: auto } = choose(sections);
+/** A guide or a story: the opening paragraph gets the page's own object, and a section with many parts becomes cards. */
+function forPost(plan, m, object) {
+    return plan.map((row, i) => {
+        if (i === 0 && row[0] === 'raw' && m[0].h3s === 0 && !m[0].table) return ['lead', '', object];
+        if (/^long/.test(row[1] || '') && m[i].h3s >= 3) return ['chapters', ''];
+        return row;
+    });
+}
+
+/** Many parts under one heading, as cards in two columns. Nothing is folded away. */
+function chapters(id, { $, top }, art) {
+    const at = top.findIndex((el) => el.name === 'h3');
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    return `<section${id} class="sc chapters"><div class="perch"><div class="txt">${html(top.slice(0, at))}</div>${pose(art)}</div>${cellsFrom(top.slice(at), $).replace('class="cells"', 'class="chapters__in"').replaceAll('class="cell"', 'class="chapter"')}</section>`;
+}
+
+function renderScenes(sections, { used = [], plan: fixed, object } = {}) {
+    const { m, plan: chosen } = choose(sections);
+    const auto = object ? forPost(chosen, m, object) : chosen;
     const plan = fixed && fixed.length === sections.length ? fixed : auto;
     const ids = sections.map(({ id }, n) => ({ id, title: m[n].title }));
     let out = '';
