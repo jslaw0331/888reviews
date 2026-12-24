@@ -1,10 +1,10 @@
 ---
-/** The three casinos Ah Ba holds. Clicking a logo opens everything we know about it. */
+/** The three casinos Ah Ba holds: the top three of the site's published ranking (August 2026). Clicking a logo opens everything we know about it. */
 import { getReview } from '../../lib/reviews.mjs';
 import { licenceOf } from '../../lib/licences.mjs';
 import { pose } from '../../lib/scenes.mjs';
 
-const casinos = ['bk-8', 'kk8', 'bearbrick888'].map((slug) => ({ ...getReview(slug), licence: licenceOf(slug) }));
+const casinos = ['bc-game', '1xbet', 'm88'].map((slug) => ({ ...getReview(slug), licence: licenceOf(slug) }));
 const FACTS = [
     ['Our score', 'Not yet scored'],
     ['Player rating', '-/5, no reviews yet'],
