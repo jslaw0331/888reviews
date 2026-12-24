@@ -111,6 +111,25 @@ export const LOOKS = {
             ['card', 'fold', 'stack'],
         ],
     },
+    baccarat: {
+        act: ['baccarat', 600, 532],
+        cta: ['#how-to-play-baccarat-a-beginner-s-guide', 'Count a hand'],
+        plan: [
+            ['panel', 'gold flip', 'clipboard'],
+            ['jump', '', 'sign'],
+            ['tiles', 'gold', 'inspect', ['licence', 'pay-methods', 'bonus', 'live-baccarat']],
+            ['tally', '', 'cards'],
+            ['edges', '', 'coins'],
+            ['round', 'baccarat', 'play-dealer'],
+            ['acts', '', 'monitor'],
+            ['stamps', '', 'calendar'],
+            ['panel', 'deep flip', 'match'],
+            ['split', '', 'gavel'],
+            ['faq', '', 'question'],
+            ['card', 'fold', 'files'],
+            ['card', 'fold', 'stack'],
+        ],
+    },
     bonus: {
         act: ['bonus', 600, 507],
         plan: [

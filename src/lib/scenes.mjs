@@ -650,28 +650,102 @@ function hand(id, x, art) {
     return `<section${id} class="sc hand"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div><ul class="hand__row">${items.join('')}</ul>${after.map((el) => x.$.html(el)).join('')}</section>`;
 }
 
-/** The five steps of a blackjack round, with a hand on the table that follows them. blackjack.js deals it. The dealer ends up closer, so nobody is shown winning money. */
-const ROUND = [
-    ['d1', '9', '♣'],
-    ['d2', '4', '♦'],
-    ['d3', '7', '♠'],
-    ['p1', '10', '♠'],
-    ['p2', '6', '♦'],
-    ['p3', '3', '♣'],
-];
-const MOVES = ['Hit', 'Stand', 'Double', 'Split'];
-function round(id, { $, top, list }, art) {
+/** The same small tables for the baccarat variations, which are headings instead of table rows. */
+const names = '<p class="who d">Player</p><p class="who y">Banker</p>';
+const BACCARAT = {
+    'punto-banco': `${names}${bcard('a', '10', '♠')}${bcard('b', '4', '♦')}${bcard('c late', '3', '♣')}${bcard('e', 'K', '♥')}${bcard('f', '7', '♣')}`,
+    'no-commission-baccarat': `${names}${bcard('a', '5', '♣')}${bcard('b', 'Q', '♥')}${bcard('e', '2', '♦')}${bcard('f', '4', '♠')}<b class="tag six">6</b><b class="tag">1 to 2</b>`,
+    'speed-baccarat': `${names}${bcard('a', '8', '♦')}${bcard('b', 'J', '♠')}${bcard('e', '5', '♣')}${bcard('f', '3', '♥')}<svg class="clock" viewBox="0 0 60 60"><circle r="25" cx="30" cy="30"/><circle class="left" r="25" cx="30" cy="30" pathLength="1"/><path d="M30 30V14M30 30l9 6"/></svg>`,
+    'baccarat-squeeze': `<div class="squeeze">${bcard('', '?', '♠')}<s></s></div>`,
+};
+function acts(id, x, art) {
+    const { intro, parts, tail } = headed(x);
+    const items = parts.map((part, n) => {
+        const table = BACCARAT[part.match(/id="([^"]+)"/)[1]];
+        if (!table || tail) throw new Error('Every variation needs its own table');
+        return `<li class="vtable" data-game="${n}"><div class="vtable__felt" aria-hidden="true">${table}</div>${part}</li>`;
+    });
+    return `<section${id} class="sc hand"><div class="perch"><div class="txt">${intro}</div>${pose(art)}</div><ul class="hand__row">${items.join('')}</ul></section>`;
+}
+
+/** The five steps of a round, with a hand on the table that follows them. round.js deals it. No round ends in a win for the bet that is shown. */
+const ROUNDS = {
+    blackjack: {
+        sums: [['dealer', 'Dealer', '9'], ['you', 'You', '16']],
+        cards: [['d1', '9', '♣'], ['d2', '4', '♦'], ['d3', '7', '♠'], ['p1', '10', '♠'], ['p2', '6', '♦'], ['p3', '3', '♣']],
+        spots: ['Hit', 'Stand', 'Double', 'Split'],
+        named: 2,
+    },
+    baccarat: {
+        sums: [['dealer', 'Player', '6 + 6'], ['you', 'Banker', '9 + 8']],
+        cards: [['b1', '6', '♥'], ['b2', '6', '♣'], ['b3', '4', '♦'], ['b4', '9', '♦'], ['b5', '8', '♠']],
+        spots: ['Player', 'Tie', 'Banker'],
+        named: 0,
+    },
+};
+function round(id, { $, top, list }, game, art) {
+    const { sums, cards, spots, named } = ROUNDS[game];
     const steps = $(list).children('li').toArray().map((li) => $(li).html());
-    if (steps.length !== 5 || !MOVES.every((move) => steps[2].toLowerCase().includes(move.toLowerCase()))) throw new Error('The blackjack table follows five steps, and the third names the four moves');
+    if (steps.length !== 5 || !spots.every((spot) => steps[named].toLowerCase().includes(spot.toLowerCase()))) throw new Error('The practice table follows five steps, and one of them names the places on the table');
     const at = top.indexOf(list);
     const html = (els) => els.map((el) => $.html(el)).join('');
-    const cards = ROUND.map((card) => bcard(...card));
     const notes = top.slice(at + 1).filter((el) => $(el).text().trim()).map((el) => `<div>${$.html(el)}</div>`);
-    return `<section${id} class="sc round"><div class="txt">${html(top.slice(0, at))}</div>
-<div class="round__room"><div class="round__show" data-step="2" aria-hidden="true"><div class="round__ab">${actor(art, 600, 533)}</div><div class="round__felt"><p class="round__sum dealer">Dealer <b>9</b></p><p class="round__sum you">You <b>16</b></p><i class="round__bet"></i>${cards.join('')}<ul>${MOVES.map((move) => `<li>${move}</li>`).join('')}</ul></div></div>
+    return `<section${id} class="sc round ${game}"><div class="txt">${html(top.slice(0, at))}</div>
+<div class="round__room"><div class="round__show" data-step="2" aria-hidden="true"><div class="round__ab">${actor(art, 600, 533)}</div><div class="round__felt">${sums.map(([cls, name, sum]) => `<p class="round__sum ${cls}">${name} <b>${sum}</b></p>`).join('')}<i class="round__bet"></i>${cards.map((card) => bcard(...card)).join('')}<ul>${spots.map((spot) => `<li>${spot}</li>`).join('')}</ul></div></div>
 <div class="round__side"><ol>${steps.map((step, i) => `<li><button type="button" aria-pressed="${i === 1}"><b aria-hidden="true">${i + 1}</b><span>${step}</span></button></li>`).join('')}</ol>
 <div class="round__foot"><p role="status">Tap a step, or watch a full round.</p><button type="button" class="btn">Deal a round</button></div></div></div>
-<div class="round__notes">${notes.join('')}</div></section>`;
+${notes.length ? `<div class="round__notes">${notes.join('')}</div>` : ''}</section>`;
+}
+
+const SUITS = ['♣', '♦', '♠', '♥'];
+/** The list of topics as cards that jump to their section. The words are the page's own; they only become links. */
+const JUMPS = { 'How we rate': '/how-we-rate', 'Beginner guide': 'how to play baccarat', 'Payouts and odds': 'payouts and house edge', 'Sample round': 'your first round', Variations: 'variations', 'Real money': 'real money', FAQ: 'frequently asked' };
+function jump(id, { $, top, list }, art, ids) {
+    const at = top.indexOf(list);
+    const cards = $(list).children('li').toArray().map((li, i) => {
+        const name = $(li).text().trim();
+        const goal = JUMPS[name];
+        const href = goal?.startsWith('/') ? goal : ids.find((section) => section.title.toLowerCase().includes(goal))?.id;
+        if (!href) throw new Error(`Nothing to jump to for ${name}`);
+        return `<li class="${i % 2 ? 'red' : ''}"><a href="${goal.startsWith('/') ? href : `#${href}`}"><i aria-hidden="true">${['A', 2, 3, 4, 5, 6, 7][i]}<b>${SUITS[i % 4]}</b></i><span>${name}</span></a></li>`;
+    });
+    if (cards.length !== 7) throw new Error('The jump cards run from ace to seven');
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    return `<section${id} class="sc jump"><div class="perch"><div class="txt">${html(top.slice(0, at))}</div>${pose(art)}</div><ul>${cards.join('')}</ul>${html(top.slice(at + 1))}</section>`;
+}
+
+/** How a baccarat hand is counted, to try with your own cards. It opens on the example from the text: 7 plus 6 is 3. baccarat.js does the sums. */
+const SPOTS = ['player', 'banker', 'tie'];
+function tally(id, { $, top, list }, art) {
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const heads = top.map((el, i) => (el.name === 'h3' ? i : -1)).filter((i) => i > 0);
+    const bets = $(list).children('li').toArray().map((li) => $(li).html());
+    if (heads.length !== 3 || bets.length !== 3 || !html(top).includes('7 plus 6 is 3')) throw new Error('The counting table expects the goal, the card values and three bets');
+    const keys = ['A', 2, 3, 4, 5, 6, 7, 8, 9, 10, 'J', 'Q', 'K'].map((card, i) => `<button type="button" data-card="${card}" data-value="${i < 9 ? i + 1 : 0}"${i % 2 ? ' class="red"' : ''}>${card}<i aria-hidden="true">${SUITS[i % 4]}</i></button>`);
+    const spots = bets.map((bet, i) => {
+        const [name, rest] = $('<i>').html(bet).text().split(/:\s*/);
+        if (name.toLowerCase() !== SPOTS[i]) throw new Error('The three bets are Player, Banker and Tie');
+        return `<li class="${SPOTS[i]}"><b>${name}<span class="sr">:</span></b> <p>${esc(rest)}</p></li>`;
+    });
+    return `<section${id} class="sc tally"><div class="perch"><div class="txt">${html(top.slice(0, heads[0]))}</div>${pose(art)}</div>
+<div class="tally__room"><div class="tally__txt"><div>${html(top.slice(heads[0], heads[1]))}</div><div>${html(top.slice(heads[1], heads[2]))}</div></div>
+<div class="tally__show" aria-hidden="true"><div class="tally__hand">${bcard('', '7', '♦')}${bcard('', '6', '♣')}</div><p class="tally__sum"><s>1</s><b>3</b></p></div>
+<p class="tally__say" role="status">7 + 6 = 13. Drop the first digit and it counts 3.</p>
+<div class="tally__keys" role="group" aria-label="Add a card to the hand">${keys.join('')}</div><p class="tally__foot"><span>Pick up to three cards of your own.</span><button type="button" class="btn">Clear the hand</button></p></div>
+<div class="tally__bets">${html(top.slice(heads[2], top.indexOf(list)))}<ul>${spots.join('')}</ul></div>${html(top.slice(top.indexOf(list) + 1))}</section>`;
+}
+
+/** The payout table as places at the table, with the house edge drawn to one scale. The figures are read from the table itself. */
+const PLACES = ['banker', 'player', 'tie', 'pair'];
+function edges(id, x, art) {
+    const { heads, rows, before, after } = gridOf(x);
+    if (rows.length !== PLACES.length || heads.length !== 4) throw new Error('The house edge table has four bets and four columns');
+    const items = rows.map(([bet, pays, edge, advice], i) => {
+        const marks = [...edge.matchAll(/([\d.]+)%/g)].map((m) => Number(m[1]));
+        if (!marks.length) throw new Error('A bet has no house edge');
+        return `<li class="${PLACES[i]}"><div class="edges__bet"><h3><span class="sr">${heads[0]}: </span>${bet}</h3><dl><dt>${heads[1]}</dt><dd>${pays}</dd></dl></div><div class="edges__edge"><dl><dt>${heads[2]}</dt><dd>${edge}</dd></dl><div class="edges__bars" aria-hidden="true">${marks.map((mark) => `<i style="--e:${mark / 15}"></i>`).join('')}</div><p><span class="sr">${heads[3]}: </span>${advice}</p></div></li>`;
+    });
+    return `<section${id} class="sc edges"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div><ul>${items.join('')}</ul>${after.map((el) => x.$.html(el)).join('')}</section>`;
 }
 
 /** Two choices side by side, each with its own Ah Ba. */
@@ -783,7 +857,7 @@ function makers(id, html) {
     return `<section${id} class="sc makers"><div class="txt">${html}</div><ul aria-hidden="true">${chips.join('')}</ul></section>`;
 }
 
-function scene(section, x, [kind, opt = '', , icons], art) {
+function scene(section, x, [kind, opt = '', , icons], art, ids) {
     const id = section.id ? ` id="${esc(section.id)}"` : '';
     const pic = art ? `<div class="art">${art.startsWith('play-') ? actor(art.slice(5), 600, 533) : pose(art)}</div>` : '';
     const { $, top } = x;
@@ -809,7 +883,11 @@ function scene(section, x, [kind, opt = '', , icons], art) {
     if (kind === 'makers') return makers(id, section.html);
     if (kind === 'ghosts') return ghosts(id, x, art, icons);
     if (kind === 'hand') return hand(id, x, art);
-    if (kind === 'round') return round(id, x, art.replace('play-', ''));
+    if (kind === 'round') return round(id, x, opt || 'blackjack', art.replace('play-', ''));
+    if (kind === 'acts') return acts(id, x, art);
+    if (kind === 'jump') return jump(id, x, art, ids);
+    if (kind === 'tally') return tally(id, x, art);
+    if (kind === 'edges') return edges(id, x, art);
     if (kind === 'duel') return duel(id, x, opt, icons);
     if (kind === 'stakes') return stakes(id, x, art, icons);
     if (kind === 'wallet') return wallet(id, x, art);
@@ -850,12 +928,13 @@ function scene(section, x, [kind, opt = '', , icons], art) {
 function renderScenes(sections, { used = [], plan: fixed } = {}) {
     const { m, plan: auto } = choose(sections);
     const plan = fixed && fixed.length === sections.length ? fixed : auto;
+    const ids = sections.map(({ id }, n) => ({ id, title: m[n].title }));
     let out = '';
     for (let i = 0; i < sections.length; i += 1) {
         const draw = (n) => {
             const [kind, opt, art, icons] = plan[n];
             const name = kind === 'raw' ? '' : art || poseFor(m[n].title, used);
-            return scene(sections[n], m[n], [kind, opt, art, icons], name);
+            return scene(sections[n], m[n], [kind, opt, art, icons], name, ids);
         };
         if (plan[i][0] === 'card' && plan[i + 1]?.[0] === 'card') {
             out += `<div class="duo">${draw(i)}${draw(i + 1)}</div>`;
