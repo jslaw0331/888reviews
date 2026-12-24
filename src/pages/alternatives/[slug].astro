@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HtmlMain from '../../components/HtmlMain.astro';
+import PageShell from '../../components/PageShell.astro';
+import { loadHtmlPage } from '../../lib/html-page.mjs';
+import { NESTED_STATIC } from '../../lib/site.mjs';
+
+export function getStaticPaths() {
+    return NESTED_STATIC.alternatives.map((slug) => ({ params: { slug } }));
+}
+
+const page = loadHtmlPage(`alternatives/${Astro.params.slug}.html`);
+---
+<BaseLayout {...page}>
+    <PageShell>
+        <HtmlMain html={page.mainHtml} />
+    </PageShell>
+</BaseLayout>

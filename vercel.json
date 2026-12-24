@@ -1,16 +1,1141 @@
 {
-  "version": 2,
-  "functions": {
-    "api/index.js": {
-      "includeFiles": "{public/**,server-seo.js,server-canonical.js}",
-      "maxDuration": 60
-    }
-  },
-  "rewrites": [
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "trailingSlash": false,
+  "redirects": [
     {
-      "source": "/((?!assets/|components/).*)",
-      "destination": "/api"
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.888reviews.com"
+        }
+      ],
+      "destination": "https://888reviews.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "cms.888reviews.com"
+        }
+      ],
+      "destination": "https://888reviews.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/bonus.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "(?<slug>.*)"
+        }
+      ],
+      "destination": "/bonus/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/post.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "(?<slug>.*)"
+        }
+      ],
+      "destination": "/guide/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/slot.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "(?<slug>.*)"
+        }
+      ],
+      "destination": "/slot/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/provider.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "(?<slug>.*)"
+        }
+      ],
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/author/randall",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/about-us",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/casino-live-dealers",
+      "destination": "/live",
+      "permanent": true
+    },
+    {
+      "source": "/casino-sportbooks",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/casino-category/casino",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/casino-category",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/casino-games",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/asia-gaming-review",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/188bet-casino-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/bitstarz-casino-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/bk8-casino-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/bk8-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/w88-casino-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/aw8-casino-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/fun88-casino-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/dafabet-casino-review-2",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/betway-casino-review-3",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/bet365-casino-review-3",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/1xbet-casino-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/12bet-casino-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/play666-casino-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/play88-casino-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/cmd368-casino-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/maxim88-casino-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/sbobet-casino-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/god55-casino-review-2",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/918kiss-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/mega888-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/qqclub-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/ali88win-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/all88win-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/mylvking-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/mytvking-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/wgw93-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/xe88-casino-games",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/king855-casino-games",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/rca918-casino-games",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/joker123-casino-games",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/casino/qqclub-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/no-deposit-bonus",
+      "destination": "/bonus",
+      "permanent": true
+    },
+    {
+      "source": "/casino-bonus",
+      "destination": "/bonus",
+      "permanent": true
+    },
+    {
+      "source": "/casino-bonus-2",
+      "destination": "/bonus",
+      "permanent": true
+    },
+    {
+      "source": "/bonuses.html",
+      "destination": "/bonus",
+      "permanent": true
+    },
+    {
+      "source": "/mobile.html",
+      "destination": "/casino-apps-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/casino-reviews/how-to-make-a-deposit-in-malaysia-online-casinos",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/casino-top-10/online-casino-payment-methods",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/casino-top-10/best-ewallets-play88",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/casino-top-10/top-6-online-casino-providers-2022",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/casino-tips-tricks/blackjack-best-betting-system",
+      "destination": "/blackjack",
+      "permanent": true
+    },
+    {
+      "source": "/casino-tips/top-6-sportsbook-platform-2023",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/casino-provider/9-steps-to-play-online-casino-in-malaysia",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/provider-review/bk8-sports-online-casino-games-review-malaysia",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/real-money-guides/best-ewallets-play88",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/real-money-guides/crypto-online-casino",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/real-money-casinos",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/casino/bk8-review",
+      "destination": "/casino/bk-8",
+      "permanent": true
+    },
+    {
+      "source": "/casino/bk8",
+      "destination": "/casino/bk-8",
+      "permanent": true
+    },
+    {
+      "source": "/casino/mylvking-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/casino/ali88win-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/casino/qqclub-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/casino/918kiss",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/casino/play88",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/guide/baccarat-strategy-malaysia-guide",
+      "destination": "/baccarat",
+      "permanent": true
+    },
+    {
+      "source": "/guide/roulette-strategy-malaysia-guide",
+      "destination": "/roulette",
+      "permanent": true
+    },
+    {
+      "source": "/guide/live-casino-malaysia-growth-2026",
+      "destination": "/live",
+      "permanent": true
+    },
+    {
+      "source": "/guide/online-casino-bonus-guide-malaysia",
+      "destination": "/bonus",
+      "permanent": true
+    },
+    {
+      "source": "/provider/pragmatic-play",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/review.html",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/games/blackjack",
+      "destination": "/blackjack",
+      "permanent": true
+    },
+    {
+      "source": "/games/roulette",
+      "destination": "/roulette",
+      "permanent": true
+    },
+    {
+      "source": "/games/baccarat",
+      "destination": "/baccarat",
+      "permanent": true
+    },
+    {
+      "source": "/providers",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/live-casino",
+      "destination": "/live",
+      "permanent": true
+    },
+    {
+      "source": "/games/live-casino",
+      "destination": "/live",
+      "permanent": true
+    },
+    {
+      "source": "/games",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/games/live-baccarat",
+      "destination": "/baccarat",
+      "permanent": true
+    },
+    {
+      "source": "/games/live-blackjack",
+      "destination": "/blackjack",
+      "permanent": true
+    },
+    {
+      "source": "/games/live-roulette",
+      "destination": "/roulette",
+      "permanent": true
+    },
+    {
+      "source": "/games/poker",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/games/bingo",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/real-money",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/real-money/slots",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/real-money/blackjack",
+      "destination": "/blackjack",
+      "permanent": true
+    },
+    {
+      "source": "/real-money/roulette",
+      "destination": "/roulette",
+      "permanent": true
+    },
+    {
+      "source": "/real-money/poker",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/real-money/bingo",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/payments",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/payments/skrill",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/payments/neteller",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/payments/touch-n-go",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/payments/bank-transfer",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/payments/visa",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/payments/crypto",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/touch-n-go",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/malaysia",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/malaysia/ewallet",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/malaysia/touch-n-go",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/casinos/malaysia",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/casinos/malaysia/ewallet",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/casinos/malaysia/touch-n-go",
+      "destination": "/ewallet",
+      "permanent": true
+    },
+    {
+      "source": "/casinos",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/bonus.html",
+      "destination": "/bonus",
+      "permanent": false
+    },
+    {
+      "source": "/post.html",
+      "destination": "/guides",
+      "permanent": false
+    },
+    {
+      "source": "/slot.html",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/provider.html",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/reviews.html",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/slots.html",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/guides.html",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/news.html",
+      "destination": "/news",
+      "permanent": true
+    },
+    {
+      "source": "/about.html",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/terms.html",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/how-we-rate.html",
+      "destination": "/how-we-rate",
+      "permanent": true
+    },
+    {
+      "source": "/editorial-team.html",
+      "destination": "/editorial-team",
+      "permanent": true
+    },
+    {
+      "source": "/online-casino-malaysia-legal.html",
+      "destination": "/online-casino-malaysia-legal",
+      "permanent": true
+    },
+    {
+      "source": "/best-online-casino-malaysia-ringgit.html",
+      "destination": "/best-online-casino-malaysia-ringgit",
+      "permanent": true
+    },
+    {
+      "source": "/fpx-casino-malaysia.html",
+      "destination": "/fpx-casino-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/duitnow-casino-malaysia.html",
+      "destination": "/duitnow-casino-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/touch-n-go-casino-malaysia.html",
+      "destination": "/touch-n-go-casino-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/crypto-casino-malaysia.html",
+      "destination": "/crypto-casino-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/no-deposit-bonus-malaysia.html",
+      "destination": "/no-deposit-bonus-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/welcome-bonus-malaysia.html",
+      "destination": "/welcome-bonus-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/fast-withdrawal-casino-malaysia.html",
+      "destination": "/fast-withdrawal-casino-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/mahjong-ways.html",
+      "destination": "/mahjong-ways",
+      "permanent": true
+    },
+    {
+      "source": "/pg-soft-slots-malaysia.html",
+      "destination": "/pg-soft-slots-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/slot-demo-malaysia.html",
+      "destination": "/slot-demo-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/sic-bo-malaysia.html",
+      "destination": "/sic-bo-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/dragon-tiger-malaysia.html",
+      "destination": "/dragon-tiger-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/4d-lottery-malaysia.html",
+      "destination": "/4d-lottery-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/sportsbook-casino-malaysia.html",
+      "destination": "/sportsbook-casino-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/casino-apps-malaysia.html",
+      "destination": "/casino-apps-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/mega888-918kiss-alternatives.html",
+      "destination": "/mega888-918kiss-alternatives",
+      "permanent": true
+    },
+    {
+      "source": "/complaints.html",
+      "destination": "/complaints",
+      "permanent": true
+    },
+    {
+      "source": "/glossary.html",
+      "destination": "/glossary",
+      "permanent": true
+    },
+    {
+      "source": "/responsible-gambling-malaysia.html",
+      "destination": "/responsible-gambling-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/guide/responsible-gambling-tools-explained",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/guide/casino-withdrawal-delays",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/guide/ewallet-vs-bank-transfer-online-casino-malaysia",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/news/everymatrix-betcenter-belgium-partnership-2026",
+      "destination": "/news",
+      "permanent": true
+    },
+    {
+      "source": "/news/playtech-ipoker-fanduel-north-america-2026",
+      "destination": "/news",
+      "permanent": true
+    },
+    {
+      "source": "/news/pragmatic-play-fury-of-anubis-release",
+      "destination": "/news",
+      "permanent": true
+    },
+    {
+      "source": "/news/relax-gaming-money-train-5-announcement",
+      "destination": "/news",
+      "permanent": true
+    },
+    {
+      "source": "/guide/casino-currency-conversion-fees-malaysia",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/guide/slot-hit-frequency",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/news/hacksaw-gaming-alberta-supplier-licence",
+      "destination": "/news",
+      "permanent": true
+    },
+    {
+      "source": "/news/evolution-alberta-live-casino-expansion",
+      "destination": "/news",
+      "permanent": true
+    },
+    {
+      "source": "/casino-reviews/mega888-online-casino-malaysia-review/provider-review",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/casino-reviews/mega888-online-casino-malaysia-review/provider-review/:path*",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/category/casino-slots-reviews",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/category/casino-slots-reviews/:path*",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/category/casino-reviews",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/category/casino-reviews/:path*",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/category/casino-top-10",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/category/casino-top-10/:path*",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/casino-slots-reviews",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/casino-slots-reviews/:path*",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/casino-slots-game",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/casino-slots-game/:path*",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/casino-gaming-provider",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/casino-gaming-provider/:path*",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/casino-tips-tricks",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/casino-tips-tricks/:path*",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/casino-tips",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/casino-tips/:path*",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/casino-guides",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/casino-guides/:path*",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/casino-provider",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/casino-provider/:path*",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/casino-top-10",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/casino-top-10/:path*",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/casino-reviews",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/casino-reviews/:path*",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/provider-review",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/provider-review/:path*",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/provider_reviews",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/provider_reviews/:path*",
+      "destination": "/slots",
+      "permanent": true
+    },
+    {
+      "source": "/online-casino-bonus",
+      "destination": "/bonus",
+      "permanent": true
+    },
+    {
+      "source": "/online-casino-bonus/:path*",
+      "destination": "/bonus",
+      "permanent": true
+    },
+    {
+      "source": "/online-casino-guides",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/online-casino-guides/:path*",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/online-casino-guide",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/online-casino-guide/:path*",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/online-casino-review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/online-casino-review/:path*",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/real-money-guides",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/real-money-guides/:path*",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/real-money-casinos",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/real-money-casinos/:path*",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/bonuses",
+      "destination": "/bonus",
+      "permanent": true
+    },
+    {
+      "source": "/bonuses/:path*",
+      "destination": "/bonus",
+      "permanent": true
+    },
+    {
+      "source": "/mobile",
+      "destination": "/casino-apps-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/mobile/:path*",
+      "destination": "/casino-apps-malaysia",
+      "permanent": true
+    },
+    {
+      "source": "/category",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/category/:path*",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/online-casino-guides-2",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/online-casino-guides-2/:path*",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/2023",
+      "destination": "/news",
+      "permanent": true
+    },
+    {
+      "source": "/2023/:path*",
+      "destination": "/news",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-admin",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-admin/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/page",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/page/:path*",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/ms/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/media/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ]
 }
-

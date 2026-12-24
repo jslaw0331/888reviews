@@ -1,0 +1,58 @@
+---
+import { DEFAULT_OG_IMAGE, SITE } from '../lib/site.mjs';
+
+const {
+    title,
+    description,
+    canonical,
+    robots = 'index, follow, max-image-preview:large',
+    ogType = 'website',
+    ogLocale = 'en_MY',
+    ogTitle,
+    ogDescription,
+    ogUrl,
+    ogImage,
+    twitterTitle,
+    twitterDescription,
+    twitterImage,
+    hreflang = true,
+    jsonLd = [],
+} = Astro.props;
+
+const canon = canonical || SITE + '/';
+const image = ogImage || DEFAULT_OG_IMAGE;
+---
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="public-base-url" content={SITE}>
+<title>{title}</title>
+{description && <meta name="description" content={description}>}
+<meta name="robots" content={robots}>
+<link rel="canonical" href={canon}>
+{hreflang && (
+    <>
+        <link rel="alternate" hreflang="en-MY" href={canon}>
+        <link rel="alternate" hreflang="x-default" href={canon}>
+    </>
+)}
+<meta property="og:type" content={ogType}>
+<meta property="og:site_name" content="888reviews">
+<meta property="og:locale" content={ogLocale}>
+<meta property="og:title" content={ogTitle || title}>
+<meta property="og:description" content={ogDescription || description}>
+<meta property="og:url" content={ogUrl || canon}>
+<meta property="og:image" content={image}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={twitterTitle || ogTitle || title}>
+<meta name="twitter:description" content={twitterDescription || ogDescription || description}>
+<meta name="twitter:image" content={twitterImage || image}>
+<link rel="dns-prefetch" href="https://www.googletagmanager.com">
+<link rel="stylesheet" href="/assets/css/styles.css">
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/assets/css/ref-2027.css?v=check1">
+<link rel="stylesheet" href="/assets/css/archive.css?v=aba8">
+<link rel="icon" href="/assets/img/888review-siteicon.webp" type="image/webp">
+<link rel="apple-touch-icon" href="/assets/img/888review-siteicon.webp">
+{jsonLd.map((block) => (
+    <script type="application/ld+json" set:html={typeof block === 'string' ? block : JSON.stringify(block)} />
+))}

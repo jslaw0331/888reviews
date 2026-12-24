@@ -1,5 +1,8 @@
 node_modules/
 .env
+dist/
+.astro/
+astro-public/
 
 # Local scratch files (CMS API dumps, debug scripts — do not commit)
 tmp-*

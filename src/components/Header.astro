@@ -1,0 +1,9 @@
+---
+import SiteHeader from './site/SiteHeader.tsx';
+import { buildSearchIndex } from '../lib/search-index.mjs';
+
+const searchIndex = buildSearchIndex();
+---
+<div class="site-header-inlined" data-inlined="true">
+    <SiteHeader client:load searchIndex={searchIndex} />
+</div>

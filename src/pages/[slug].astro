@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HtmlMain from '../components/HtmlMain.astro';
+import PageShell from '../components/PageShell.astro';
+import { loadHtmlPage, withMainHtml } from '../lib/html-page.mjs';
+import { ROOT_SLUGS, STATIC_PAGES } from '../lib/site.mjs';
+import { completedGuides, completedNews, injectListing } from '../lib/strapi.mjs';
+
+export function getStaticPaths() {
+    return ROOT_SLUGS.map((slug) => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug;
+const file = STATIC_PAGES[`/${slug}`];
+if (!file) throw new Error(`No static page for /${slug}`);
+
+let page = loadHtmlPage(file);
+if (slug === 'guides') {
+    page = withMainHtml(page, injectListing(page.mainHtml, 'guides-grid', completedGuides(), 'guide'));
+}
+if (slug === 'news') {
+    page = withMainHtml(page, injectListing(page.mainHtml, 'news-grid', completedNews(), 'news'));
+}
+---
+<BaseLayout {...page}>
+    <PageShell>
+        <HtmlMain html={page.mainHtml} />
+    </PageShell>
+</BaseLayout>

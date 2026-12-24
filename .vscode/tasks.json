@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Dev: site + API (nodemon)",
+      "label": "Dev: Astro",
       "type": "npm",
       "script": "dev",
       "problemMatcher": [],
@@ -13,7 +13,7 @@
       }
     },
     {
-      "label": "Start: site + API",
+      "label": "Start: Astro preview",
       "type": "npm",
       "script": "start",
       "problemMatcher": [],

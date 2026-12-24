@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { allSlots } from '../../lib/strapi.mjs';
+import { SITE, escapeHtml } from '../../lib/site.mjs';
+
+export function getStaticPaths() {
+    return allSlots().map((slot) => ({ params: { slug: slot.slug }, props: { slot } }));
+}
+
+const { slot } = Astro.props;
+const canonical = `${SITE}/slot/${slot.slug}`;
+const title = `${slot.name} | Slot review | 888reviews`;
+const description = `Slot review on 888reviews: features, volatility context, RTP notes, and where to play ${slot.name}. 18+ only.`;
+const cover = slot.coverImage?.url || '';
+const facts = [
+    slot.providerName ? `<p><strong>Provider:</strong> ${escapeHtml(slot.providerName)}</p>` : '',
+    slot.rtp ? `<p><strong>RTP:</strong> ${escapeHtml(slot.rtp)}</p>` : '<p><strong>RTP:</strong> Not yet verified.</p>',
+    slot.keyFeature ? `<p><strong>Key feature:</strong> ${escapeHtml(slot.keyFeature)}</p>` : '',
+    slot.whyLoved ? `<p>${escapeHtml(slot.whyLoved)}</p>` : '',
+    '<p>We have not published a dated test score for this slot. Check the game rules, RTP and operator terms before you play. 18+ only.</p>',
+].filter(Boolean).join('\n');
+---
+<BaseLayout
+    title={title}
+    description={description}
+    canonical={canonical}
+    ogType="article"
+    bodyClass="page-slot-detail ref-site"
+    jsonLd={[
+        {
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            name: title,
+            description,
+            url: canonical,
+            inLanguage: 'en-MY',
+        },
+        {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+                { '@type': 'ListItem', position: 2, name: 'Slots', item: `${SITE}/slots` },
+                { '@type': 'ListItem', position: 3, name: slot.name, item: canonical },
+            ],
+        },
+    ]}
+>
+    <div class="aba-shell">
+        <main class="aba-page slot-page" id="slot-page-root" data-cms="off">
+            <nav class="aba-page-crumbs" aria-label="Breadcrumb">
+                <ol>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/slots">Slots</a></li>
+                    <li aria-current="page">{slot.name}</li>
+                </ol>
+            </nav>
+            <section class="aba-page-hero" aria-labelledby="sv-title">
+                {cover ? (
+                    <img src={cover} alt={slot.name} class="aba-page-hero__logo" width="160" height="160" loading="eager" decoding="async">
+                ) : null}
+                <div>
+                    <p>Slot review</p>
+                    <h1 id="sv-title">{slot.name}</h1>
+                    <p>18+ | T&amp;Cs Apply</p>
+                    <p><a href="/reviews">Where to play</a></p>
+                </div>
+            </section>
+            <section class="aba-page-facts" id="sv-stats-bar">
+                <div>
+                    <span>RETURN TO PLAYER</span>
+                    <strong>{slot.rtp || 'Not yet verified'}</strong>
+                </div>
+                <div>
+                    <span>PROVIDER</span>
+                    <strong>{slot.providerName || 'Not yet verified'}</strong>
+                </div>
+            </section>
+            <section class="aba-page-body">
+                <h2>Expert review</h2>
+                <div class="provider-body" id="sv-review-body" set:html={facts} />
+            </section>
+        </main>
+    </div>
+</BaseLayout>

@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HtmlMain from '../../components/HtmlMain.astro';
+import PageShell from '../../components/PageShell.astro';
+import { loadHtmlPage } from '../../lib/html-page.mjs';
+import { NESTED_STATIC } from '../../lib/site.mjs';
+
+export function getStaticPaths() {
+    return NESTED_STATIC.ms.map((slug) => ({ params: { slug } }));
+}
+
+const page = loadHtmlPage(`ms/${Astro.params.slug}.html`);
+---
+<BaseLayout {...page} hreflang={false} robots="noindex, follow" lang="ms" ogLocale="ms_MY">
+    <PageShell>
+        <HtmlMain html={page.mainHtml} />
+    </PageShell>
+</BaseLayout>

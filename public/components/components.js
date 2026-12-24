@@ -58,7 +58,7 @@ function initMainNavDropdownHover(root) {
     const items = root.querySelectorAll('.main-nav__item--dropdown');
     if (!items.length) return;
 
-    const desktopNavMq = window.matchMedia('(min-width: 1025px)');
+    const desktopNavMq = window.matchMedia('(min-width: 701px)');
     let closeTimer = null;
 
     const setOpen = (item, open) => {
@@ -106,7 +106,7 @@ function initSiteHeaderChrome(root) {
     root.querySelectorAll('.main-nav__dropdown-trigger').forEach((trigger) => {
         trigger.addEventListener('click', (e) => {
             const item = trigger.closest('.main-nav__item--dropdown');
-            const desktopNav = window.matchMedia('(min-width: 1025px)').matches;
+            const desktopNav = window.matchMedia('(min-width: 701px)').matches;
             if (desktopNav) {
                 e.preventDefault();
             }
@@ -183,7 +183,7 @@ function initSiteHeaderChrome(root) {
     const lockMenuScroll = () => {
         syncAppViewportHeight();
         window.requestAnimationFrame(syncAppViewportHeight);
-        const mobile = window.matchMedia('(max-width: 1024px)').matches;
+        const mobile = true;
         menuScrollLockY = mobile ? window.scrollY || window.pageYOffset || 0 : null;
         if (menuScrollLockY !== null) {
             document.body.style.position = 'fixed';
@@ -219,7 +219,7 @@ function initSiteHeaderChrome(root) {
     const setMobileMenuOpen = (open, { instant = false } = {}) => {
         cancelMobileMenuClose();
 
-        const mobile = window.matchMedia('(max-width: 1024px)').matches;
+        const mobile = true;
 
         if (mobileMenuBtn) {
             mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -268,7 +268,7 @@ function initSiteHeaderChrome(root) {
         });
 
         window.addEventListener('resize', () => {
-            if (window.matchMedia('(min-width: 1025px)').matches) closeMobileMenu(true);
+            if (window.matchMedia('(min-width: 1400px)').matches) closeMobileMenu(true);
         });
     }
 
@@ -283,7 +283,7 @@ function initSiteHeaderChrome(root) {
     if (mainNav) {
         mainNav.querySelectorAll('a[href]').forEach((a) => {
             a.addEventListener('click', () => {
-                if (window.matchMedia('(max-width: 1024px)').matches) closeMobileMenu();
+                closeMobileMenu();
             });
         });
     }
@@ -365,6 +365,13 @@ class SiteSidebar extends HTMLElement {
     }
 }
 customElements.define('site-sidebar', SiteSidebar);
+
+if (!document.querySelector('script[src*="ref-grid.js"]')) {
+    const gridScript = document.createElement('script');
+    gridScript.src = '/assets/js/ref-grid.js?v=4';
+    gridScript.defer = true;
+    document.head.appendChild(gridScript);
+}
 
 document.addEventListener('click', (event) => {
     const link = event.target && event.target.closest ? event.target.closest('a') : null;

@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AbaCove from '../components/home/AbaCove.tsx';
+import HomeArchive from '../components/home/HomeArchive.tsx';
+import { loadHtmlPage } from '../lib/html-page.mjs';
+import { HOME_OPERATORS } from '../lib/home-operators.mjs';
+
+const page = loadHtmlPage('index.html');
+const mainHtml = page.mainHtml;
+const glanceAt = mainHtml.indexOf('id="online-casino-malaysia-at-a-glance"');
+const remainderStart = glanceAt >= 0 ? mainHtml.lastIndexOf('<section', glanceAt) : -1;
+const remainderEnd = mainHtml.lastIndexOf('</main>');
+let remainder = remainderStart >= 0 && remainderEnd > remainderStart
+    ? mainHtml.slice(remainderStart, remainderEnd)
+    : '';
+remainder = remainder.replace(
+    /<section class="casinos-seo container reveal c27-flow" id="top-rated-online-casino-reviews-for-malaysian-players"[\s\S]*?<\/section>/,
+    '',
+);
+
+const jumps = [...remainder.matchAll(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/gi)].map((match) => {
+    const id = (match[1].match(/\bid="([^"]+)"/) || [])[1] || '';
+    const text = match[2].replace(/<[^>]+>/g, '').trim();
+    return { id, text };
+}).filter((item) => item.id && item.text);
+---
+<BaseLayout {...page} hreflang={true} bodyClass="page-malaysia ref-site aba-home-page">
+    <main id="main-content" class="aba-home" data-cms="off">
+        <section class="aba-hero aba-hero--ocean" aria-labelledby="page-h1">
+            <div class="aba-hero__caustics" aria-hidden="true"></div>
+            <div class="aba-hero__drift" aria-hidden="true">
+                <i style="left:0%;width:6px;animation-delay:-0.0s;animation-duration:8s"></i>
+                <i style="left:37%;width:23px;animation-delay:-3.9s;animation-duration:9s"></i>
+                <i style="left:74%;width:19px;animation-delay:-7.8s;animation-duration:10s"></i>
+                <i style="left:12%;width:15px;animation-delay:-11.7s;animation-duration:11s"></i>
+                <i style="left:49%;width:11px;animation-delay:-0.6s;animation-duration:12s"></i>
+                <i style="left:86%;width:7px;animation-delay:-4.5s;animation-duration:13s"></i>
+                <i style="left:24%;width:24px;animation-delay:-8.4s;animation-duration:14s"></i>
+                <i style="left:61%;width:20px;animation-delay:-12.3s;animation-duration:8s"></i>
+            </div>
+            <div class="aba-hero__copy">
+                <p class="aba-hero__kicker">Independent reviews for Malaysia</p>
+                <h1 class="casinos-hero__title" id="page-h1">Online Casino Malaysia in 2027: Reviews, Licences and Terms</h1>
+                <p class="casinos-hero__desc">Looking for an online casino in Malaysia in 2027? Start with the awkward part: an <a href="/online-casino-malaysia-legal">offshore licence</a> isn't a Malaysian licence, and a flashy bonus tells you nothing about how fast a withdrawal clears.</p>
+                <div class="aba-hero__actions">
+                    <a class="btn home-hero__cta" href="/reviews">Browse casino reviews</a>
+                    <a class="btn btn-outline home-hero__cta home-hero__cta--ghost" href="/online-casino-malaysia-legal">Check legal status</a>
+                </div>
+                <p class="home-hero__note">18+ only. Not legal advice.</p>
+                <p class="home-hero__panel-label" id="home-hero-panel-title">What we check</p>
+                <ul class="aba-hero__checks">
+                    <li>Licence records</li>
+                    <li>Bonus terms</li>
+                    <li>MYR payment options</li>
+                    <li>Withdrawal rules</li>
+                </ul>
+                <a class="home-hero__panel-link" href="/how-we-rate">How we rate</a>
+            </div>
+            <AbaCove client:load />
+        </section>
+
+        <HomeArchive client:load operators={HOME_OPERATORS} />
+
+        <nav class="aba-jump" aria-label="On this page">
+            <p>On this page</p>
+            <ol>
+                {jumps.map((item) => (
+                    <li><a href={`#${item.id}`}>{item.text}</a></li>
+                ))}
+            </ol>
+        </nav>
+
+        <div class="aba-remainder" set:html={remainder} />
+    </main>
+</BaseLayout>

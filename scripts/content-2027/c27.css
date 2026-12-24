@@ -1,0 +1,571 @@
+/* Shared pieces for the generated 2027 copy, in both layouts: article pages
+   (.about-page) and hub pages. Source: scripts/content-2027/c27.css. Edit it
+   there and run build-pages.mjs; this block is replaced on every build. */
+
+/* Running copy: lists, sub-headings and spacing inside a generated section */
+.c27-page :is(ul, ol).c27-list,
+.c27-review :is(ul, ol).c27-list {
+  margin: 0.35rem 0 1.25rem;
+  padding-left: 1.35rem;
+  max-width: 80ch;
+  line-height: 1.75;
+  color: #334155;
+}
+
+.c27-page ul.c27-list,
+.c27-review ul.c27-list {
+  list-style: disc outside;
+}
+
+.c27-page ol.c27-list,
+.c27-review ol.c27-list {
+  list-style: decimal outside;
+}
+
+.c27-page .c27-list > li,
+.c27-review .c27-list > li {
+  margin: 0;
+  padding: 0;
+}
+
+.c27-page .c27-list > li + li,
+.c27-review .c27-list > li + li {
+  margin-top: 0.45rem;
+}
+
+.c27-list > li::marker {
+  color: #64748b;
+}
+
+.c27-page .c27-flow > h3 {
+  margin: 1.75rem 0 0.6rem;
+  font-size: 1.15rem;
+  line-height: 1.35;
+  color: #0f172a;
+}
+
+.c27-page .c27-flow > h2 + h3 {
+  margin-top: 0.5rem;
+}
+
+.c27-page .c27-flow > p {
+  max-width: 80ch;
+  margin-bottom: 1.1rem;
+}
+
+.c27-page .c27-flow > :last-child {
+  margin-bottom: 0;
+}
+
+/* Hub pages: body copy at a readable size and line length */
+.c27-page--hub .casinos-hero__desc {
+  max-width: 80ch;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: #334155;
+}
+
+.c27-page--hub .c27-flow > p,
+.c27-page--hub .c27-list,
+.c27-page--hub .c27-links,
+.c27-page--hub .c27-takeaways > p {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.c27-page .about-hero .gh-desc + .gh-desc,
+.c27-page .casinos-hero__desc + .casinos-hero__desc {
+  margin-top: 0.85rem;
+}
+
+.c27-page .accordion-inner > :last-child {
+  margin-bottom: 0;
+}
+
+/* Words whose spelling must survive the site's capitalised headings (iOS, eWallet) */
+.c27-asis {
+  text-transform: none;
+}
+
+/* Key takeaways */
+.c27-page .c27-takeaways,
+.c27-review .c27-takeaways {
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-md, 12px);
+}
+
+.c27-page .c27-takeaways h2,
+.c27-review .c27-takeaways h2 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.1rem, 2vw, 1.25rem);
+}
+
+.c27-page .c27-takeaways > p,
+.c27-review .c27-takeaways > p {
+  max-width: 80ch;
+  margin: 0.85rem 0 0;
+}
+
+.c27-page .c27-takeaways > :last-child,
+.c27-review .c27-takeaways > :last-child {
+  margin-bottom: 0;
+}
+
+/* Related pages and sources */
+.c27-page ul.c27-links,
+.c27-review ul.c27-links {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 80ch;
+  line-height: 1.6;
+  color: #334155;
+}
+
+.c27-page ul.c27-links > li,
+.c27-review ul.c27-links > li {
+  margin: 0;
+  padding: 0;
+}
+
+.c27-links a {
+  font-weight: 600;
+}
+
+/* Unranked review cards: name, status, link to the review */
+.c27-page ul.c27-operators {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c27-page .c27-operators > .c27-operator {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 1.1rem 1.2rem;
+  background: var(--bg-card, #fff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--radius-md, 12px);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.c27-operator__name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.c27-operator__status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.c27-operator__link {
+  margin-top: 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* "Not yet awarded" and similar one-line states */
+.c27-notice {
+  max-width: 80ch;
+  margin: 1rem 0;
+  padding: 1rem 1.2rem;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: var(--radius-md, 12px);
+}
+
+.c27-page .c27-notice p {
+  margin: 0;
+  color: #334155;
+}
+
+.c27-page .live-casino-data-table.c27-table td {
+  vertical-align: top;
+}
+
+.c27-page .live-casino-table-wrap {
+  margin: 1.25rem 0;
+}
+
+/* Casino review body (server-rendered into #cr-review-body) */
+.c27-review p {
+  max-width: 80ch;
+  margin: 0 0 1.1rem;
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: #334155;
+}
+
+.c27-review > .c27-lede {
+  font-size: 1.15rem;
+  color: #0f172a;
+}
+
+.c27-review .c27-list,
+.c27-review .c27-links {
+  font-size: 1.05rem;
+}
+
+.c27-review-section {
+  margin-top: clamp(2rem, 4vw, 2.75rem);
+}
+
+.c27-review .c27-review-section > h2 {
+  margin: 0 0 0.85rem;
+  font-size: clamp(1.35rem, 2.5vw, 1.65rem);
+  line-height: 1.25;
+}
+
+.c27-review .c27-review-section > h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+
+.c27-review .c27-review-section > :last-child,
+.c27-review .c27-takeaways > :last-child {
+  margin-bottom: 0;
+}
+
+.c27-review .live-casino-table-wrap {
+  margin: 1.25rem 0;
+}
+
+/* Casino review list: logo, name, unscored status, review link */
+.page-live-casino .review-list-table th:nth-child(2),
+.page-live-casino .review-list-table td:nth-child(2) {
+  width: 11.5rem;
+}
+
+.page-live-casino .review-list-table th:nth-child(3),
+.page-live-casino .review-list-table td:nth-child(3) {
+  width: 10.5rem;
+  text-align: right;
+}
+
+.page-malaysia .malaysia-section a.review-list-casino,
+.review-list-casino {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: #0f172a;
+  text-decoration: none;
+}
+
+.review-list-casino:hover .review-list-name,
+.review-list-casino:focus-visible .review-list-name {
+  color: var(--primary-hover, #2aa197);
+}
+
+.review-list-logo {
+  width: 6.5rem;
+  height: 2.85rem;
+  object-fit: contain;
+  padding: 0.32rem 0.45rem;
+  border-radius: 8px;
+  background: #0b1220;
+  flex-shrink: 0;
+}
+
+.review-list-name {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.review-list-score {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.page-malaysia .malaysia-section a.review-list-cta,
+.review-list-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.45rem 1.05rem;
+  border-radius: 999px;
+  background: var(--primary, #33beb3);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.page-malaysia .malaysia-section a.review-list-cta:hover,
+.page-malaysia .malaysia-section a.review-list-cta:focus-visible,
+.review-list-cta:hover,
+.review-list-cta:focus-visible {
+  background: var(--primary-hover, #2aa197);
+  color: #fff;
+  text-decoration: none;
+}
+
+.review-list-casino:focus-visible,
+.review-list-cta:focus-visible {
+  outline: 2px solid var(--primary, #33beb3);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .page-live-casino .review-list-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.7rem 0.75rem;
+    padding: 0.95rem 1rem;
+  }
+
+  .page-live-casino .review-list-table td {
+    display: block;
+    width: auto;
+    padding: 0;
+    text-align: left;
+  }
+
+  .page-live-casino .review-list-table td::before {
+    display: none;
+  }
+
+  .page-live-casino .review-list-table td:nth-child(1) {
+    grid-column: 1 / -1;
+  }
+
+  .page-live-casino .review-list-table td:nth-child(3) {
+    text-align: right;
+  }
+
+  .page-live-casino .review-list-table tbody tr {
+    padding-right: 3.6rem;
+  }
+
+  .review-list-logo {
+    width: 5.6rem;
+    height: 2.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .c27-page ul.c27-operators {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .c27-page .c27-operators > .c27-operator {
+    padding: 0.85rem 0.9rem;
+  }
+
+  .c27-operator__link {
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .c27-page ul.c27-operators {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Homepage hero: H1, the opening answer, and the checks named in that copy */
+.page-malaysia main > section.casinos-hero--home {
+  padding-top: clamp(36px, 5vw, 64px);
+  padding-bottom: clamp(36px, 5vw, 64px);
+  background:
+    radial-gradient(1200px 420px at 100% 0%, rgba(51, 190, 179, 0.16), transparent 58%),
+    linear-gradient(180deg, #f4fbfa 0%, #ffffff 72%);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.75fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+}
+
+.home-hero__kicker {
+  margin: 0 0 12px;
+  color: #0f766e;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-malaysia .casinos-hero--home .casinos-hero__title {
+  max-width: 18em;
+  margin-bottom: 16px;
+  font-size: clamp(2rem, 3.4vw + 0.6rem, 3.15rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.page-malaysia .casinos-hero--home .casinos-hero__desc {
+  max-width: 42rem;
+  color: #334155;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.page-malaysia .casinos-hero--home .casinos-hero__desc a {
+  color: #0f766e;
+}
+
+.home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.home-hero__cta {
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.95rem;
+}
+
+.home-hero__cta:not(.home-hero__cta--ghost) {
+  background: #0f766e;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.home-hero__cta:not(.home-hero__cta--ghost):hover {
+  background: #115e59;
+  color: #ffffff;
+  transform: none;
+  box-shadow: none;
+}
+
+.home-hero__cta--ghost {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1.5px solid #cbd5e1;
+}
+
+.home-hero__cta--ghost:hover {
+  background: #f8fafc;
+  border-color: #0f766e;
+  color: #0f172a;
+  transform: none;
+}
+
+.home-hero__cta:focus-visible,
+.home-hero__panel-link:focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 3px;
+}
+
+.home-hero__note {
+  margin: 14px 0 0;
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+.home-hero__panel {
+  padding: 24px;
+  border: 1px solid #d7eeeb;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 16px 40px -28px rgba(15, 23, 42, 0.35);
+}
+
+.home-hero__panel-label {
+  margin: 0 0 14px;
+  color: #0f172a;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.home-hero__checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-hero__checks li {
+  position: relative;
+  padding: 10px 0 10px 28px;
+  border-top: 1px solid #eef2f6;
+  color: #334155;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.home-hero__checks li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ccfbf1;
+  box-shadow: inset 0 0 0 4px #0f766e;
+}
+
+.home-hero__panel-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: #0f766e;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+@media (max-width: 860px) {
+  .home-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .page-malaysia .casinos-hero--home .casinos-hero__title {
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-hero__actions {
+    flex-direction: column;
+  }
+
+  .home-hero__cta {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero__cta,
+  .home-hero__cta:hover {
+    transition: none;
+    transform: none;
+  }
+}
