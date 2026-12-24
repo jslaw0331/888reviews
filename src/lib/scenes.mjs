@@ -387,7 +387,7 @@ function bubbles(id, html) {
         .replace(count, `<p><span class="orbs__count">We cover <b><span>${rows.length}</span>${digits.join('')}</b> operators.</span> `)
         .replace(names, `<p class="orbs__names">${linked.join(', ')}.</p>`);
     const items = rows.map((r) => `<li><a class="orb${r.darkLogo ? ' dark' : ''}${r.logo.startsWith('/media/logos/') ? ' snug' : ''}" href="/casino/${r.slug}" data-casino="${r.slug}"><img src="${r.logo}" alt="${esc(r.name)}" width="150" height="60" loading="lazy" decoding="async"></a></li>`);
-    return `<section${id} class="sc orbs"><div class="txt">${title}<div class="glass orbs__say">${say}</div></div><div class="orbs__ab">${actor('diver', 600, 569)}</div><p class="orbs__hint">Pop a bubble for a short summary</p><ul class="orbs__all">${items.join('')}</ul></section>`;
+    return `<section${id} class="sc orbs"><div class="txt orbs__title">${title}</div><div class="txt"><div class="glass orbs__say">${say}</div></div><div class="orbs__ab"><i></i><i></i><i></i><i></i>${actor('diver', 600, 569)}</div><p class="orbs__hint">Pop a bubble for a short summary</p><ul class="orbs__all">${items.join('')}</ul></section>`;
 }
 
 function scene(section, x, [kind, opt = ''], art) {
