@@ -329,7 +329,15 @@ function vault(id, { $, top, list }, art) {
 /** Two cards to play with. home.js runs the frames; the reels can only ever land on what the text says about RTP. */
 const GAMES = ['slots', 'blackjack', 'roulette', 'poker', 'jackpots', 'Sic Bo', 'baccarat', 'bingo', 'lotto', 'live dealer', 'sports betting', 'scratch cards'];
 const actor = (name, w, h) => `<i class="play__act"><img src="/assets/img/aba/poses/play-${name}.webp" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"></i>`;
+const TERMS = ['wagering requirement', 'eligible games', 'game contribution', 'maximum bet', 'withdrawal cap', 'expiry', 'excluded payment methods'];
 const PLAY = {
+    gift(id, html) {
+        if (TERMS.some((term) => !html.includes(term))) throw new Error('A bonus term on the card is not in the text');
+        return `<section${id} class="card play play--gift"><div class="stage"><ul class="terms" aria-hidden="true">${TERMS.map((term, i) => `<li style="--i:${i}"><b>${term}</b></li>`).join('')}</ul><div class="ab" aria-hidden="true">${actor('gift', 560, 482)}</div></div><button class="btn play__go" type="button" aria-pressed="false">Open the bonus</button><div class="txt">${html}</div></section>`;
+    },
+    watch(id, html) {
+        return `<section${id} class="card play play--watch"><div class="stage"><div class="parts"><p role="status">Withdrawal time has two parts</p><ol aria-hidden="true"><li><i></i><span>Operator's processing time</span></li><li><i></i><span>Payment provider's time</span></li></ol></div><div class="ab" aria-hidden="true">${actor('timer', 560, 514)}</div></div><button class="btn play__go" type="button">Start the clock</button><div class="txt">${html}</div></section>`;
+    },
     dice(id, html) {
         const text = html.replace(/<p>We cover .*?<\/p>/s, (line) => line.replace(new RegExp(GAMES.join('|'), 'g'), '<span data-game>$&</span>'));
         if (text.split('data-game').length !== GAMES.length + 1) throw new Error('A game is missing from the dice card');

@@ -371,12 +371,14 @@ function actor(card, frames, length) {
         el.replaceChildren();
         ready = true;
     }, { rootMargin: '300px' }).observe(card);
-    return () => {
+    // Ends on the first frame again, unless it should hold the last one or run back from it.
+    return (way = 'loop') => {
         if (!ready) return;
         const start = performance.now();
         const step = (now) => {
             const n = Math.max(0, Math.floor(((now - start) / length) * frames));
-            const f = n < frames ? n : 0;
+            const at = Math.min(n, frames - 1);
+            const f = way === 'back' ? frames - 1 - at : way === 'hold' || n < frames ? at : 0;
             el.style.backgroundPosition = `${((f % 8) / 7) * 100}% ${(Math.floor(f / 8) / (rows - 1)) * 100}%`;
             if (n < frames) requestAnimationFrame(step);
         };
@@ -516,4 +518,49 @@ if (table) {
             deal();
         }, { threshold: 0.3 }).observe(table.querySelector('.dealer__felt'));
     }
+}
+
+/* ---------- the bonus and the stopwatch ---------- */
+
+const giftCard = document.querySelector('.play--gift');
+
+if (giftCard) {
+    const button = giftCard.querySelector('.play__go');
+    const act = actor(giftCard, 24, 900);
+    let open = false;
+    let busy = false;
+    const set = (next) => {
+        if (busy || next === open) return;
+        open = next;
+        act(open ? 'hold' : 'back');
+        giftCard.classList.toggle('opened', open);
+        button.setAttribute('aria-pressed', open);
+        button.textContent = open ? 'Close it again' : 'Open the bonus';
+        busy = !still;
+        setTimeout(() => {
+            busy = false;
+        }, 950);
+    };
+    button.addEventListener('click', () => set(!open));
+    giftCard.querySelector('.stage').addEventListener('pointerenter', (event) => event.pointerType === 'mouse' && set(true));
+}
+
+const watchCard = document.querySelector('.play--watch');
+
+if (watchCard) {
+    const fills = [...watchCard.querySelectorAll('.parts i')];
+    const say = watchCard.querySelector('[role=status]');
+    const first = say.textContent;
+    const act = actor(watchCard, 32, 3600);
+    playable(watchCard, 3700, () => {
+        act();
+        if (!still) say.textContent = first;
+        fills.forEach((fill, i) => {
+            fill.getAnimations().forEach((old) => old.cancel());
+            fill.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: still ? 1 : 1800, delay: still ? 0 : i * 1800, fill: 'both' });
+        });
+        setTimeout(() => {
+            say.textContent = 'No dated test, no number';
+        }, still ? 0 : 3600);
+    });
 }
