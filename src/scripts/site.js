@@ -289,7 +289,7 @@ if (!still) {
     if (peek && below(peek)) gsap.from(peek, { yPercent: 62, duration: 0.9, ease: 'back.out(1.7)', clearProps: 'transform', scrollTrigger: once(peek.closest('.lens'), 'top 70%') });
 
     // The porthole rolls in.
-    const port = document.querySelector('.port');
+    const port = document.querySelector('.asks .port');
     if (port && below(port)) gsap.from(port, { xPercent: 45, rotation: 100, scale: 0.6, opacity: 0, duration: 1.2, ease: 'back.out(1.2)', clearProps: 'transform,opacity', scrollTrigger: once(port, 'top 80%') });
 
     // The three featured casinos: the plates land first, then Ah Ba pops up behind each one.

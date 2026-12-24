@@ -62,7 +62,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,[
 .ocean{position:relative;color:#fff;background:linear-gradient(180deg,rgba(0,30,36,.25),rgba(0,45,52,.12) 45%,rgba(0,38,45,.7)),url(/assets/img/aba/cove.webp) center top/cover no-repeat #003743;overflow:clip}
 .ocean a{color:#fff}.ocean .btn.white,.ocean .calc{color:var(--sea)}
 .hero__in{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:28px 48px;padding-top:124px;padding-bottom:104px;min-height:560px}
-.hero--home .hero__in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 24px;padding-top:112px;padding-bottom:92px}
+.hero--home .hero__in{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:24px clamp(20px,3.4vw,56px);min-height:min(100svh,860px);padding-top:104px;padding-bottom:64px}
+.hero--home .hero__glass{padding:clamp(24px,3vw,44px)}.hero--home h1{font-size:clamp(32px,min(4.1vw,7svh),54px);text-wrap:balance}.hero--home .hero__text p{text-wrap:pretty}
+.hero--home .hero__btns{flex-wrap:nowrap}.hero--home .hero__btns .btn{flex:0 1 auto;padding:15px clamp(14px,1.7vw,24px);text-align:center;white-space:nowrap}
 .bonus .hero__in{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 .hero__glass{border-radius:40px;padding:clamp(26px,3.6vw,48px);animation:surface .9s cubic-bezier(.2,1.1,.3,1) both}
 @keyframes surface{from{opacity:0;transform:translateY(70px) scale(.96)}}
@@ -98,7 +100,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,[
 @keyframes wave{to{transform:translateX(-1200px)}}
 
 /* Ah Ba with the three casinos */
-.aba-host{position:relative;width:100%;max-width:560px;aspect-ratio:680/870;justify-self:center;margin:0 -8px}
+.aba-host{position:relative;width:min(100%,560px,max(330px,(100svh - 150px)*.782));aspect-ratio:680/870;justify-self:center}
+.aba-host::before{content:'';position:absolute;inset:6% -8% 4%;border-radius:50%;background:radial-gradient(closest-side,rgba(130,255,226,.34),rgba(60,214,186,.14) 58%,transparent)}
 .aba-wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .35s}
 .awake .aba-wait{opacity:0}
 .awake>.port{animation:dive 1.1s cubic-bezier(.2,1.25,.35,1) both}
@@ -216,7 +219,7 @@ main{overflow-x:clip}
 .ask span{text-wrap:balance}
 @media(max-width:1040px){.asks__in{grid-template-columns:minmax(0,1fr) minmax(0,420px);column-gap:32px}}
 .asks__show{grid-area:1/2/3/3;position:relative;display:flex;flex-direction:column;align-items:center}
-.port{position:relative;width:min(100%,400px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 210deg,#b97a10,#ffe9a8 12%,#ffc22e 26%,#c98512 42%,#ffe08a 58%,#ffc22e 74%,#b97a10);box-shadow:0 34px 40px -24px rgba(4,54,61,.65),inset 0 0 0 3px rgba(255,255,255,.35)}
+.asks .port{position:relative;width:min(100%,400px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 210deg,#b97a10,#ffe9a8 12%,#ffc22e 26%,#c98512 42%,#ffe08a 58%,#ffc22e 74%,#b97a10);box-shadow:0 34px 40px -24px rgba(4,54,61,.65),inset 0 0 0 3px rgba(255,255,255,.35)}
 .port__sea,.port__glass{position:absolute;inset:6.6%;border-radius:50%}.port__sea{background:linear-gradient(rgba(4,54,61,.05),rgba(4,54,61,.55)),url(/assets/img/aba/cove.webp) center 20%/auto 150% var(--sea);box-shadow:inset 0 14px 26px 4px rgba(0,20,26,.75),0 0 0 4px rgba(4,54,61,.5);overflow:hidden}
 .port__glass{background:linear-gradient(135deg,rgba(255,255,255,.3) 8%,rgba(255,255,255,0) 30%);pointer-events:none}
 .port__bolts{position:absolute;inset:0;fill:#8a5a08}
@@ -469,6 +472,8 @@ ol.cells>li::before,.cells.num>.cell::before{counter-increment:c;content:counter
 .foot__legal>p::before{content:'';flex:none;width:58px;height:58px;background:url(/assets/img/aba/things/pay-fees.webp) 50%/contain no-repeat;rotate:-8deg}
 .foot__legal div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 32px;margin-top:24px;padding:20px 24px 0;border-top:1px solid rgba(255,255,255,.2)}.foot__legal div p{margin:0}.foot__legal div p:first-child{font-weight:800;color:#fff}
 @media(min-width:1170px){.foot__cols>div:nth-child(2){gap:10px 8px}.foot__cols>div:nth-child(2) a{padding-inline:12px}}@media(min-width:1000px) and (max-width:1169px){.foot__cols>div:nth-child(2){padding-right:130px}.foot__cols>div:nth-child(2) h2{margin-right:-106px}}
+@media(max-width:960px){.hero--home .hero__in{min-height:0}.hero--home .hero__btns{flex-wrap:wrap}}
+@media(max-width:740px){.hero--home .hero__in{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:100px;gap:8px}.hero--home .hero__btns{flex-wrap:wrap}.hero--home .hero__btns .btn{flex:1 1 auto}.aba-host{width:min(100%,400px)}}
 @media(max-width:640px){.foot__legal>p{align-items:flex-start;gap:16px;padding:0 4px}.foot__legal>p::before{width:46px;height:46px}.foot__legal div{padding:20px 4px 0}.foot__cols{grid-template-columns:1fr;gap:36px}.foot__brand{flex-direction:column;align-items:flex-start}.foot__cols>div+div{padding:22px 20px;border-radius:28px}}
 
 /* Ah Ba floats while on screen */
@@ -487,10 +492,9 @@ ol.cells>li::before,.cells.num>.cell::before{counter-increment:c;content:counter
 .drop div{position:static;box-shadow:none;margin:2px 0 8px}
 }
 @media(max-width:860px){
-.asks{padding:60px 0 64px}.asks__in{display:flex;flex-direction:column;gap:22px}.asks__show{order:1}.asks__list{order:2;align-self:stretch}.port{width:min(74%,300px)}.say{margin-top:-24px;padding:22px 18px 20px;border-radius:28px}.say p{font-size:18px}.ask{min-height:62px;padding:8px 18px;border-radius:22px}.ask.on{padding-left:24px}.asks__glide{height:62px;border-radius:22px}
-.hero__in,.hero--home .hero__in,.bonus .hero__in{grid-template-columns:minmax(0,1fr);padding-top:100px;min-height:0;gap:24px}
+.asks{padding:60px 0 64px}.asks__in{display:flex;flex-direction:column;gap:22px}.asks__show{order:1}.asks__list{order:2;align-self:stretch}.asks .port{width:min(74%,300px)}.say{margin-top:-24px;padding:22px 18px 20px;border-radius:28px}.say p{font-size:18px}.ask{min-height:62px;padding:8px 18px;border-radius:22px}.ask.on{padding-left:24px}.asks__glide{height:62px;border-radius:22px}
+.hero__in,.bonus .hero__in{grid-template-columns:minmax(0,1fr);padding-top:100px;min-height:0;gap:24px}
 .hero__art .hero__ab{width:250px}.hero__art{margin-bottom:-60px}.hero__art--photo{margin:0 0 20px}.hero__art--photo .hero__ab{width:180px;right:-4px;bottom:-48px}
-.aba-host{max-width:440px;margin:0 auto}
 .scenes{gap:64px;padding-top:56px}
 .studios{display:flex;flex-direction:column;align-items:stretch;gap:20px;padding:28px 16px 28px;border-radius:32px}.console{width:min(100%,400px);margin:0 auto}.carts{align-self:center;width:100%;grid-template-columns:repeat(2,minmax(0,170px));justify-content:center;gap:14px}
 .till{display:flex;flex-direction:column;align-items:stretch;gap:20px;padding:28px 16px;border-radius:32px}.till__art{align-self:center;width:min(100%,460px);margin-top:112px}.till__paper{padding:10px 7px 6px}.till__paper p{white-space:nowrap}.till__paper div{margin-top:5px;padding:5px 0 0;line-height:1.2}.till__paper div:before{top:6px}.till__paper b{padding-left:18px;white-space:nowrap}.till__pad{min-height:0}.till__pad ul{gap:9px}.till__key{padding:10px 3px 9px;border-radius:18px}.till__key b{font-size:14px}.till__tear{display:block;margin:20px auto 0}.till__topics{grid-template-columns:1fr;gap:14px;margin-top:8px}.till__topics>div{padding:20px}
