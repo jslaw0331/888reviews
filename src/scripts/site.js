@@ -36,6 +36,57 @@ const onScroll = () => {
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
+/* ---------- Ah Ba on the footer's edge ---------- */
+
+// He watches the pointer. Catch him and he hides, leaving only his duck afloat, then pops up with his tongue out.
+const foot = document.querySelector('.foot');
+const peek = foot?.querySelector('.foot__peek');
+if (peek && !still) {
+    const face = document.createElement('i');
+    face.className = 'face';
+    let busy = false;
+    const show = (n) => (face.style.backgroundPosition = `${(n % 4) * (100 / 3)}% ${(n >> 2) * 50}%`);
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    const caught = async () => {
+        if (busy) return;
+        busy = true;
+        show(8);
+        await wait(420);
+        face.classList.add('hide');
+        await wait(1300);
+        show(10);
+        face.classList.replace('hide', 'boo');
+        for (let n = 1; n < 9; n++) {
+            await wait(170);
+            show(10 + (n % 2));
+        }
+        face.classList.remove('boo');
+        show(3);
+        busy = false;
+    };
+    // The sheet is only fetched when the footer is close; the still picture stays until it has loaded.
+    new IntersectionObserver(
+        (seen, watch) => {
+            if (!seen.some((s) => s.isIntersecting)) return;
+            watch.disconnect();
+            show(3);
+            peek.append(face);
+            const sheet = new Image();
+            sheet.onload = () => peek.prepend(face);
+            sheet.src = getComputedStyle(face).backgroundImage.slice(5, -2);
+        },
+        { rootMargin: '600px' },
+    ).observe(foot);
+    foot.addEventListener('pointermove', (e) => {
+        if (busy || e.pointerType === 'touch') return;
+        const b = peek.getBoundingClientRect();
+        const far = (e.clientX - b.left - b.width / 2) / (innerWidth / 2);
+        show(Math.round(Math.max(0, Math.min(1, 0.5 + far)) * 7));
+    });
+    face.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && caught());
+    face.addEventListener('click', caught);
+}
+
 /* ---------- bubbles in the ocean hero ---------- */
 
 function bubbles(canvas) {
