@@ -700,6 +700,8 @@ ${notes.length ? `<div class="round__notes">${notes.join('')}</div>` : ''}</sect
 const SUITS = ['♣', '♦', '♠', '♥'];
 /** The list of topics as cards that jump to their section. The words are the page's own; they only become links. */
 const JUMPS = { 'How we rate': '/how-we-rate', 'Beginner guide': 'how to play baccarat', 'Payouts and odds': 'payouts and house edge', 'Sample round': 'your first round', Variations: 'variations', 'Real money': 'real money', FAQ: 'frequently asked' };
+/** The 3D object on each card, in the page's order. */
+const JUMP_ART = ['bon-value', 'slot-book', 'pay-fees', 'live-baccarat', 'deal-variants', 'pay-methods', 'bj-chat'];
 function jump(id, { $, top, list }, art, ids) {
     const at = top.indexOf(list);
     const cards = $(list).children('li').toArray().map((li, i) => {
@@ -707,7 +709,7 @@ function jump(id, { $, top, list }, art, ids) {
         const goal = JUMPS[name];
         const href = goal?.startsWith('/') ? goal : ids.find((section) => section.title.toLowerCase().includes(goal))?.id;
         if (!href) throw new Error(`Nothing to jump to for ${name}`);
-        return `<li class="${i % 2 ? 'red' : ''}"><a href="${goal.startsWith('/') ? href : `#${href}`}"><i aria-hidden="true">${['A', 2, 3, 4, 5, 6, 7][i]}<b>${SUITS[i % 4]}</b></i><span>${name}</span></a></li>`;
+        return `<li><a href="${goal.startsWith('/') ? href : `#${href}`}"><i aria-hidden="true"><b>${['A', 2, 3, 4, 5, 6, 7][i]}<u>${SUITS[i % 4]}</u></b>${thing(JUMP_ART[i])}</i><span>${name}</span></a></li>`;
     });
     if (cards.length !== 7) throw new Error('The jump cards run from ace to seven');
     const html = (els) => els.map((el) => $.html(el)).join('');
