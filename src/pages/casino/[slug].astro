@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CasinoMotion from '../../components/CasinoMotion.astro';
 import OceanHero from '../../components/OceanHero.astro';
 import { licenceOf } from '../../lib/licences.mjs';
 import { listReviews } from '../../lib/reviews.mjs';
-import { pose, scenesFromBody } from '../../lib/scenes.mjs';
+import { actor, pose, scenesFromBody, thing } from '../../lib/scenes.mjs';
 import { SITE } from '../../lib/site.mjs';
 
 export function getStaticPaths() {
@@ -15,7 +16,15 @@ const licence = licenceOf(review.slug);
 const others = listReviews()
     .filter((r) => r.slug !== review.slug && licenceOf(r.slug).status === licence.status)
     .slice(0, 6);
-const body = scenesFromBody(review.bodyHtml, { used: ['scope', 'warning'] });
+const body = scenesFromBody(review.bodyHtml, { casino: review });
+const stamp = `<i class="stamped ${licence.tone}">${licence.label}</i>`;
+const act = `${actor('sleuth', 600, 651)}<i class="dossier"><i class="dossier__logo${review.darkLogo ? ' dark' : ''}">${review.logo ? `<img src="${review.logo}" alt="" width="150" height="60" decoding="async">` : review.name}</i>${stamp}</i>`;
+const facts = [
+    ['Rank', 'Not ranked', 'cup-pick'],
+    ['Payout speed', 'Not yet verified', 'withdraw'],
+    ['Games', 'Not yet verified', 'live-dice'],
+    ['Payments', 'Not yet verified', 'pay-methods'],
+];
 const canonical = `${SITE}/casino/${review.slug}`;
 const jsonLd = [
     {
@@ -51,10 +60,9 @@ const jsonLd = [
     <main id="main-content">
         <OceanHero
             crumbs={[{ text: 'Home', href: '/' }, { text: 'Reviews', href: '/reviews' }, { text: review.name, href: '' }]}
-            hero={{ h1: review.h1, h1Id: 'cr-title', pose: 'scope', text: '' }}
+            hero={{ h1: review.h1, h1Id: 'cr-title', text: '', act }}
         >
             <div slot="badge" class="hero__badge">
-                {review.logo && <span class="hero__logo"><img src={review.logo} alt={review.name} width="150" height="60" loading="eager" decoding="async"></span>}
                 <span class="chip amber">Licence not yet confirmed</span>
             </div>
             <div slot="end" class="hero__scores">
@@ -63,38 +71,58 @@ const jsonLd = [
                 <p class="hero__btns"><a class="btn white" href="#cr-review">Read full review</a></p>
             </div>
         </OceanHero>
-        <div class="wrap">
+        <div class="wrap case">
+            <div class={`found ${licence.tone}`}>
+                <h2>What Ah Ba found</h2>
+                <p><span class="chip">{licence.label}</span></p>
+                <p class="found__note">{licence.note}.</p>
+                <Fragment set:html={pose('warning', 'ab')} />
+            </div>
             <dl class="facts" id="cr-facts-strip" aria-label="Key facts">
-                <div><dt>Rank</dt><dd>Not ranked</dd></div>
-                <div><dt>Payout speed</dt><dd>Not yet verified</dd></div>
-                <div><dt>Games</dt><dd>Not yet verified</dd></div>
-                <div><dt>Payments</dt><dd>Not yet verified</dd></div>
+                {facts.map(([name, value, art]) => (
+                    <div><dt>{name}</dt><dd>{value}</dd><i aria-hidden="true" set:html={thing(art)} /></div>
+                ))}
             </dl>
         </div>
-        <div class="wrap open">
-            <div class="found">
-                <h2>What Ah Ba found</h2>
-                <Fragment set:html={pose('warning', 'ab corner')} />
-                <p><span class={`chip ${licence.tone}`}>{licence.label}</span></p>
-                <p>{licence.note}.</p>
+        <section class="wrap selfie" aria-labelledby="self-h2" data-step="1">
+            <div class="selfie__in">
+                <div class="selfie__txt">
+                    <h2 id="self-h2">Check {review.name} yourself</h2>
+                    <ol>
+                        <li><button type="button" aria-pressed="true">Check the address bar. Copycat sites are common.</button></li>
+                        <li><button type="button" aria-pressed="false">Find the licence number in the footer.</button></li>
+                        <li><button type="button" aria-pressed="false">Look it up on the regulator's own register.</button></li>
+                        <li><button type="button" aria-pressed="false">Match the company name and your domain.</button></li>
+                    </ol>
+                    <a href="/guide/verify-online-casino-licence">See the full licence guide</a>
+                </div>
+                <div class="mock" aria-hidden="true">
+                    <div class="mock__site">
+                        <div class="mock__bar"><i></i><i></i><i></i><b data-part="1">the-site-you-opened.example</b></div>
+                        <div class="mock__page"><u></u><u></u><u></u></div>
+                        <div class="mock__foot"><span data-part="2">Licence no. 12345</span><span data-part="4">Company Ltd</span></div>
+                    </div>
+                    <div class="mock__reg" data-part="3">
+                        <strong>Regulator's register</strong>
+                        <p><span>Licence</span><b>12345</b></p>
+                        <p data-pair><span>Company</span><b>Company Ltd</b></p>
+                        <p data-pair><span>Domain</span><b>the-site-you-opened.example</b></p>
+                    </div>
+                    <span class="mock__glass"></span>
+                    <span class="mock__tag">Example only</span>
+                </div>
             </div>
-            <aside class="self" aria-labelledby="self-h2">
-                <h2 id="self-h2">Check {review.name} yourself</h2>
-                <ol>
-                    <li>Check the address bar. Copycat sites are common.</li>
-                    <li>Find the licence number in the footer.</li>
-                    <li>Look it up on the regulator's own register.</li>
-                    <li>Match the company name and your domain.</li>
-                </ol>
-                <a href="/guide/verify-online-casino-licence">See the full licence guide</a>
-            </aside>
-        </div>
+        </section>
         <div class="wrap doc scenes" id="cr-review" set:html={body} />
         {others.length > 0 && (
             <nav class="wrap others" aria-labelledby="others-h2">
                 <h2 id="others-h2">Other casinos marked "{licence.label.toLowerCase()}"</h2>
-                <ul>{others.map((o) => <li><a class="btn line" href={`/casino/${o.slug}`}>{o.name} review</a></li>)}</ul>
+                <ul>{others.map((o) => (
+                    <li><a href={`/casino/${o.slug}`}><i class:list={{ dark: o.darkLogo }} aria-hidden="true">{o.logo ? <img src={o.logo} alt="" width="150" height="60" loading="lazy" decoding="async"> : o.name}</i><span>{o.name} review</span></a></li>
+                ))}</ul>
             </nav>
         )}
+        <div class="swim" aria-hidden="true"><i></i><img src="/assets/img/aba/things/crumb-head.webp" alt="" width="150" height="111" decoding="async"></div>
     </main>
+    <CasinoMotion />
 </BaseLayout>

@@ -995,7 +995,7 @@ const toShelves = (html) => SHELVES.reduce((out, { id, name }) => {
 
 function scene(section, x, [kind, opt = '', , icons], art, ids) {
     const id = section.id ? ` id="${esc(section.id)}"` : '';
-    const pic = art && kind !== 'lead' ? `<div class="art">${art.startsWith('play-') ? actor(art.slice(5), 600, 533) : pose(art)}</div>` : '';
+    const pic = /^pic/.test(opt) ? '' : art && kind !== 'lead' ? `<div class="art">${art.startsWith('play-') ? actor(art.slice(5), 600, 533) : pose(art)}</div>` : '';
     const { $, top } = x;
     const html = (list) => list.map((el) => $.html(el)).join('');
     if (kind === 'raw') return `<section${id} class="sc plain ${opt}">${section.html}</section>`;
@@ -1014,11 +1014,15 @@ function scene(section, x, [kind, opt = '', , icons], art, ids) {
     if (kind === 'doors') return doors(id, section.html, art);
     if (kind === 'chapters') return chapters(id, x, art);
     if (kind === 'lead') return `<section${id} class="sc lead"><i aria-hidden="true">${thing(art)}</i><div class="txt">${section.html}</div></section>`;
+    if (kind === 'says') return says(id, section.html, icons);
+    if (kind === 'board') return board(id, x, art);
+    if (kind === 'frame') return frame(id, section.html, art);
+    if (kind === 'claims') return claims(id, x, art);
     if (kind === 'library') return library(id, x, art);
     if (kind === 'topics') return toShelves(scene(section, x, ['tiles', opt, '', icons], art, ids)).replace('sc tiles', 'sc tiles topics');
     if (kind === 'faq') {
         const at = top.findIndex((el) => el.name !== 'h2' && ($(el).hasClass('faq') || el.name === 'h3'));
-        return `<section${id} class="sc faqs"><div class="side">${html(top.slice(0, at))}${pose(art)}</div><div class="txt">${html(top.slice(at))}</div></section>`;
+        return `<section${id} class="sc faqs"><div class="side">${html(top.slice(0, at))}${pose(art)}</div><div class="txt">${opt === 'folded' ? foldQuestions(html(top.slice(at))) : html(top.slice(at))}</div></section>`;
     }
     if (kind === 'bubbles') return bubbles(id, section.html);
     if (kind === 'till') return till(id, section.html);
@@ -1053,6 +1057,7 @@ function scene(section, x, [kind, opt = '', , icons], art, ids) {
         const [title, list] = section.html.split(/(?<=<\/h2>)/);
         return `<section${id} class="fold"><details><summary>${pose(art)}${title}</summary><div class="fold__in">${list}</div></details></section>`;
     }
+    if (kind === 'card' && /^pic/.test(opt)) return `<section${id} class="card ${opt}"><i aria-hidden="true">${thing(art)}</i><div class="txt">${section.html}</div></section>`;
     if (kind === 'card') return `<section${id} class="card ${opt}"><div class="stage">${pose(art)}</div><div class="txt">${section.html}</div></section>`;
     if (kind === 'tiles') {
         let at;
@@ -1070,7 +1075,7 @@ function scene(section, x, [kind, opt = '', , icons], art, ids) {
             body = cellsFrom(top.slice(at), $);
         }
         if (icons === 'demos') body = withDemos(body);
-        else if (icons) body = withIcons(body, icons);
+        else if (Array.isArray(icons)) body = withIcons(body, icons);
         return `<section${id} class="sc tiles ${opt}"><div class="top"><div class="txt">${html(top.slice(0, at))}</div>${pic}</div>${body}${tail.length ? `<div class="after">${html(tail)}</div>` : ''}</section>`;
     }
     return `<section${id} class="sc ${kind} ${opt}"><div class="txt">${section.html}</div>${pic}</section>`;
@@ -1085,6 +1090,68 @@ function forPost(plan, m, object) {
     });
 }
 
+/** Questions written as headings, each with its answer folded under it. */
+const foldQuestions = (html) => `<div class="faq">${html.split(/(?=<h3)/).map((part) => part.replace(/^\s*(<h3[^>]*>.*?<\/h3>)(.*)$/s, '<details><summary>$1</summary><div class="ans">$2</div></details>')).join('')}</div>`;
+
+/** A casino review: every page has the same sections, in the same order, so each gets its own design by its heading. */
+const CASE = [
+    [/^Key takeaways/, ['panel', 'deep flip', 'clipboard']],
+    [/ says about its licence$/, ['says']],
+    [/^What (the public record says|public sources add)$/, ['board', '', 'detective']],
+    [/ licensed in Malaysia\?$/, ['frame', '', 'gavel']],
+    [/^Bonuses and wagering at /, ['card', 'pic one', 'bonus']],
+    [/^Payments in Malaysia$/, ['card', 'pic two', 'pay-methods']],
+    [/^Bonuses, payments, games and payout speed$/, ['claims', '', 'watch']],
+    [/^What to check before you deposit$/, ['tiles', '', 'calendar']],
+    [/^Frequently asked questions$/, ['faq', 'folded', 'question']],
+    [/^Related pages$/, ['card', 'fold', 'sign']],
+    [/^Sources and further reading$/, ['card', 'fold', 'stack']],
+];
+function forCasino(m, casino) {
+    return m.map(({ title }, i) => {
+        if (i === 0 && !title) return ['lead', '', 'bon-fair'];
+        const row = CASE.find(([name]) => name.test(title));
+        if (!row) throw new Error(`No design for "${title}" in the ${casino.name} review`);
+        const [kind, opt = '', art] = row[1];
+        return [kind, opt, art, casino];
+    });
+}
+
+/** The casino's own words, in a speech bubble that comes out of its logo. */
+function says(id, html, { name, logo, darkLogo }) {
+    return `<section${id} class="sc says"><i class="says__who${darkLogo ? ' dark' : ''}" aria-hidden="true">${logo ? `<img src="${logo}" alt="" width="150" height="60" loading="lazy" decoding="async">` : esc(name)}</i><div class="says__bubble"><div class="txt">${html}</div></div></section>`;
+}
+
+/** The evidence board: one pinned note for each thing we found, joined by a red string (drawn by casino.js). */
+function board(id, { $, top, list }, art) {
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const at = top.indexOf(list);
+    if (at < 0) throw new Error('The evidence board needs a list');
+    const notes = $(list).children('li').toArray();
+    return `<section${id} class="sc board" data-notes="${notes.length}"><div class="board__ab" aria-hidden="true">${pose(art)}</div><div class="board__in"><div class="board__head">${html(top.slice(0, at))}</div><svg class="board__string" aria-hidden="true"><path></path></svg><ul>${notes.map((li) => `<li><p>${$(li).html()}</p></li>`).join('')}</ul>${html(top.slice(at + 1))}</div></section>`;
+}
+
+/** The place on the wall where a Malaysian licence would hang. */
+function frame(id, html, art) {
+    if (!html.includes('we found no record that it does')) throw new Error('The empty frame is only for casinos without a Malaysian licence on record');
+    return `<section${id} class="sc nolic"><div class="nolic__wall" aria-hidden="true"><div class="nolic__frame">${thing('licence')}<b>No record found</b></div>${pose(art)}</div><div class="txt">${html}</div></section>`;
+}
+
+const CLAIM_ART = [[/^Payout/, 'withdraw'], [/^Pay/, 'pay-methods'], [/^Games/, 'live-dice'], [/^Other offers/, 'bon-reload'], [/^(Bonus|Welcome)/, 'bonus'], [/certified/, 'bon-fair'], [/licen[cs]e/i, 'licence']];
+/** What the site itself advertises, one card each; or four covered-up objects where we list nothing. */
+function claims(id, { $, top, list }, art) {
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    if (!list) return `<section${id} class="sc blank"><div class="txt">${html(top)}</div><div class="blank__row" aria-hidden="true">${['bonus', 'pay-methods', 'live-dice', 'withdraw'].map((name) => `<i>${thing(name)}</i>`).join('')}</div></section>`;
+    const at = top.indexOf(list);
+    const cards = $(list).children('li').toArray().map((li) => {
+        const text = $(li).text();
+        const found = CLAIM_ART.find(([word]) => word.test(text));
+        if (!found) throw new Error(`No picture for "${text.slice(0, 40)}"`);
+        return `<li><i aria-hidden="true">${thing(found[1])}</i><p>${$(li).html()}</p></li>`;
+    });
+    return `<section${id} class="sc claims"><div class="perch"><div class="txt">${html(top.slice(0, at))}</div>${pose(art)}</div><ul class="n${cards.length}">${cards.join('')}</ul><div class="after">${html(top.slice(at + 1))}</div></section>`;
+}
+
 /** Many parts under one heading, as cards in two columns. Nothing is folded away. */
 function chapters(id, { $, top }, art) {
     const at = top.findIndex((el) => el.name === 'h3');
@@ -1092,9 +1159,9 @@ function chapters(id, { $, top }, art) {
     return `<section${id} class="sc chapters"><div class="perch"><div class="txt">${html(top.slice(0, at))}</div>${pose(art)}</div>${cellsFrom(top.slice(at), $).replace('class="cells"', 'class="chapters__in"').replaceAll('class="cell"', 'class="chapter"')}</section>`;
 }
 
-function renderScenes(sections, { used = [], plan: fixed, object } = {}) {
+function renderScenes(sections, { used = [], plan: fixed, object, casino } = {}) {
     const { m, plan: chosen } = choose(sections);
-    const auto = object ? forPost(chosen, m, object) : chosen;
+    const auto = casino ? forCasino(m, casino) : object ? forPost(chosen, m, object) : chosen;
     const plan = fixed && fixed.length === sections.length ? fixed : auto;
     const ids = sections.map(({ id }, n) => ({ id, title: m[n].title }));
     let out = '';
