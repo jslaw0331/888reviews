@@ -106,7 +106,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,[
 .aba-wait li a{display:flex;align-items:center;justify-content:center;min-width:130px;height:64px;padding:0 18px;background:#fff;border-radius:18px;color:var(--sea);text-decoration:none;font:800 22px/1 var(--big)}
 
 /* casino popup */
-.pop{width:min(880px,calc(100vw - 32px));max-height:min(860px,calc(100dvh - 32px));border:0;padding:0;border-radius:40px;background:#fff;color:var(--sea);overflow:hidden;box-shadow:0 40px 90px -20px rgba(0,20,26,.8)}
+.pop{width:min(680px,calc(100vw - 32px));max-height:min(860px,calc(100dvh - 32px));border:0;padding:0;border-radius:40px;background:#fff;color:var(--sea);overflow:hidden;box-shadow:0 40px 90px -20px rgba(0,20,26,.8)}
 .pop[open]{display:flex;flex-direction:column}
 .pop::backdrop{background:rgba(0,32,38,.72);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);animation:haze .35s both}
 @keyframes haze{from{opacity:0}}
@@ -116,14 +116,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,[
 .pop__head h2{margin:0 0 6px;font-size:40px;line-height:1}.pop__head p{margin:0 0 6px}
 .pop__x{position:absolute;right:22px;top:22px;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:var(--sea);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .35s var(--pop)}
 .pop__x:hover{transform:rotate(90deg) scale(1.08)}
-.pop__scroll{overflow-y:auto;overscroll-behavior:contain;padding:26px 30px 34px;flex:1;min-height:0}
+.pop__scroll{overflow-y:auto;overscroll-behavior:contain;padding:28px 30px;flex:1;min-height:0}
 .pop__end{flex:none;padding:16px 30px;border-top:1px solid var(--line)}
-.pop .facts{margin:0 0 26px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.pop__doc section,.pop__doc .card{display:block!important;position:static;padding:0 0 26px!important;margin:0!important;background:none!important;color:inherit;border-radius:0!important}
-.pop__doc .duo{display:block}.pop__doc .txt{padding:0!important;border:0!important}
-.pop__doc h2{font-size:28px;line-height:1.1;margin:0 0 10px}
-.pop__doc a:not(.btn),.pop__doc .deep a{color:var(--green)!important}.pop__doc li::marker{color:var(--green)!important}
-.pop__doc .cells>*{background:var(--foam)!important}
+.pop__intro{margin:0 0 22px;font-size:20px;line-height:1.5}.pop .facts{margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}
 
 /* text */
 .doc{font-size:18px;line-height:1.65;min-width:0}
@@ -294,7 +289,7 @@ ol.cells>li::before,.cells.num>.cell::before{counter-increment:c;content:counter
 .tiles .top .art{order:1}.tiles .top .ab{width:210px}.tiles .top .txt{padding-bottom:0}.faqs .side{position:static}
 .scenes .panel,.card,.tiles.mint,.tiles.gold,.sc.band{border-radius:32px}.tiles.mint,.tiles.gold{padding:28px 20px}.card>.txt{padding:24px 22px 28px}
 .list .perch{display:block}.list .perch .ab{width:200px;margin:0 auto}.perch .ab{width:118px;margin-bottom:-32px}
-.pop{border-radius:30px;width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}.pop__top{padding:18px 70px 18px 18px;gap:16px}.pop__logo{width:110px;height:72px;border-radius:18px}.pop__logo img{width:92px}.pop__logo b{font-size:18px}.pop__head h2{font-size:28px}.pop__head p{font-size:16px;line-height:1.35}.pop__head .chip{font-size:14px;padding:4px 11px;white-space:nowrap}.pop__x{right:12px;top:12px}.pop__scroll{padding:20px 18px 26px}.pop__end{padding:12px 18px}.pop__end .btn{display:block;text-align:center}.pop .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts dd{font-size:21px}
+.pop{border-radius:30px;width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}.pop__top{padding:18px 70px 18px 18px;gap:16px}.pop__logo{width:110px;height:72px;border-radius:18px}.pop__logo img{width:92px}.pop__logo b{font-size:18px}.pop__head h2{font-size:28px}.pop__head p{font-size:16px;line-height:1.35}.pop__head .chip{font-size:14px;padding:4px 11px;white-space:nowrap}.pop__x{right:12px;top:12px}.pop__scroll{padding:20px 18px 26px}.pop__end{padding:12px 18px}.pop__end .btn{display:block;text-align:center}.pop .facts{grid-template-columns:1fr;gap:12px}.pop__intro{font-size:18px}.facts dd{font-size:21px}
 .wrap>.facts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:640px){

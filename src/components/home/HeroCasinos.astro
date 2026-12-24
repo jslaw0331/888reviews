@@ -1,16 +1,20 @@
 ---
-/** The three casinos Ah Ba holds: the top three of the site's published ranking (August 2026). Clicking a logo opens everything we know about it. */
+/** The three casinos Ah Ba holds: the top three of the site's published ranking (August 2026). Clicking a logo opens a short summary; the detail is on the review page. */
 import { getReview } from '../../lib/reviews.mjs';
 import { licenceOf } from '../../lib/licences.mjs';
 import { pose } from '../../lib/scenes.mjs';
 
-const casinos = ['bc-game', '1xbet', 'm88'].map((slug) => ({ ...getReview(slug), licence: licenceOf(slug) }));
+/** The review's opening, without the "This review covers" line. */
+function introOf(html) {
+    const lede = html.match(/<p class="c27-lede">(.*?)<\/p>/s)?.[1] ?? '';
+    return lede.replace(/<[^>]+>/g, '').replace(/ This \S+( \S+)? review .*$/s, '');
+}
+
+const casinos = ['bc-game', '1xbet', 'm88'].map((slug) => ({ ...getReview(slug), licence: licenceOf(slug) }))
+    .map((c) => ({ ...c, intro: introOf(c.bodyHtml) }));
 const FACTS = [
     ['Our score', 'Not yet scored'],
-    ['Player rating', '-/5, no reviews yet'],
-    ['Rank', 'Not ranked'],
     ['Payout speed', 'Not yet verified'],
-    ['Games', 'Not yet verified'],
     ['Payments', 'Not yet verified'],
 ];
 ---
@@ -36,10 +40,10 @@ const FACTS = [
             </div>
             <button type="button" class="pop__x" data-close aria-label={`Close ${c.name}`}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></button>
         </div>
-        <div class="pop__scroll" tabindex="0" role="region" aria-label={`${c.name} information`}>
+        <div class="pop__scroll">
+            <p class="pop__intro">{c.intro}</p>
             <dl class="facts">{FACTS.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-            <div class="doc pop__doc" data-body={`/casino/${c.slug}`}><p>Loading the full review.</p></div>
         </div>
-        <div class="pop__end"><a class="btn" href={`/casino/${c.slug}`}>Open the {c.name} review page</a></div>
+        <div class="pop__end"><a class="btn" href={`/casino/${c.slug}`}>Read the full {c.name} review</a></div>
     </dialog>
 ))}

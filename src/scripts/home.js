@@ -5,28 +5,6 @@ const host = document.getElementById('aba-host');
 
 /* ---------- casino popup ---------- */
 
-const loaded = new Map();
-function loadBody(pop) {
-    const slot = pop.querySelector('[data-body]');
-    if (!slot || loaded.has(slot)) return;
-    loaded.set(slot, true);
-    fetch(slot.dataset.body)
-        .then((res) => (res.ok ? res.text() : Promise.reject(res.status)))
-        .then((html) => {
-            const page = new DOMParser().parseFromString(html, 'text/html');
-            const parts = [...page.querySelectorAll('#cr-review > *')];
-            if (!parts.length) throw new Error('empty review');
-            slot.replaceChildren(...parts.map((n) => document.importNode(n, true)));
-            slot.querySelectorAll('.ab').forEach((img) => img.remove());
-            slot.querySelectorAll('.art, .stage').forEach((n) => n.remove());
-            slot.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
-        })
-        .catch(() => {
-            loaded.delete(slot);
-            slot.innerHTML = `<p>The full review didn't load. <a href="${slot.dataset.body}">Open the review page</a> instead.</p>`;
-        });
-}
-
 function startOf(pop, from) {
     const a = from?.getBoundingClientRect();
     const b = pop.getBoundingClientRect();
@@ -41,7 +19,6 @@ function openPop(slug, from) {
     const pop = document.querySelector(`[data-pop="${slug}"]`);
     if (!pop || pop.open) return;
     opener = from;
-    loadBody(pop);
     pop.showModal();
     document.documentElement.classList.add('locked');
     pop.querySelector('.pop__scroll').scrollTop = 0;
@@ -50,7 +27,7 @@ function openPop(slug, from) {
         duration: 620,
         easing: 'cubic-bezier(.2, 1.25, .35, 1)',
     });
-    pop.querySelectorAll('.pop__logo, .pop__head > *, .facts > div').forEach((el, i) => {
+    pop.querySelectorAll('.pop__logo, .pop__head > *, .pop__intro, .facts > div').forEach((el, i) => {
         el.animate([{ opacity: 0, transform: 'translateY(18px) scale(.9)' }, { opacity: 1, transform: 'none' }], {
             duration: 420,
             delay: 170 + i * 45,
