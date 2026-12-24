@@ -376,10 +376,18 @@ function till(id, html) {
 /** Every reviewed casino as a bubble Ah Ba has blown, alphabetical like the list in the text. All bubbles are the same size, so none reads as better. */
 function bubbles(id, html) {
     const rows = listReviews().sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
-    const missing = rows.filter((r) => !html.includes(r.name));
-    if (missing.length) throw new Error(`In a bubble but not in the text: ${missing.map((r) => r.name)}`);
+    // The text itself stays word for word: the count gets 3D digits and each name points at its bubble.
+    const names = `<p>${rows.map((r) => esc(r.name)).join(', ')}.</p>`;
+    const count = `<p>We cover ${rows.length} operators. `;
+    if (!html.includes(names) || !html.includes(count)) throw new Error('The text and the bubbles no longer list the same casinos');
+    const digits = [...String(rows.length)].map((n) => `<img src="/assets/img/aba/things/num-${n}.webp" alt="" width="180" height="260">`);
+    const linked = rows.map((r) => `<a href="/casino/${r.slug}" data-orb="${r.slug}" tabindex="-1">${esc(r.name)}</a>`);
+    const [title, said] = html.split(/(?<=<\/h2>)/);
+    const say = said
+        .replace(count, `<p><span class="orbs__count">We cover <b><span>${rows.length}</span>${digits.join('')}</b> operators.</span> `)
+        .replace(names, `<p class="orbs__names">${linked.join(', ')}.</p>`);
     const items = rows.map((r) => `<li><a class="orb${r.darkLogo ? ' dark' : ''}${r.logo.startsWith('/media/logos/') ? ' snug' : ''}" href="/casino/${r.slug}" data-casino="${r.slug}"><img src="${r.logo}" alt="${esc(r.name)}" width="150" height="60" loading="lazy" decoding="async"></a></li>`);
-    return `<section${id} class="sc orbs"><div class="txt">${html}</div><div class="orbs__ab">${actor('diver', 600, 569)}</div><p class="orbs__hint">Pop a bubble for a short summary</p><ul class="orbs__all">${items.join('')}</ul></section>`;
+    return `<section${id} class="sc orbs"><div class="txt">${title}<div class="glass orbs__say">${say}</div></div><div class="orbs__ab">${actor('diver', 600, 569)}</div><p class="orbs__hint">Pop a bubble for a short summary</p><ul class="orbs__all">${items.join('')}</ul></section>`;
 }
 
 function scene(section, x, [kind, opt = ''], art) {

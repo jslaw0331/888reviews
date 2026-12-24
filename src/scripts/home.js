@@ -698,6 +698,29 @@ if (till) {
 
 const orbs = document.querySelector('.orbs');
 
+if (orbs) {
+    // A name in the text and its bubble light up together, and either one opens the same summary.
+    const pairs = [...orbs.querySelectorAll('[data-orb]')].map((name) => ({ name, orb: orbs.querySelector(`.orb[data-casino="${name.dataset.orb}"]`) }));
+    pairs.forEach(({ name, orb }) => {
+        const light = (on) => {
+            name.classList.toggle('lit', on);
+            orb.classList.toggle('lit', on);
+            orbs.classList.toggle('finding', on && name.matches(':hover'));
+        };
+        [name, orb].forEach((el) => {
+            el.addEventListener('pointerenter', (event) => event.pointerType === 'mouse' && light(true));
+            el.addEventListener('pointerleave', () => light(false));
+        });
+        orb.addEventListener('focus', () => light(true));
+        orb.addEventListener('blur', () => light(false));
+        name.addEventListener('click', (event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+            event.preventDefault();
+            orb.click();
+        });
+    });
+}
+
 if (orbs && !still) {
     const box = orbs.querySelector('.orbs__ab');
     // His frames run from looking left to looking right, so he can follow the pointer.
