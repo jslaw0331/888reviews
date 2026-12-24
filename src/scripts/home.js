@@ -95,7 +95,7 @@ if (host) {
 const tiles = [...document.querySelectorAll('.logos > li')];
 const buttons = [...document.querySelectorAll('[data-filter]')];
 
-document.querySelectorAll('.stars, .logos, .belt__row').forEach((list) => {
+document.querySelectorAll('.stars, .logos, .orbs__all').forEach((list) => {
     list.addEventListener('click', (event) => {
         const link = event.target.closest('[data-casino]');
         if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -694,76 +694,79 @@ if (till) {
     });
 }
 
-/* ---------- the sushi belt ---------- */
+/* ---------- the casino bubbles ---------- */
 
-const belt = document.querySelector('.belt');
+const orbs = document.querySelector('.orbs');
 
-if (belt) {
-    const row = belt.querySelector('.belt__row');
-    const chefBox = belt.querySelector('.belt__chef');
-    // His frames run from looking left to looking right, so he can follow the pointer or the plates.
-    const chef = actor(belt, 24, 0, 6);
-    const own = row.childElementCount;
-    let looped = false;
-    let speed = 0;
-    let want = 0;
+if (orbs && !still) {
+    const box = orbs.querySelector('.orbs__ab');
+    // His frames run from looking left to looking right, so he can follow the pointer.
+    const diver = actor(orbs, 24, 0, 6);
+    const all = [...orbs.querySelectorAll('.orb')].map((el) => ({ el, x: 0, y: 0, s: 1, vx: 0, vy: 0, vs: 0 }));
+    let mouse = null;
     let running = false;
-    let x = 0;
 
-    const turn = () => row.children[own].offsetLeft - row.children[0].offsetLeft;
-    // With a mouse the belt goes round: a second set of plates follows the first, hidden from the keyboard and screen readers.
-    const loop = () => {
-        if (looped) return;
-        looped = true;
-        [...row.children].forEach((li) => {
-            const copy = li.cloneNode(true);
-            copy.setAttribute('aria-hidden', 'true');
-            copy.firstElementChild.tabIndex = -1;
-            row.append(copy);
+    // Bubbles near the pointer swell and nudge their neighbours aside, then spring back.
+    const tick = () => {
+        let moving = false;
+        const from = orbs.getBoundingClientRect();
+        all.forEach((o) => {
+            const li = o.el.parentElement;
+            const size = li.offsetWidth;
+            let x = 0;
+            let y = 0;
+            let s = 1;
+            if (mouse) {
+                const dx = li.offsetLeft + size / 2 - (mouse.x - from.left);
+                const dy = li.offsetTop + size / 2 - (mouse.y - from.top);
+                const far = Math.hypot(dx, dy) || 1;
+                const near = Math.min(1, far / (size * 2));
+                const push = Math.sin(near * Math.PI) * size * 0.12;
+                x = (dx / far) * push;
+                y = (dy / far) * push;
+                s = 1 + 0.24 * (1 - near) ** 1.5;
+            }
+            o.vx = (o.vx + (x - o.x) * 0.12) * 0.74;
+            o.vy = (o.vy + (y - o.y) * 0.12) * 0.74;
+            o.vs = (o.vs + (s - o.s) * 0.12) * 0.74;
+            o.x += o.vx;
+            o.y += o.vy;
+            o.s += o.vs;
+            if (Math.abs(o.vx) + Math.abs(o.vy) + Math.abs(o.vs) * 60 > 0.03) moving = true;
+            o.el.style.transform = `translate(${o.x.toFixed(2)}px, ${o.y.toFixed(2)}px) scale(${o.s.toFixed(3)})`;
         });
+        if (moving) requestAnimationFrame(tick);
+        else running = false;
     };
-    const roll = () => {
+    const wake = () => {
+        if (running) return;
         running = true;
-        let last = performance.now();
-        x = row.scrollLeft;
-        const step = (now) => {
-            const dt = Math.min(50, now - last) / 1000;
-            last = now;
-            speed += (want - speed) * Math.min(1, dt * (want ? 6 : 18));
-            if (Math.abs(row.scrollLeft - x) > 2) x = row.scrollLeft; // moved by the wheel or the keyboard
-            x += speed * dt;
-            const round = turn();
-            if (x >= round) x -= round;
-            else if (x < 0) x += round;
-            row.scrollLeft = x;
-            if (want || Math.abs(speed) > 3) requestAnimationFrame(step);
-            else running = false;
-        };
-        requestAnimationFrame(step);
+        requestAnimationFrame(tick);
     };
-    if (!still) {
-        belt.addEventListener('pointermove', (event) => {
-            if (event.pointerType !== 'mouse') return;
-            loop();
-            const way = event.target.closest('[data-way]');
-            want = way ? way.dataset.way * 620 : event.target.closest('.belt__row') ? 0 : 90;
-            if (want && !running) roll();
-            const box = chefBox.getBoundingClientRect();
-            const at = (event.clientX - box.left - box.width / 2) / (box.width * 0.9) + 0.5;
-            chef.show(Math.round(Math.max(0, Math.min(1, at)) * 23));
-        });
-        belt.addEventListener('pointerleave', () => {
-            want = 0;
-        });
-        row.addEventListener('scroll', () => {
-            if (!looped) chef.show(Math.round(11.5 - 11 * Math.cos(row.scrollLeft / 190 + 1)));
-        }, { passive: true });
-    }
-    belt.querySelectorAll('[data-way]').forEach((button) => {
-        button.addEventListener('click', (event) => {
-            // The mouse already runs the belt by resting on the arrow.
-            if (looped && event.detail && want) return;
-            row.scrollBy({ left: button.dataset.way * row.clientWidth * 0.7, behavior: still ? 'auto' : 'smooth' });
+    orbs.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        mouse = { x: event.clientX, y: event.clientY };
+        const at = box.getBoundingClientRect();
+        diver.show(Math.round(Math.max(0, Math.min(1, (event.clientX - at.left - at.width / 2) / (at.width * 0.9) + 0.5)) * 23));
+        wake();
+    });
+    orbs.addEventListener('pointerleave', () => {
+        mouse = null;
+        wake();
+    });
+    all.forEach(({ el }) => {
+        el.addEventListener('click', (event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+            const li = el.parentElement;
+            for (let i = 0; i < 9; i += 1) {
+                const drop = document.createElement('i');
+                li.append(drop);
+                const turn = (i / 9) * Math.PI * 2;
+                const reach = li.offsetWidth * (0.7 + Math.random() * 0.3);
+                drop.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(turn) * reach}px, ${Math.sin(turn) * reach}px) scale(.3)`, opacity: 0 }], { duration: 480, easing: 'cubic-bezier(.1, .7, .4, 1)' }).onfinish = () => drop.remove();
+            }
+            // Popped, then blown again.
+            el.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 1.35, offset: 0.16 }, { opacity: 0, scale: 0.1, offset: 0.6 }, { opacity: 1, scale: 1.12, offset: 0.86 }, { opacity: 1, scale: 1 }], { duration: 1100 });
         });
     });
 }

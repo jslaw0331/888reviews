@@ -373,14 +373,13 @@ function till(id, html) {
     return `<section${id} class="sc till"><div class="txt">${intro}</div><div class="till__art">${actor('till', 640, 504)}<p class="till__screen" aria-hidden="true">Open the cashier</p><div class="till__feed"><div class="till__paper" role="status"><p>Ask the cashier</p></div></div></div><div class="till__pad"><ul>${keys.join('')}</ul><button type="button" class="till__tear" hidden>Tear off the receipt</button></div><div class="till__topics">${topics.map((topic) => `<div>${topic}</div>`).join('')}</div></section>`;
 }
 
-/** Every reviewed casino as a plate on Ah Ba's sushi belt, alphabetical like the list in the text. All plates look the same, so none reads as better. */
-function belt(id, html) {
+/** Every reviewed casino as a bubble Ah Ba has blown, alphabetical like the list in the text. All bubbles are the same size, so none reads as better. */
+function bubbles(id, html) {
     const rows = listReviews().sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
     const missing = rows.filter((r) => !html.includes(r.name));
-    if (missing.length) throw new Error(`On the belt but not in the text: ${missing.map((r) => r.name)}`);
-    const plates = rows.map((r) => `<li><a class="plate${r.logo.startsWith('/media/logos/') ? ' wide' : ''}" href="/casino/${r.slug}" data-casino="${r.slug}"><img src="/assets/img/aba/things/plate-${r.darkLogo ? 'dark' : 'light'}.webp" alt="" width="324" height="270" loading="lazy" decoding="async"><span><img src="${r.logo}" alt="${esc(r.name)}" width="150" height="60" loading="lazy" decoding="async"></span></a></li>`);
-    const arrow = (way, name, d) => `<button type="button" data-way="${way}" aria-label="${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" /></svg></button>`;
-    return `<section${id} class="sc belt"><div class="txt">${html}</div><div class="belt__chef">${actor('chef', 600, 561)}</div><div class="belt__run"><ul class="belt__row">${plates.join('')}</ul><div class="belt__edge">${arrow(-1, 'Earlier plates', 'M15 4l-8 8 8 8')}<p>Pick a plate for a short summary</p>${arrow(1, 'More plates', 'M9 4l8 8-8 8')}</div></div></section>`;
+    if (missing.length) throw new Error(`In a bubble but not in the text: ${missing.map((r) => r.name)}`);
+    const items = rows.map((r) => `<li><a class="orb${r.darkLogo ? ' dark' : ''}${r.logo.startsWith('/media/logos/') ? ' snug' : ''}" href="/casino/${r.slug}" data-casino="${r.slug}"><img src="${r.logo}" alt="${esc(r.name)}" width="150" height="60" loading="lazy" decoding="async"></a></li>`);
+    return `<section${id} class="sc orbs"><div class="txt">${html}</div><div class="orbs__ab">${actor('diver', 600, 569)}</div><p class="orbs__hint">Pop a bubble for a short summary</p><ul class="orbs__all">${items.join('')}</ul></section>`;
 }
 
 function scene(section, x, [kind, opt = ''], art) {
@@ -395,7 +394,7 @@ function scene(section, x, [kind, opt = ''], art) {
         const at = top.findIndex((el) => el.name !== 'h2' && ($(el).hasClass('faq') || el.name === 'h3'));
         return `<section${id} class="sc faqs"><div class="side">${html(top.slice(0, at))}${pose(art)}</div><div class="txt">${html(top.slice(at))}</div></section>`;
     }
-    if (kind === 'belt') return belt(id, section.html);
+    if (kind === 'bubbles') return bubbles(id, section.html);
     if (kind === 'till') return till(id, section.html);
     if (kind === 'studios') return studios(id, section.html);
     if (kind === 'table') return dealt(id, section.html);
