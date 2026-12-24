@@ -161,7 +161,8 @@ if (!still) {
         });
     });
 
-    // The four objects play their 3D loop on hover or keyboard focus. The frames load only when the cards come near.
+    // 3D loops, 48 frames each: the check objects and the three featured mascots play on hover or keyboard focus.
+    // The mascots also play once when they first come into view. Frames load only when their section comes near.
     const near = new IntersectionObserver((list) => list.forEach(async ({ target, isIntersecting }) => {
         if (!isIntersecting) return;
         near.unobserve(target);
@@ -175,8 +176,8 @@ if (!still) {
         target.style.backgroundImage = `url(${frames.src})`;
         target.classList.add('moving');
         target.replaceChildren();
-        // Leaving lets the current loop finish, so the object settles back instead of jumping.
-        const card = target.closest('.check');
+        // Leaving lets the current loop finish, so nothing jumps.
+        const card = target.closest('a');
         let wanted = card.matches(':hover, :focus-visible');
         const start = () => {
             wanted = true;
@@ -193,8 +194,16 @@ if (!still) {
         target.addEventListener('animationiteration', (event) => {
             if (event.animationName === 'frame-y' && !wanted) target.classList.remove('play');
         });
+        if (card.matches('.star')) {
+            const hello = new IntersectionObserver(([seen]) => {
+                if (!seen.isIntersecting) return;
+                hello.disconnect();
+                setTimeout(() => target.classList.add('play'), 1400);
+            }, { threshold: 0.6 });
+            hello.observe(target);
+        }
     }), { rootMargin: '300px' });
-    document.querySelectorAll('.thing i').forEach((thing) => near.observe(thing));
+    document.querySelectorAll('.thing i, .act i').forEach((thing) => near.observe(thing));
 
     // The four objects drop onto their cards.
     const things = [...document.querySelectorAll('.check .thing')].filter(below);

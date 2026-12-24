@@ -1,7 +1,6 @@
 ---
 import { getReview, listReviews } from '../../lib/reviews.mjs';
 import { LICENCE_STATUS, licenceOf } from '../../lib/licences.mjs';
-import { pose } from '../../lib/scenes.mjs';
 
 const rows = listReviews()
     .map((r) => ({ ...r, licence: licenceOf(r.slug) }))
@@ -28,7 +27,7 @@ const filters = [
             {featured.map((c) => (
                 <li>
                     <a class="star" href={`/casino/${c.slug}`} data-casino={c.slug}>
-                        <span class="star__ab"><Fragment set:html={pose(c.art)} />{c.art === 'star-crown' && <svg class="star__shine" viewBox="0 0 100 60" aria-hidden="true"><path d="M12 14l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" /><path d="M86 2l2.4 7.6L96 12l-7.600 2.400L86 22l-2.400-7.600L76 12l7.600-2.400z" /><path d="M93 36l1.600 5.400L100 43l-5.400 1.600L93 50l-1.600-5.400L86 43l5.400-1.600z" /></svg>}</span>
+                        <span class="star__ab"><span class="ab act"><i><img src={`/assets/img/aba/poses/${c.art}.webp`} alt="" width="760" height="715" loading="lazy" decoding="async"></i></span>{c.art === 'star-crown' && <svg class="star__shine" viewBox="0 0 100 60" aria-hidden="true"><path d="M12 14l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" /><path d="M86 2l2.4 7.6L96 12l-7.600 2.400L86 22l-2.400-7.600L76 12l7.600-2.400z" /><path d="M93 36l1.600 5.400L100 43l-5.400 1.600L93 50l-1.600-5.400L86 43l5.400-1.600z" /></svg>}</span>
                         <span class="star__plate"><img src={c.logo} alt={c.name} width="150" height="60" loading="lazy" decoding="async"></span>
                         <span class="star__go">Quick summary</span>
                     </a>
