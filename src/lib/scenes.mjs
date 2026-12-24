@@ -988,7 +988,17 @@ const DOORS = [['/reviews', 'Casino reviews', 'cup-pick'], ['/bonus', 'Bonus gui
 const WORD_DOORS = [['/online-casino-malaysia-legal', 'Legality guide', 'app-shield'], ['/fpx-casino-malaysia', 'FPX', 'pay-route'], ['/no-deposit-bonus-malaysia', 'No deposit', 'bon-free'], ['/slots', 'Slots', 'slot-cherry']];
 const LAW_DOORS = [['/reviews', 'Casino reviews', 'cup-pick'], ['/best-online-casino-malaysia-ringgit', 'MYR checklist', 'myr'], ['/editorial-team', 'Editorial team', 'bon-clip']];
 const PAY_DOORS = [['/duitnow-casino-malaysia', 'DuitNow', 'pay-route'], ['/touch-n-go-casino-malaysia', "Touch 'n Go", 'ew-tap'], ['/ewallet', 'E-wallet guide', 'pay-methods'], ['/best-online-casino-malaysia-ringgit', 'MYR checklist', 'myr'], ['/fast-withdrawal-casino-malaysia', 'Fast withdrawal', 'withdraw']];
+const LEGAL = ['/online-casino-malaysia-legal', 'Legality guide', 'app-shield'];
+const HUB = ['/slots', 'Slots hub', 'slot-cherry'];
+const WAYS = ['/mahjong-ways', 'Mahjong Ways', 'news-mahjong'];
+const PG = ['/pg-soft-slots-malaysia', 'PG Soft', 'cup-software'];
+const DEMO = ['/slot-demo-malaysia', 'Demo play', 'slot-video'];
 const DOOR_SETS = [
+    ['See sic bo, live casino and baccarat', [['/sic-bo-malaysia', 'Sic bo', 'live-dice'], ['/live', 'Live casino', 'deal-providers'], ['/baccarat', 'Baccarat', 'live-baccarat'], LEGAL]],
+    ['our legality guide, reviews and glossary. Our BK8 vs M88', [LEGAL, ['/reviews', 'Reviews', 'cup-pick'], ['/glossary', 'Glossary', 'slot-book'], ['/vs/bk8-vs-m88', 'BK8 vs M88', 'bon-value']]],
+    ['our PG Soft page, the slots hub, demo play and our legality guide', [PG, HUB, DEMO, LEGAL]],
+    ['Mahjong Ways, our slots hub, demo play and our MYR checklist', [WAYS, HUB, DEMO, ['/best-online-casino-malaysia-ringgit', 'MYR checklist', 'myr']]],
+    ['our slots hub, Mahjong Ways, PG Soft and legality guide. Our demo vs real money guide', [HUB, WAYS, PG, LEGAL, ['/guide/demo-vs-real-money-slots', 'Demo vs real money', 'pay-fees']]],
     ['legality guide, FPX page, no deposit page and slots hub', WORD_DOORS],
     ['casino reviews, bonus guide, guides and news', DOORS],
     ['our casino reviews, our MYR checklist and our editorial team page', LAW_DOORS],
@@ -1113,7 +1123,7 @@ function verify(id, x, art, icons, opt) {
     const { heads, rows, before, after } = gridOf(x);
     if (rows.length !== icons.length || rows.some((row) => row.at(-1) !== 'Not yet verified')) throw new Error('These cards are only for checks without a result yet');
     const cards = rows.map(([check, look, status], i) => `<li><i aria-hidden="true">${thing(icons[i])}</i><h3><span class="sr">${heads[0]}: </span>${check}</h3><p><span class="sr">${heads[1]}: </span>${look}</p><p class="verify__tag"><span class="sr">${heads[2]}: </span>${status}</p></li>`);
-    return `<section${id} class="sc claims deck verify"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div>${opt === 'reload' ? RELOAD : ''}<ul class="n${rows.length}">${cards.join('')}</ul>${after.map((el) => x.$.html(el)).join('')}${opt === 'wires' ? WIRES : ''}</section>`;
+    return `<section${id} class="sc claims deck verify"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div>${opt === 'reload' ? RELOAD : ''}<ul class="n${rows.length}">${cards.join('')}</ul>${after.map((el) => x.$.html(el)).join('')}${TRIES[opt]?.() ?? ''}</section>`;
 }
 /** Two steps that are easy to mix up: money into the wallet, and money out of it to a casino. */
 const RELOAD = `<div class="twice" aria-hidden="true"><i>${thing('app-storage')}<b>Bank</b></i><span class="twice__go"><b>1</b>Reload</span><i>${thing('ew-tap')}<b>Wallet</b></i><span class="twice__go two"><b>2</b>Pay</span><i>${thing('deal-limits')}<b>Casino</b></i></div>`;
@@ -1124,6 +1134,7 @@ const WIRES = `<div class="wires"><div class="wires__txt"><h3>Practice: send one
 const CASHIERS = {
     label: { needs: 'Go by what the cashier shows', ask: 'What does the cashier call it?', picks: ['FPX', 'DuitNow Online Banking', 'Something else'] },
     listed: { needs: 'DuitNow', ask: 'Is DuitNow listed for your account?', picks: ['Yes, it is there', 'No, only a logo'] },
+    risky: { needs: 'links to no installer or mirror', ask: 'An unknown app asks for your IC and bank details', picks: ['Type them in', 'Close the app'] },
 };
 function cashier(id, html, art, opt) {
     const { needs, ask, picks } = CASHIERS[opt];
@@ -1159,6 +1170,32 @@ function statutes(id, html, art) {
 function badge(id, html, art) {
     if (!/not a Malaysian licence|It says nothing about whether the operator may offer services in Malaysia/.test(textOf(html))) throw new Error('The badge follows the text');
     return `<section${id} class="sc badge"><div class="txt">${html}</div><div class="badge__show"><div class="badge__ab" aria-hidden="true">${pose(art)}</div><button type="button" class="badge__card" aria-pressed="false"><span class="badge__front"><i aria-hidden="true">${thing('ew-globe')}</i><b>Offshore licence</b><small>Turn it over</small></span><span class="badge__back"><b>Not a Malaysian licence</b><span>It shows a regulator somewhere else, and nothing about Malaysia.</span></span></button></div></section>`;
+}
+
+/** The remaining game pages; the moves are in extras.js. */
+const tryOut = (name, title, say, buttons, stage) => `<div class="try try--${name}"><div class="try__txt"><h3>${title}</h3><p class="try__say" role="status">${say}</p><div class="try__btns">${buttons.map((text) => `<button type="button" class="btn">${text}</button>`).join('')}</div></div><div class="try__stage">${stage}</div></div>`;
+const face = (rank, suit) => `<b>${rank}<u>${suit}</u></b>`;
+const TRIES = {
+    wires: () => WIRES,
+    clash: () => tryOut('clash', 'Compare two cards', 'One card each. The higher card wins.', ['Deal'], `<div class="clash dragon"><i aria-hidden="true">${thing('game-dragon')}</i><span class="clash__card">${face('9', '♦')}</span><strong>Dragon</strong></div><div class="clash tiger"><i aria-hidden="true">${thing('game-tiger')}</i><span class="clash__card">${face('4', '♣')}</span><strong>Tiger</strong></div>`),
+    odds: () => tryOut('odds', 'One price, four formats', 'Slide the price. These are all the same odds.', [], `<label><span>Move the price</span><input type="range" min="0" max="11" step="1" value="5"></label><dl><div><dt>Decimal</dt><dd>2.00</dd></div><div><dt>Hong Kong</dt><dd>1.00</dd></div><div><dt>Malay</dt><dd>1.00</dd></div><div><dt>American</dt><dd>+100</dd></div></dl>`),
+    info: () => tryOut('info', 'Find the RTP yourself', 'This practice game hides its RTP behind one button. Which one?', [], `<div class="toy"><div class="toy__reels" aria-hidden="true">${['news-mahjong', 'bon-free', 'news-mahjong'].map((name) => `<i>${thing(name)}</i>`).join('')}</div><p class="toy__panel" hidden><b>Information</b>RTP, rules and paytable for this version</p><div class="toy__bar"><button type="button" aria-label="Sound">♪</button><button type="button" aria-label="Information">i</button><button type="button" class="big">Spin</button><button type="button" aria-label="Bet size">±</button></div></div>`),
+    lineup: () => tryOut('lineup', 'One studio, two casinos', 'The studio makes six games. Open a casino to see which ones it picked.', ['Casino A', 'Casino B'], `<ul>${['slot-cherry', 'news-mahjong', 'slot-fish', 'slot-candy', 'news-ra', 'slot-star'].map((name) => `<li><i aria-hidden="true">${thing(name)}</i></li>`).join('')}</ul><p>Made-up example</p>`),
+    demo: () => tryOut('demo', 'Try to cash out', 'You have 5,000 in demo credit.', ['Withdraw it'], `<div class="atm" aria-hidden="true"><p><small>Demo credit</small><b>5,000</b></p><i class="atm__slot"></i><i class="atm__note">Pretend<br>money</i></div>`),
+};
+
+/** Three dice to roll, beside the rules. Totals are named the way the text names them. */
+function roll(id, html) {
+    if (!textOf(html).includes('Rules for triples vary')) throw new Error('The dice follow the rules in the text');
+    const die = (n) => `<i class="die n${n}">${[1, 2, 3, 4, 5, 6].map((f) => `<u class="f${f}"></u>`).join('')}</i>`;
+    return `<section${id} class="sc rolling"><div class="txt">${html}</div><div class="rolling__show"><div class="rolling__tray" aria-hidden="true">${[2, 5, 4].map(die).join('')}</div><p class="rolling__say" role="status">2 + 5 + 4 = 11</p><button type="button" class="btn">Roll three dice</button><small>Just for practice. No bets here.</small></div></section>`;
+}
+
+/** Three stalls the page keeps shut. */
+const STALLS = [['Results', 'news-lottery'], ['Predictions', 'slot-star'], ['Tickets', 'bon-fair']];
+function stalls(id, html, art) {
+    if (!textOf(html).includes("won't show results, suggest numbers or send you to a ticket site")) throw new Error('The stalls follow the text');
+    return `<section${id} class="sc stalls"><div class="perch"><div class="txt">${html}</div>${pose(art)}</div><ul>${STALLS.map(([name, icon], i) => `<li><button type="button" class="stall stall--${i}"><i class="stall__sign" aria-hidden="true">${thing(icon)}</i><b>${name}</b><i class="stall__shut" aria-hidden="true"><u>Closed</u></i></button></li>`).join('')}</ul><p class="stalls__say" role="status">Knock on a stall.</p></section>`;
 }
 
 /** Topic tiles that lead to the shelf of the same name. */
@@ -1205,6 +1242,8 @@ function scene(section, x, [kind, opt = '', , icons], art, ids) {
     if (kind === 'gates') return gates(id, x, art);
     if (kind === 'statutes') return statutes(id, section.html, art);
     if (kind === 'badge') return badge(id, section.html, art);
+    if (kind === 'roll') return roll(id, section.html);
+    if (kind === 'stalls') return stalls(id, section.html, art);
     if (kind === 'says') return says(id, section.html, icons);
     if (kind === 'board') return board(id, x, art);
     if (kind === 'frame') return frame(id, section.html, art);

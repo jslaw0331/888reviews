@@ -1,22 +1,10 @@
 import { onTouch } from './actor.js';
 import './purse.js';
 import './sources.js';
+import './cashier.js';
 
 /* The hero of each page plays when it is pointed at or tapped. */
 onTouch('.hero__art--act', 48, 3600);
-
-/* The practice cashier: what the page says to do next for each answer. */
-const NEXT = {
-    label: ['The older name. It may still show, so go by what the cashier says.', 'The newer name. PayNet has been moving online banking checkouts to it.', 'Labels differ. Go by what the cashier shows, not by the logo on the page.'],
-    listed: ['Good. Now check the limits and any fee before you pay.', "Stop there. A logo isn't proof that it works for your account."],
-};
-document.querySelectorAll('[data-cashier]').forEach((screen) => {
-    const picks = [...screen.querySelectorAll('button')];
-    picks.forEach((button, i) => button.addEventListener('click', () => {
-        picks.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
-        screen.querySelector('p').textContent = NEXT[screen.dataset.cashier][i];
-    }));
-});
 
 /* Crypto: the coin goes into the pipe that is picked. Only one of the two leads to the casino's address. */
 const wires = document.querySelector('.wires');
@@ -109,6 +97,3 @@ if (gates) {
         gates.querySelector('.gates__say').textContent = shut < 0 ? 'All three checked.' : ticks.some((one) => one.checked) ? `Next is step ${shut + 1}.` : 'Tick a step to open its gate.';
     }));
 }
-
-/* The licence badge turns over. */
-document.querySelectorAll('.badge__card').forEach((card) => card.addEventListener('click', () => card.setAttribute('aria-pressed', String(card.getAttribute('aria-pressed') !== 'true'))));
