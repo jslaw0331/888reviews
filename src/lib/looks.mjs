@@ -121,6 +121,21 @@ export const LOOKS = {
             ['faq', '', 'question'],
         ],
     },
+    about: {
+        act: ['about', 600, 716],
+        cta: ['#independence-and-transparency-h2', 'Try to change our checks'],
+        plan: [
+            ['jargon', '', 'inspect'],
+            ['trio', 'plain', 'files', ['licence', 'bon-fair', 'slot-film']],
+            ['offer', '', 'scope'],
+            ['panel', 'gold', 'adult'],
+            ['panel', 'mint flip', 'lifebuoy'],
+            ['doors', '', 'sign'],
+            ['faq', '', 'question'],
+            ['card', 'fold', 'match'],
+            ['card', 'fold', 'stack'],
+        ],
+    },
     ewallet: {
         act: ['ewallet', 600, 594],
         cta: ['#which-e-wallet-is-best-for-you-h2', 'Look inside the wallet'],

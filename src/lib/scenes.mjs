@@ -956,8 +956,34 @@ function deposit(id, x, art) {
 }
 
 /** One line of advice with the things it names, in order. */
-function trio(id, html, art, icons) {
-    return `<section${id} class="sc trio"><div class="txt">${html}</div><div class="trio__row" aria-hidden="true">${icons.map((icon) => `<i>${thing(icon)}</i>`).join('')}</div>${pose(art)}</section>`;
+function trio(id, html, art, icons, opt = '') {
+    return `<section${id} class="sc trio ${opt}"><div class="txt">${html}</div><div class="trio__row" aria-hidden="true">${icons.map((icon) => `<i>${thing(icon)}</i>`).join('')}</div>${pose(art)}</section>`;
+}
+
+/** Four words of casino jargon on cards. The back says what they mean, in the words of the glossary page. */
+const JARGON = [
+    ['Wagering requirement', 'How many times you must bet a bonus before you can withdraw.', 'bon-wager'],
+    ['House edge', 'The share of each bet the casino expects to keep over time.', 'pay-fees'],
+    ['RTP (Return to Player)', 'The share of stakes a game is designed to return over a very large number of plays.', 'slot-video'],
+    ['Volatility', "How often and how big a game's wins tend to be.", 'slot-bolt'],
+];
+function jargon(id, html, art) {
+    const cards = JARGON.map(([term, meaning, icon], i) => `<li><button type="button" class="jcard j${i}" aria-expanded="false"><span class="jcard__front"><i aria-hidden="true">${thing(icon)}</i><b>${term}</b><small>Turn over</small></span><span class="jcard__back"><small>In plain words</small><span>${meaning}</span></span></button></li>`);
+    return `<section${id} class="sc jargon"><div class="perch"><div class="txt">${html}</div>${pose(art)}</div><ul>${cards.join('')}</ul></section>`;
+}
+
+/** A slider that offers us commission, beside the list of checks that never moves. The checks are the ones the page's introduction names. */
+function offer(id, html, art) {
+    if (!textOf(html).includes('change how we score operators')) throw new Error('The commission slider follows the disclosure');
+    const checks = ['Licences', 'Bonus terms', 'Games', 'Payments', 'Support'];
+    return `<section${id} class="sc offer"><div class="txt">${html}</div><div class="offer__in"><div class="offer__desk"><p class="offer__say" role="status">Some commission. Same five checks.</p><div class="offer__ab" aria-hidden="true">${pose(art)}</div><div class="offer__pile" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<i class="k${i}">${thing('pay-fees')}</i>`).join('')}</div><label><span>Offer us commission</span><input type="range" min="0" max="3" value="1" step="1" aria-valuetext="Some"></label></div><div class="offer__list"><b>What we check</b><ul>${checks.map((check) => `<li>${check}</li>`).join('')}</ul><i class="offer__stamp" aria-hidden="true">No change</i></div></div></section>`;
+}
+
+/** The four places the text sends readers to, each behind its own door. */
+const DOORS = [['/reviews', 'Casino reviews', 'cup-pick'], ['/bonus', 'Bonus guide', 'bonus'], ['/guides', 'Guides', 'slot-book'], ['/news', 'News', 'deal-providers']];
+function doors(id, html, art) {
+    if (!html.replace(/<[^>]+>/g, '').includes('casino reviews, bonus guide, guides and news')) throw new Error('The doors follow the text');
+    return `<section${id} class="sc doors"><div class="perch"><div class="txt">${html}</div>${pose(art)}</div><ul>${DOORS.map(([href, name, icon], i) => `<li><a class="door d${i}" href="${href}"><i class="door__frame" aria-hidden="true"><i class="door__in">${thing(icon)}</i><i class="door__leaf"></i></i><span>${name}</span></a></li>`).join('')}</ul></section>`;
 }
 
 /** Topic tiles that lead to the shelf of the same name. */
@@ -982,7 +1008,10 @@ function scene(section, x, [kind, opt = '', , icons], art, ids) {
     if (kind === 'purse') return purse(id, x, art);
     if (kind === 'receipt') return receipt(id, x, art);
     if (kind === 'deposit') return deposit(id, x, art);
-    if (kind === 'trio') return trio(id, section.html, art, icons);
+    if (kind === 'trio') return trio(id, section.html, art, icons, opt);
+    if (kind === 'jargon') return jargon(id, section.html, art);
+    if (kind === 'offer') return offer(id, section.html, art);
+    if (kind === 'doors') return doors(id, section.html, art);
     if (kind === 'library') return library(id, x, art);
     if (kind === 'topics') return toShelves(scene(section, x, ['tiles', opt, '', icons], art, ids)).replace('sc tiles', 'sc tiles topics');
     if (kind === 'faq') {
