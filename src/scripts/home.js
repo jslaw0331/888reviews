@@ -95,11 +95,13 @@ if (host) {
 const tiles = [...document.querySelectorAll('.logos > li')];
 const buttons = [...document.querySelectorAll('[data-filter]')];
 
-document.querySelector('.logos')?.addEventListener('click', (event) => {
-    const tile = event.target.closest('[data-casino]');
-    if (!tile || event.metaKey || event.ctrlKey || event.shiftKey) return;
-    event.preventDefault();
-    openPop(tile.dataset.casino, tile);
+document.querySelectorAll('.stars, .logos').forEach((list) => {
+    list.addEventListener('click', (event) => {
+        const link = event.target.closest('[data-casino]');
+        if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        openPop(link.dataset.casino, link);
+    });
 });
 
 buttons.forEach((button) => {

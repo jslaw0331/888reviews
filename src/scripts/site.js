@@ -161,6 +161,18 @@ if (!still) {
         });
     });
 
+    // The three featured casinos: the plates land first, then Ah Ba pops up behind each one.
+    const stars = document.querySelector('.stars');
+    if (stars) {
+        stars.querySelectorAll('.star .ab').forEach((ab) => swim.observe(ab));
+        if (below(stars)) {
+            const show = gsap.timeline({ scrollTrigger: once(stars, 'top 62%') });
+            show.from(stars.querySelectorAll('.star__plate'), { y: 90, opacity: 0, scale: 0.8, duration: 0.6, ease: 'back.out(1.6)', stagger: 0.1, clearProps: 'transform,opacity' })
+                .from(stars.querySelectorAll('.star__ab'), { yPercent: 62, scale: 0.7, opacity: 0, duration: 1, ease: 'elastic.out(1, .7)', stagger: 0.12, clearProps: 'transform,opacity' }, 0.35)
+                .from(stars.querySelectorAll('.star__go'), { opacity: 0, y: 14, duration: 0.35, stagger: 0.08, clearProps: 'transform,opacity' }, 0.8);
+        }
+    }
+
     // The casino logos bubble up together.
     const logos = [...document.querySelectorAll('.logos > li')].filter(below);
     if (logos.length) {

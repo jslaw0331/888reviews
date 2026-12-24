@@ -1,11 +1,13 @@
 ---
-import { listReviews } from '../../lib/reviews.mjs';
+import { getReview, listReviews } from '../../lib/reviews.mjs';
 import { LICENCE_STATUS, licenceOf } from '../../lib/licences.mjs';
 import { pose } from '../../lib/scenes.mjs';
 
 const rows = listReviews()
     .map((r) => ({ ...r, licence: licenceOf(r.slug) }))
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: false, sensitivity: 'base' }));
+/** The three casinos Ah Ba also holds in the hero. Featured, not ranked: the content rules allow no ranking without a dated test. */
+const featured = [['1xbet', 'hello'], ['bc-game', 'photo'], ['m88', 'hello']].map(([slug, art]) => ({ ...getReview(slug), art }));
 const filters = [
     { key: 'all', label: 'All', n: rows.length },
     ...['unlicensed', 'doubt', 'foreign', 'none'].map((key) => ({
@@ -16,13 +18,23 @@ const filters = [
 ];
 ---
 <section id="rank" class="wrap list" aria-labelledby="rank-h2">
-    <div class="perch">
-        <div class="txt">
-            <h2 id="rank-h2">Top-Rated Online Casino Reviews for Malaysian Players</h2>
-            <p>Scores need a dated test behind them, and we haven't run those tests yet. So the list below is alphabetical, not ranked, and every score reads 'not yet scored'.</p>
-            <p>None of the licences below is a Malaysian licence.</p>
-        </div>
-        <Fragment set:html={pose('files')} />
+    <h2 id="rank-h2">Top-Rated Online Casino Reviews for Malaysian Players</h2>
+    <p>Scores need a dated test behind them, and we haven't run those tests yet. So the list below is alphabetical, not ranked, and every score reads 'not yet scored'.</p>
+    <p>None of the licences below is a Malaysian licence.</p>
+    <div class="stars">
+        <h3>Featured reviews</h3>
+        <p>Three casinos Ah Ba is holding up for you. This isn't a ranking.</p>
+        <ul>
+            {featured.map((c) => (
+                <li>
+                    <a class="star" href={`/casino/${c.slug}`} data-casino={c.slug}>
+                        <span class="star__ab"><Fragment set:html={pose(c.art)} /></span>
+                        <span class="star__plate"><img src={c.logo} alt={c.name} width="150" height="60" loading="lazy" decoding="async"></span>
+                        <span class="star__go">Quick summary</span>
+                    </a>
+                </li>
+            ))}
+        </ul>
     </div>
     <div class="wall">
         <div class="wall__top">
