@@ -158,7 +158,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,[
 .check.gold{background:var(--gold)}.check.sky{background:#cfe8f6}.check.peach{background:#ffdccb}
 .thing{position:relative;display:block;width:100%;height:148px;margin:-46px 0 16px;filter:drop-shadow(0 14px 10px rgba(4,54,61,.28));transition:transform .5s var(--pop)}
 .thing i{position:absolute;left:50%;bottom:-6px;width:var(--w);height:var(--h);margin-left:calc(var(--w)/-2)}.thing img{display:block;width:100%;height:100%}
-.thing i.moving{background-size:800% 600%;animation:frame-x .45s steps(8,jump-none) infinite,frame-y 2.7s steps(6,jump-none) infinite;animation-play-state:paused}.thing i.moving.afloat{animation-play-state:running}
+.thing i.moving{background-size:800% 600%}.thing i.play{animation:frame-x .45s steps(8,jump-none) infinite,frame-y 2.7s steps(6,jump-none) infinite}
 @keyframes frame-x{from{background-position-x:0}to{background-position-x:100%}}@keyframes frame-y{from{background-position-y:0}to{background-position-y:100%}}
 .check:focus-visible{outline:4px solid var(--sea);outline-offset:4px}.check:active{transform:scale(.97)}
 @media(hover:hover){.check:hover .thing{transform:translateY(-12px) scale(1.1)}.check:hover span{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}}

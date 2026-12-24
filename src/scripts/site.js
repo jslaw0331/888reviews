@@ -161,7 +161,7 @@ if (!still) {
         });
     });
 
-    // The four objects play their 3D loop while on screen. The frames load only when the cards come near.
+    // The four objects play their 3D loop on hover or keyboard focus. The frames load only when the cards come near.
     const near = new IntersectionObserver((list) => list.forEach(async ({ target, isIntersecting }) => {
         if (!isIntersecting) return;
         near.unobserve(target);
@@ -175,7 +175,24 @@ if (!still) {
         target.style.backgroundImage = `url(${frames.src})`;
         target.classList.add('moving');
         target.replaceChildren();
-        swim.observe(target);
+        // Leaving lets the current loop finish, so the object settles back instead of jumping.
+        const card = target.closest('.check');
+        let wanted = card.matches(':hover, :focus-visible');
+        const start = () => {
+            wanted = true;
+            target.classList.add('play');
+        };
+        const stop = () => {
+            wanted = false;
+        };
+        if (wanted) start();
+        card.addEventListener('pointerenter', start);
+        card.addEventListener('pointerleave', stop);
+        card.addEventListener('focus', () => card.matches(':focus-visible') && start());
+        card.addEventListener('blur', stop);
+        target.addEventListener('animationiteration', (event) => {
+            if (event.animationName === 'frame-y' && !wanted) target.classList.remove('play');
+        });
     }), { rootMargin: '300px' });
     document.querySelectorAll('.thing i').forEach((thing) => near.observe(thing));
 
