@@ -981,9 +981,117 @@ function offer(id, html, art) {
 
 /** The four places the text sends readers to, each behind its own door. */
 const DOORS = [['/reviews', 'Casino reviews', 'cup-pick'], ['/bonus', 'Bonus guide', 'bonus'], ['/guides', 'Guides', 'slot-book'], ['/news', 'News', 'deal-providers']];
+const WORD_DOORS = [['/online-casino-malaysia-legal', 'Legality guide', 'app-shield'], ['/fpx-casino-malaysia', 'FPX', 'pay-route'], ['/no-deposit-bonus-malaysia', 'No deposit', 'bon-free'], ['/slots', 'Slots', 'slot-cherry']];
 function doors(id, html, art) {
-    if (!html.replace(/<[^>]+>/g, '').includes('casino reviews, bonus guide, guides and news')) throw new Error('The doors follow the text');
-    return `<section${id} class="sc doors"><div class="perch"><div class="txt">${html}</div>${pose(art)}</div><ul>${DOORS.map(([href, name, icon], i) => `<li><a class="door d${i}" href="${href}"><i class="door__frame" aria-hidden="true"><i class="door__in">${thing(icon)}</i><i class="door__leaf"></i></i><span>${name}</span></a></li>`).join('')}</ul></section>`;
+    const words = html.includes('legality guide, FPX page, no deposit page and slots hub');
+    if (!words && !html.replace(/<[^>]+>/g, '').includes('casino reviews, bonus guide, guides and news')) throw new Error('The doors follow the text');
+    return `<section${id} class="sc doors"><div class="perch"><div class="txt">${html}</div>${pose(art)}</div><ul>${(words ? WORD_DOORS : DOORS).map(([href, name, icon], i) => `<li><a class="door d${i}" href="${href}"><i class="door__frame" aria-hidden="true"><i class="door__in">${thing(icon)}</i><i class="door__leaf"></i></i><span>${name}</span></a></li>`).join('')}</ul></section>`;
+}
+
+/** Trust and help pages; the moves are in trust.js. */
+const MIX_HUES = ['#1c5fd0', '#b3266b', '#0a7d58', '#8a2fb4', '#b03a18', '#0b5f6b', '#a3262a', '#4a45b8', '#7d5400', '#2d6a2f', '#9a2f8c', '#33545a'];
+/** Weighted parts of a score: one bar in which every part is as long as its weight, with a card for each part under it. */
+function mix(id, { $, top }, art, icons) {
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const tableAt = top.findIndex((el) => $(el).is('.tw'));
+    const cellAt = top.findIndex((el) => $(el).is('.cells'));
+    const listAt = top.findIndex((el) => $(el).is('.bars'));
+    let parts;
+    let intro;
+    let key = '';
+    if (tableAt >= 0) {
+        const { heads, rows } = gridOf({ $, top });
+        intro = html(top.slice(0, tableAt));
+        parts = rows.map(([name, weight, covers]) => ({ weight, body: `<h3><span class="sr">${heads[0]}: </span>${name}</h3><p><span class="sr">${heads[2]}: </span>${covers}</p>`, label: `<span class="sr">${heads[1]}: </span>${weight}` }));
+    } else {
+        const from = cellAt >= 0 ? cellAt : top.findIndex((el) => el.name === 'h3');
+        const cells = cheerio.load(cellAt >= 0 ? $(top[cellAt]).html() : cellsFrom(top.slice(from), $), null, false);
+        parts = cells('.cell').toArray().map((el) => {
+            const note = cells(el).find('.note').filter((_, n) => /Weight/.test(cells(n).text())).last();
+            const weight = note.text().match(/\d+%/)[0];
+            const label = note.html();
+            note.remove();
+            cells(el).find('.note').addClass('mix__flag');
+            return { weight, label, body: cells(el).html() };
+        });
+        intro = html(top.slice(0, listAt >= 0 ? listAt : from));
+        if (listAt >= 0) {
+            const rows = $(top[listAt]).children('li').toArray().map((li, i) => `<li style="--c:${MIX_HUES[i]}"><span>${$(li).children('span').first().html()}</span> <strong>${$(li).children('strong').html()}</strong></li>`);
+            key = `<ul class="mix__key">${rows.join('')}</ul><div class="mix__more">${html(top.slice(listAt + 1, from))}</div>`;
+        }
+    }
+    const weights = parts.map((part) => parseInt(part.weight, 10));
+    const sum = weights.reduce((a, b) => a + b, 0);
+    if (parts.length !== icons.length || sum !== 100) throw new Error(`The parts of a score need a picture each and add up to 100, not ${sum}`);
+    const bar = weights.map((w, i) => `<i data-i="${i}" style="--w:${w};--c:${MIX_HUES[i]}"${w < 8 ? ' class="thin"' : ''}>${thing(icons[i])}<b>${w}%</b></i>`).join('');
+    const cards = parts.map((part, i) => `<li data-i="${i}" style="--c:${MIX_HUES[i]}"><div class="mix__top" ><i aria-hidden="true">${thing(icons[i])}</i><p class="mix__w">${part.label}</p></div>${part.body}</li>`).join('');
+    return `<section${id} class="sc mix n${parts.length}"><div class="perch"><div class="txt">${intro}</div>${pose(art)}</div><div class="mix__bar" aria-hidden="true">${bar}</div>${key}<ul class="mix__cards">${cards}</ul></section>`;
+}
+
+/** Headed parts, or the lines of a list, as coloured cards with an object each. */
+function deck(id, { $, top, list }, art, icons, opt) {
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const at = list ? top.indexOf(list) : top.findIndex((el) => el.name === 'h3' || $(el).is('.cells'));
+    const cells = list ? null : cheerio.load($(top[at]).is('.cells') ? $(top[at]).html() : cellsFrom(top.slice(at), $), null, false);
+    const bodies = list ? $(list).children('li').toArray().map((li) => `<p>${$(li).html()}</p>`) : cells('.cell').toArray().map((el) => cells(el).html());
+    if (bodies.length !== icons.length) throw new Error(`${bodies.length} cards and ${icons.length} pictures`);
+    return `<section${id} class="sc claims deck ${opt}"><div class="perch"><div class="txt">${html(top.slice(0, at))}</div>${pose(art)}</div><ul class="n${bodies.length}">${bodies.map((body, i) => `<li><i aria-hidden="true">${thing(icons[i])}</i><div>${body}</div></li>`).join('')}</ul>${list ? html(top.slice(at + 1)) : ''}</section>`;
+}
+
+/** A heading on its own, which leads to the sections after it. */
+function ahead(id, html, icons) {
+    const links = [['slot-method', 'Slot reviews'], ['provider-method', 'Providers'], ['bonus-method', 'Bonuses']];
+    return `<section${id} class="sc onward ahead">${html}<ul>${links.map(([to, name], i) => `<li><a href="#${to}"><i aria-hidden="true">${thing(icons[i])}</i><span>${name}</span></a></li>`).join('')}</ul></section>`;
+}
+function checked(id, html, ids) {
+    const to = ids.find(({ title }) => title === 'Sources and further reading');
+    if (!to?.id) throw new Error('No sources to lead to');
+    return `<section${id} class="sc checked"><i aria-hidden="true">${thing('slot-book')}</i>${html}<a class="btn" href="#${to.id}">See the sources</a></section>`;
+}
+
+/** The worked example of the text, with the wagering on a slider. trust.js uses the same three figures. */
+function sums(id, html, art) {
+    if (!/MYR 100 at 40x.*MYR 4,000 in bets.*5% house edge.*about MYR 200/s.test(textOf(html))) throw new Error('The sum follows the example in the text');
+    return `<section${id} class="sc sums"><div class="txt">${html}</div><div class="sums__in"><div class="sums__ab" aria-hidden="true">${pose(art)}</div><div class="sums__cols" aria-hidden="true"><p class="gain"><i></i><b>MYR 100</b><span>Bonus</span></p><p class="cost"><i></i><b>MYR 200</b><span>Expected loss</span></p></div><label><span>Wagering <b>40x</b></span><input type="range" min="5" max="60" step="5" value="40"></label><p class="sums__say" role="status">MYR 4,000 in bets. The expected loss is more than the bonus.</p></div></section>`;
+}
+
+/** A log with nothing in it yet: an open book with one line filled in and the rest blank. */
+function ledger(id, x, art) {
+    const { heads, rows, before, after } = gridOf(x);
+    if (rows.length !== 1 || !/None linked/.test(rows[0].at(-1))) throw new Error('The blank logbook is only for a log without evidence yet');
+    return `<section${id} class="sc ledger"><div class="ledger__ab" aria-hidden="true">${pose(art)}</div><div class="ledger__book"><div class="ledger__page">${before}</div><dl>${rows[0].map((cell, i) => `<div><dt>${heads[i]}</dt><dd>${cell}</dd></div>`).join('')}</dl></div>${after.map((el) => x.$.html(el)).join('')}</section>`;
+}
+
+/** Three staff passes that are still waiting for a name. */
+function passes(id, x, art) {
+    const { heads, rows, before, after } = gridOf(x);
+    if (rows.some(([, status]) => status !== 'Pending')) throw new Error('The blank passes are only for what is still pending');
+    const marks = ['hello', 'trophy', 'inspect'];
+    return `<section${id} class="sc passes"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div><ul>${rows.map(([item, status], i) => `<li><div class="pass"><i class="pass__pic" aria-hidden="true">${pose(marks[i])}</i><h3><span class="sr">${heads[0]}: </span>${item}</h3><p><span class="sr">${heads[1]}: </span>${status}</p></div></li>`).join('')}</ul>${after.map((el) => x.$.html(el)).join('')}</section>`;
+}
+
+/** What to send, packed into an envelope one tick at a time. */
+function envelope(id, { $, top, list }, art, icons) {
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const at = top.indexOf(list);
+    const rows = $(list).children('li').toArray().map((li) => $(li).html());
+    if (rows.length !== icons.length) throw new Error('Every item in the envelope needs a picture');
+    return `<section${id} class="sc packing"><div class="txt">${html(top.slice(0, at))}<ol>${rows.map((row, i) => `<li><label><input type="checkbox"><b aria-hidden="true">${i + 1}</b><span>${row}</span></label></li>`).join('')}</ol><p><a class="btn" href="/contact">Open the contact page</a></p></div><div class="packing__show"><div class="packing__ab" aria-hidden="true">${pose(art)}</div><div class="mail" aria-hidden="true"><i class="mail__back"></i><i class="mail__flap"></i>${icons.map((icon, i) => `<i class="mail__item m${i}">${thing(icon)}</i>`).join('')}<i class="mail__front"></i><i class="mail__seal"></i></div><p class="packing__say" role="status">Empty envelope</p></div>${html(top.slice(at + 1))}</section>`;
+}
+
+/** The glossary: each word in both languages, and a switch for which of the two comes first. */
+function lexicon(id, x, art, icons) {
+    const { heads, rows, before, after } = gridOf(x);
+    if (rows.length !== icons.length) throw new Error('Every word needs a picture');
+    const cards = rows.map(([term, malay, meaning], i) => `<li><i aria-hidden="true">${thing(icons[i])}</i><p class="lex__en"><span class="sr">${heads[0]}: </span>${term}</p><p class="lex__ms"><span class="sr">${heads[1]}: </span><span lang="ms">${malay}</span></p><p class="lex__mean"><span class="sr">${heads[2]}: </span>${meaning}</p></li>`);
+    return `<section${id} class="sc lex"><div class="perch"><div class="txt">${before}<div class="lex__pick" role="group" aria-label="Which language comes first"><button type="button" aria-pressed="true">English</button><button type="button" aria-pressed="false" lang="ms">Bahasa Malaysia</button></div></div>${pose(art)}</div><ul>${cards.join('')}</ul>${after.map((el) => x.$.html(el)).join('')}</section>`;
+}
+
+/** Practice switches for the four tools the text names. They change nothing outside the page. */
+const LIMITS = [['Deposit limits', 'pay-limits'], ['Time limits', 'bon-expiry'], ['Cooling-off periods', 'app-update'], ['Self-exclusion', 'vault']];
+function limits(id, html, art) {
+    if (LIMITS.some(([name]) => !html.toLowerCase().includes(name.toLowerCase()))) throw new Error('The switches follow the tools in the text');
+    return `<section${id} class="sc limits"><div class="txt">${html}</div><div class="limits__show"><div class="limits__ab" aria-hidden="true">${pose(art)}</div><div class="limits__panel"><p>Practice only. The real switches are in your casino account.</p>${LIMITS.map(([name, icon]) => `<label><i aria-hidden="true">${thing(icon)}</i><span>${name}</span><input type="checkbox" role="switch"></label>`).join('')}<p class="limits__say" role="status">0 of 4 switched on</p></div></div></section>`;
 }
 
 /** Topic tiles that lead to the shelf of the same name. */
@@ -1014,6 +1122,16 @@ function scene(section, x, [kind, opt = '', , icons], art, ids) {
     if (kind === 'doors') return doors(id, section.html, art);
     if (kind === 'chapters') return chapters(id, x, art);
     if (kind === 'lead') return `<section${id} class="sc lead"><i aria-hidden="true">${thing(art)}</i><div class="txt">${section.html}</div></section>`;
+    if (kind === 'mix') return mix(id, x, art, icons);
+    if (kind === 'deck') return deck(id, x, art, icons, opt);
+    if (kind === 'ahead') return ahead(id, section.html, icons);
+    if (kind === 'checked') return checked(id, section.html, ids);
+    if (kind === 'sums') return sums(id, section.html, art);
+    if (kind === 'ledger') return ledger(id, x, art);
+    if (kind === 'passes') return passes(id, x, art);
+    if (kind === 'envelope') return envelope(id, x, art, icons);
+    if (kind === 'lexicon') return lexicon(id, x, art, icons);
+    if (kind === 'limits') return limits(id, section.html, art);
     if (kind === 'says') return says(id, section.html, icons);
     if (kind === 'board') return board(id, x, art);
     if (kind === 'frame') return frame(id, section.html, art);
