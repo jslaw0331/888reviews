@@ -673,17 +673,18 @@ function duel(id, x, tone, arts) {
     return `<section${id} class="sc duel ${tone}"><div class="txt">${intro}</div><div class="duel__in">${sides.join('<b class="duel__or" aria-hidden="true">or</b>')}</div>${tail ? `<div class="duel__tail">${tail}</div>` : ''}</section>`;
 }
 
-/** Stake levels as growing stacks of chips. Each row of the table is joined by the paragraph that has the same heading further down. */
+/** Stake levels as three places at one table. Every place starts with the same 20 chips and bets more of them a hand; blackjack.js loses them hand by hand. */
+const BETS = [1, 4, 10];
 function stakes(id, x, art, icons) {
     const { heads, rows, before, after } = gridOf(x);
     const { $ } = x;
-    const levels = rows.map((row, i) => {
+    if (rows.length !== BETS.length || after.length !== rows.length * 2) throw new Error('The table has three places, each with a heading and a paragraph');
+    const seats = rows.map((row, i) => {
         const [title, text] = after.slice(i * 2, i * 2 + 2);
-        if (!title || $(title).text() !== row[0]) throw new Error('Every stake level needs its own heading');
-        return `<li><div class="stakes__chips" aria-hidden="true">${thing(icons[i])}</div><div class="stakes__txt">${$.html(title)}${$.html(text)}<dl>${row.slice(1).map((value, n) => `<div><dt>${heads[n + 1]}</dt><dd>${value}</dd></div>`).join('')}</dl></div></li>`;
+        if ($(title).text() !== row[0]) throw new Error('Every stake level needs its own heading');
+        return `<li data-bet="${BETS[i]}"><div class="stakes__show" aria-hidden="true"><i class="stakes__tube">${'<b></b>'.repeat(20)}</i><i class="stakes__bet">${thing(icons[i])}</i><p><b>${20 / BETS[i]}</b> losing hands</p></div><div class="stakes__txt">${$.html(title)}${$.html(text)}</div><dl>${row.slice(1).map((value, n) => `<div><dt>${heads[n + 1]}</dt><dd>${value}</dd></div>`).join('')}</dl></li>`;
     });
-    if (after.length !== rows.length * 2) throw new Error('The stakes section has text without a place');
-    return `<section${id} class="sc stakes"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div><ul>${levels.join('')}</ul></section>`;
+    return `<section${id} class="sc stakes"><div class="perch"><div class="txt">${before}<p class="stakes__key">How long do 20 chips last? Pick a table.</p></div>${pose(art)}</div><ul>${seats.join('')}</ul></section>`;
 }
 
 /** Payment methods as cards standing in Ah Ba's wallet. */
