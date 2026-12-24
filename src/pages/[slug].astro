@@ -5,6 +5,7 @@ import ContentPage from '../components/ContentPage.astro';
 import { loadHtmlPage, withMainHtml } from '../lib/html-page.mjs';
 import { LOOKS } from '../lib/looks.mjs';
 import LiveMotion from '../components/LiveMotion.astro';
+import SlotsMotion from '../components/SlotsMotion.astro';
 import ReviewsMotion from '../components/ReviewsMotion.astro';
 import { ROOT_SLUGS, STATIC_PAGES } from '../lib/site.mjs';
 import { completedGuides, completedNews, injectListing } from '../lib/strapi.mjs';
@@ -25,8 +26,9 @@ if (slug === 'news') {
     page = withMainHtml(page, injectListing(page.mainHtml, 'news-grid', completedNews(), 'news'));
 }
 ---
-<BaseLayout {...page} {...(slug === 'reviews' && { bodyClass: 'reviews' })}>
+<BaseLayout {...page} {...(['reviews', 'slots'].includes(slug) && { bodyClass: `at-${slug}` })}>
     <ContentPage html={page.mainHtml} look={LOOKS[slug]} />
     {slug === 'live' && <LiveMotion />}
+    {slug === 'slots' && <><CasinoPops only={['1xbet', '20-bet', 'bc-game', 'bk-8', 'm88', 'melbet']} /><SlotsMotion /></>}
     {slug === 'reviews' && <><CasinoPops /><ReviewsMotion /></>}
 </BaseLayout>

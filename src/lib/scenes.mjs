@@ -383,22 +383,32 @@ export function drawersOf(names) {
     return drawers;
 }
 
-/** The review directory as a filing cabinet: small drawers by letter, tabs by licence status, and the open drawer with one folder per review. Every folder is in the page, so the links work without scripts. */
-function cabinetOf(id, { $, top }, art) {
+/** The rows of a casino table (Casino, Score, Review), and one of them as a folder. */
+function reviewRows($) {
     const table = $('table.reg').first();
     const heads = table.find('th').toArray().map((th) => $(th).text());
     if (heads.join() !== 'Casino,Score,Review') throw new Error('The review drawer expects the columns Casino, Score and Review');
-    const at = top.findIndex((el) => $(el).is('.tw'));
-    const html = (els) => els.map((el) => $.html(el)).join('');
-    const rows = table.find('tbody tr').toArray().map((tr) => {
+    return table.find('tbody tr').toArray().map((tr) => {
         const [name, score, link] = $(tr).children().toArray();
         const href = $(link).find('a').attr('href');
         const slug = href.split('/').pop();
         return { name: $(name).text().trim(), score: $(score).text().trim(), logo: $.html($(name).find('img').addClass('logo')), link: $(link).find('a').parent().html(), slug, status: licenceOf(slug).status };
     });
+}
+
+function fileOf(r, attrs = '') {
+    return `<li class="file"${attrs}><button type="button" class="file__look" data-casino="${esc(r.slug)}" aria-label="Quick look at ${esc(r.name)}"></button><span class="file__sheet">${r.logo}</span><div class="file__front"><h3>${esc(r.name)}</h3><p><span class="sr">Score: </span>${esc(r.score)}</p><p class="file__go">${r.link}<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></p></div></li>`;
+}
+
+/** The review directory as a filing cabinet: small drawers by letter, tabs by licence status, and the open drawer with one folder per review. Every folder is in the page, so the links work without scripts. */
+function cabinetOf(id, { $, top }, art) {
+    const table = $('table.reg').first();
+    const at = top.findIndex((el) => $(el).is('.tw'));
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const rows = reviewRows($);
     const drawers = drawersOf(rows.map((r) => r.name));
     const own = drawers.flatMap((d, i) => Array(d.n).fill(i));
-    const files = rows.map((r, i) => `<li class="file" data-in="${own[i]}" data-status="${r.status}"${own[i] ? ' data-off' : ''}><button type="button" class="file__look" data-casino="${esc(r.slug)}" aria-label="Quick look at ${esc(r.name)}"></button><span class="file__sheet">${r.logo}</span><div class="file__front"><h3>${esc(r.name)}</h3><p><span class="sr">Score: </span>${esc(r.score)}</p><p class="file__go">${r.link}<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></p></div></li>`);
+    const files = rows.map((r, i) => fileOf(r, ` data-in="${own[i]}" data-status="${r.status}"${own[i] ? ' data-off' : ''}`));
     const fronts = drawers.map((d, i) => `<button type="button" data-drawer="${i}" data-label="${d.label}" aria-pressed="${i === 0}"><i aria-hidden="true"></i><b>${d.label}</b><span>${d.n} ${d.n === 1 ? 'review' : 'reviews'}</span></button>`);
     const tabs = [['all', 'All casinos', '', rows.length], ...Object.entries(LICENCE_STATUS).map(([key, { label, tone }]) => [key, label, tone, rows.filter((r) => r.status === key).length])]
         .map(([key, label, tone, n]) => `<button type="button" data-tab="${key}" data-label="${label}" aria-pressed="false"><b class="${tone}">${n}</b><span>${label}</span></button>`);
@@ -411,22 +421,75 @@ function cabinetOf(id, { $, top }, art) {
 <div class="drawer__front" aria-hidden="true"><p>${drawers[0].label}</p></div>${html(top.slice(at + 1))}</section>`;
 }
 
-/** The featured review: the crowned Ah Ba from the homepage, with the casino's logo on his plinth. */
-function featured(id, { $, top }, slug) {
-    const review = listReviews().find((r) => r.slug === slug);
-    const text = top.map((el) => $.html(el)).join('');
-    if (!text.includes(`Featured review: ${review.name}`)) throw new Error(`The featured review is no longer ${review.name}`);
-    return `<section${id} class="sc king deep"><div class="king__show" aria-hidden="true"><i class="play__act"><img src="/assets/img/aba/poses/star-crown.webp" alt="" width="760" height="715" loading="lazy" decoding="async"></i><div class="king__plinth"><img class="logo" src="${review.logo}" alt="" loading="lazy" decoding="async"></div></div><div class="txt">${text}<p><a class="btn" href="/casino/${slug}">Open the ${esc(review.name)} review</a></p></div></section>`;
+/** A short casino table as one open drawer, with Ah Ba leaning on the end of it. */
+function shelf(id, { $, top }, art) {
+    const rows = reviewRows($);
+    const at = top.findIndex((el) => $(el).is('.tw'));
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    return `<section${id} class="sc drawer shelf deep"><div class="drawer__top"><div class="txt">${html(top.slice(0, at))}</div></div>
+<div class="shelf__in"><ul class="drawer__files">${rows.map((row) => fileOf(row)).join('')}</ul><div class="shelf__ab" aria-hidden="true">${pose(art)}</div></div>
+<div class="drawer__front" aria-hidden="true"><p>${rows.length} reviews</p></div>${html(top.slice(at + 1))}</section>`;
 }
 
-/** A five-step stamp card. Each step is a tick box that Ah Ba's stamp comes down on. */
-function stamps(id, { $, top, list }, art) {
-    const steps = $(list).children('li').toArray();
-    if (steps.length !== 5) throw new Error('The stamp card needs five steps');
-    const at = top.indexOf(list);
+/** The slot games as an arcade: one small machine per row, with a 3D symbol on its reel. The column names stay with their values. */
+function arcade(id, { $, top }, art, icons) {
+    const table = $('table.reg').first();
+    const heads = table.find('th').toArray().map((th) => $(th).html());
+    const rows = table.find('tbody tr').toArray().map((tr) => $(tr).children().toArray().map((td) => $(td).children('div').html() ?? $(td).html()));
+    if (rows.length !== icons.length || heads[0] !== 'Game' || heads.at(-1) !== 'RTP') throw new Error('Every machine needs a symbol, a Game and an RTP');
+    const at = top.findIndex((el) => $(el).is('.tw'));
     const html = (els) => els.map((el) => $.html(el)).join('');
-    const rows = steps.map((li, i) => `<li><label><input type="checkbox"><span class="stamps__spot" aria-hidden="true"><b>${i + 1}</b><svg viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="45" stroke-width="6"/><circle cx="50" cy="50" r="35" stroke-width="2.5"/><path d="M33 52l12 12 23-26" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><img src="/assets/img/aba/things/bon-stamp.webp" alt="" width="192" height="240" loading="lazy" decoding="async"></span><span>${$(li).html()}</span></label></li>`);
-    return `<section${id} class="sc stamps"><div class="perch"><div class="txt">${html(top.slice(0, at))}</div>${pose(art)}</div><div class="stamps__card"><ol>${rows.join('')}</ol><p class="stamps__say" role="status">Tap a step to stamp it.</p></div>${html(top.slice(at + 1))}</section>`;
+    const symbol = (n) => `<img src="/assets/img/aba/things/slot-${icons[n % icons.length]}.webp" alt="" loading="lazy" decoding="async">`;
+    const cabs = rows.map((row, n) => `<li class="cab"><h3>${row[0]}</h3><div class="cab__reel" aria-hidden="true"><span>${[n, n + 3, n + 5, n].map(symbol).join('')}</span></div><dl>${row.slice(1).map((value, i) => `<div><dt>${heads[i + 1]}</dt><dd>${value}</dd></div>`).join('')}</dl></li>`);
+    return `<section${id} class="sc arcade"><div class="perch"><div class="txt">${html(top.slice(0, at))}</div>${pose(art)}</div><ul class="arcade__row">${cabs.join('')}</ul>${html(top.slice(at + 1))}</section>`;
+}
+
+/** Small moving pictures for the three slot terms. They show the idea only: no figures, and nobody wins. */
+const DEMOS = {
+    'return-to-player-rtp': `<svg viewBox="0 0 300 150"><path class="mean" d="M10 72H290"/><path class="walk" pathLength="1" d="M10 72L22 18 34 122 47 34 60 112 74 40 88 104 103 50 118 96 134 56 150 88 167 62 184 82 202 66 220 78 240 69 262 75 290 72"/></svg><p><span>First spins</span><span>Very many spins</span></p>`,
+    'volatility-variance': `<svg viewBox="0 0 300 150"><path class="mean" d="M10 66H290M10 136H290"/>${[84, 236].map((x, i) => `<circle class="pay big" style="--i:${i * 5 + 3}" cx="${x}" cy="36" r="28"/>`).join('')}${Array.from({ length: 10 }, (_, i) => `<circle class="pay" style="--i:${i}" cx="${24 + i * 28}" cy="125" r="9"/>`).join('')}</svg><p><span>Top: high volatility</span><span>Bottom: low</span></p>`,
+    'paylines-and-megaways': `<svg viewBox="0 0 300 150">${[0, 1, 2].flatMap((x) => [0, 1, 2].map((y) => `<rect x="${12 + x * 42}" y="${16 + y * 42}" width="36" height="36" rx="9"/>`)).join('')}<path class="walk" pathLength="1" d="M18 34L72 76 126 118"/>${[3, 5, 2].map((n, x) => `<g class="ways" style="--i:${x}">${Array.from({ length: n }, (_, y) => `<rect x="${164 + x * 42}" y="${16 + (y * 126) / n}" width="36" height="${120 / n - 1}" rx="${n > 3 ? 6 : 9}"/>`).join('')}</g>`).join('')}</svg><p><span>One payline</span><span>Megaways</span></p>`,
+};
+function withDemos(body) {
+    const $ = cheerio.load(body, null, false);
+    $('.cell').each((_, el) => {
+        const demo = DEMOS[$(el).children('h3').attr('id')];
+        if (!demo) throw new Error('A slot term has no picture');
+        $(el).prepend(`<div class="demo" aria-hidden="true">${demo}</div>`);
+    });
+    return $.html();
+}
+
+/** The featured review: the crowned Ah Ba from the homepage, with the casino's logo on his plinth. */
+const STARS = { 'bc-game': 'star-crown', '1xbet': 'star-cap', m88: 'star-hat' };
+function featured(id, { $, top }, opt) {
+    const [slug, tone = 'deep'] = opt.split(' ');
+    const review = listReviews().find((r) => r.slug === slug);
+    const text = top.map((el) => $.html(el)).join('');
+    if (!$(top[0]).text().endsWith(`eview: ${review.name}`)) throw new Error(`The featured review is no longer ${review.name}`);
+    return `<section${id} class="sc king ${tone}"><div class="king__show" aria-hidden="true"><i class="play__act"><img src="/assets/img/aba/poses/${STARS[slug]}.webp" alt="" width="760" height="715" loading="lazy" decoding="async"></i><div class="king__plinth"><img class="logo" src="${review.logo}" alt="" loading="lazy" decoding="async"></div></div><div class="txt">${text}<p><a class="btn" href="/casino/${slug}">Open the ${esc(review.name)} review</a></p></div></section>`;
+}
+
+/** A stamp card. Each step is a tick box that Ah Ba's stamp comes down on. The steps are a list, or headings with a picture each. */
+function stamps(id, { $, top, list }, art, icons) {
+    const mark = '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="45" stroke-width="6"/><circle cx="50" cy="50" r="35" stroke-width="2.5"/><path d="M33 52l12 12 23-26" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><img src="/assets/img/aba/things/bon-stamp.webp" alt="" width="192" height="240" loading="lazy" decoding="async">';
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const spot = (face) => `<span class="stamps__spot" aria-hidden="true"><b>${face}</b>${mark}</span>`;
+    let at;
+    let rows;
+    let rest = [];
+    if (icons) {
+        at = top.findIndex((el) => el.name === 'h3');
+        const cells = cheerio.load(cellsFrom(top.slice(at), $), null, false);
+        rows = cells('.cell').toArray().map((el, i) => `<li><label><input type="checkbox" aria-labelledby="${cells(el).children('h3').attr('id')}">${spot(`<i style="background-image:url(/assets/img/aba/things/${icons[i]}.webp)"></i>`)}</label><div>${cells(el).html()}</div></li>`);
+        if (rows.length !== icons.length) throw new Error('Every step needs its own picture');
+    } else {
+        at = top.indexOf(list);
+        rest = top.slice(at + 1);
+        rows = $(list).children('li').toArray().map((li, i) => `<li><label><input type="checkbox">${spot(i + 1)}<span>${$(li).html()}</span></label></li>`);
+    }
+    if (rows.length < 5 || rows.length > 6) throw new Error('The stamp card holds five or six steps');
+    return `<section${id} class="sc stamps${icons ? ' stamps--long' : ''}"><div class="perch"><div class="txt">${html(top.slice(0, at))}</div>${pose(art)}</div><div class="stamps__card"><ol>${rows.join('')}</ol><p class="stamps__say" role="status">Tap a step to stamp it.</p></div>${html(rest)}</section>`;
 }
 
 /** A table as a sheet of tear-off tickets: the first column is the stub, the others keep their column names. */
@@ -438,7 +501,7 @@ function tickets(id, { $, top }, art, icons) {
     if (rows.length !== icons.length || rows.some((row) => row.length !== heads.length)) throw new Error('Every ticket needs an icon and a value per column');
     const html = (els) => els.map((el) => $.html(el)).join('');
     const field = (row, i) => `<div><dt>${heads[i]}</dt><dd>${row[i]}</dd></div>`;
-    const items = rows.map((row, n) => `<li class="ticket"><div class="ticket__in"><div class="ticket__stub"><img src="/assets/img/aba/things/${icons[n]}.webp" alt="" loading="lazy" decoding="async"><dl>${field(row, 0)}</dl></div><dl class="ticket__main">${row.slice(1).map((_, i) => field(row, i + 1)).join('')}</dl></div></li>`);
+    const items = rows.map((row, n) => `<li class="ticket"><div class="ticket__in"><div class="ticket__stub"><i><img src="/assets/img/aba/things/${[icons[n]].flat()[0]}.webp" alt="" loading="lazy" decoding="async">${Array.isArray(icons[n]) ? studioLogo(icons[n][1]) : ''}</i><dl>${field(row, 0)}</dl></div><dl class="ticket__main">${row.slice(1).map((_, i) => field(row, i + 1)).join('')}</dl></div></li>`);
     return `<section${id} class="sc booth"><div class="perch"><div class="txt">${html(top.slice(0, at))}</div>${pose(art)}</div><ul class="tickets${rows.length === 1 ? ' one' : ''}">${items.join('')}</ul>${html(top.slice(at + 1))}</section>`;
 }
 
@@ -474,6 +537,10 @@ function dealt(id, html) {
 
 /** The four studios the text names, as cartridges for Ah Ba's console. The screen only repeats what the text says. */
 const STUDIOS = [['a', 'Pragmatic Play', '043-pragmatic_play_009a829a14', 140, 50], ['b', 'Evolution', '045-evolution_fd481f0a68', 150, 60], ['c', 'NetEnt', '046-netent_7e95e6d5f9', 150, 60], ['d', "Play'n GO", '044-playngo_3be762f566', 150, 60]];
+const studioLogo = (studio) => {
+    const [, , file, w, h] = [...STUDIOS, ['', 'Playtech', '048-playtech_9a7d78dcc1', 150, 60]].find(([, name]) => name === studio);
+    return `<span><img src="/media/${file}.webp" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"></span>`;
+};
 function studios(id, html) {
     if (STUDIOS.some(([, name]) => !html.includes(name))) throw new Error('A studio on the console is not in the text');
     const carts = STUDIOS.map(([art, name, logo, w, h]) => `<li><button type="button" class="cart" aria-pressed="false" data-studio="${esc(name)}"><img src="/assets/img/aba/things/cart-${art}.webp" alt="" width="272" height="237" loading="lazy" decoding="async"><span><img src="/media/${logo}.webp" alt="${esc(name)}" width="${w}" height="${h}" loading="lazy" decoding="async"></span></button></li>`);
@@ -508,12 +575,12 @@ function bubbles(id, html) {
 /** Puts a 3D object on top of every cell, in order. An icon is a file in things/, or a cartridge with a studio's logo on it. */
 function withIcons(body, icons) {
     const $ = cheerio.load(body, null, false);
+    $('ul.cells > li, ol.cells > li').addClass('cell');
     const cells = $('.cell').toArray();
     if (cells.length !== icons.length) throw new Error('Every cell needs its own icon');
     cells.forEach((el, i) => {
         const [art, studio] = [icons[i]].flat();
-        const maker = studio && STUDIOS.find(([, name]) => name === studio);
-        const logo = maker ? `<span><img src="/media/${maker[2]}.webp" alt="" width="${maker[3]}" height="${maker[4]}" loading="lazy" decoding="async"></span>` : '';
+        const logo = studio ? studioLogo(studio) : '';
         $(el).prepend(`<i class="cell__art" aria-hidden="true"><img src="/assets/img/aba/things/${art}.webp" alt="" loading="lazy" decoding="async">${logo}</i>`);
     });
     return $.html().replace('class="cells"', 'class="cells icons"');
@@ -537,9 +604,11 @@ function scene(section, x, [kind, opt = '', , icons], art) {
     if (kind === 'table') return dealt(id, section.html);
     if (kind === 'vault') return vault(id, x, art);
     if (kind === 'drawer') return cabinetOf(id, x, art);
+    if (kind === 'shelf') return shelf(id, x, art);
+    if (kind === 'arcade') return arcade(id, x, art, icons);
     if (kind === 'king') return featured(id, x, opt);
     if (kind === 'laps') return laps(id, x);
-    if (kind === 'stamps') return stamps(id, x, art);
+    if (kind === 'stamps') return stamps(id, x, art, icons);
     if (kind === 'tickets') return tickets(id, x, art, icons);
     if (kind === 'cabinet') return cabinet(id, x, art);
     if (kind === 'lens') return `<section${id} class="sc glance"><div class="txt">${section.html}</div>${LENS}</section>`;
@@ -564,7 +633,8 @@ function scene(section, x, [kind, opt = '', , icons], art) {
             at = top.findIndex((el) => el.name === 'h3');
             body = cellsFrom(top.slice(at), $);
         }
-        if (icons) body = withIcons(body, icons);
+        if (icons === 'demos') body = withDemos(body);
+        else if (icons) body = withIcons(body, icons);
         return `<section${id} class="sc tiles ${opt}"><div class="top"><div class="txt">${html(top.slice(0, at))}</div>${pic}</div>${body}${tail.length ? `<div class="after">${html(tail)}</div>` : ''}</section>`;
     }
     return `<section${id} class="sc ${kind} ${opt}"><div class="txt">${section.html}</div>${pic}</section>`;

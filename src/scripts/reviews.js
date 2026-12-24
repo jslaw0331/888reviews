@@ -1,26 +1,12 @@
-import { actor } from './actor.js';
-import { openPop } from './pop.js';
+import { onTouch } from './actor.js';
+import { quickLooks } from './pop.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Ah Ba pulls a file out of his drawer, and the king does his trick, whenever they are pointed at or tapped. */
-for (const [query, frames, length] of [
-    ['.hero__art--act', 48, 3200],
-    ['.king__show', 48, 3200],
-]) {
-    const art = document.querySelector(query);
-    if (!art) continue;
-    const play = actor(art, frames, length);
-    let busy = false;
-    const go = () => {
-        if (busy) return;
-        busy = true;
-        play();
-        setTimeout(() => (busy = false), length);
-    };
-    art.addEventListener('pointerenter', (event) => event.pointerType === 'mouse' && go());
-    art.addEventListener('click', go);
-}
+onTouch('.hero__art--act', 48, 3200);
+onTouch('.king__show', 48, 3200);
+quickLooks();
 
 /* The filing cabinet shows one view at a time: a drawer by letter, or every casino with one licence status. */
 const cabinet = document.querySelector('.drawer');
@@ -102,10 +88,6 @@ if (cabinet) {
         const fresh = show();
         rise(fresh);
         fresh[0]?.querySelector('.file__look').focus({ preventScroll: true });
-    });
-    list.addEventListener('click', (event) => {
-        const look = event.target.closest('.file__look');
-        if (look) openPop(look.dataset.casino, look);
     });
     new ResizeObserver(() => {
         seat();

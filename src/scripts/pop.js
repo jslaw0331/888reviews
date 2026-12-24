@@ -53,3 +53,8 @@ document.querySelectorAll('[data-pop]').forEach((pop) => {
         (opener?.querySelector?.('button') ?? opener)?.focus({ preventScroll: true });
     });
 });
+
+/** Folders in a review drawer open the summary; their own link still goes to the review. */
+export function quickLooks() {
+    document.querySelectorAll('.file__look').forEach((look) => look.addEventListener('click', () => openPop(look.dataset.casino, look)));
+}

@@ -39,3 +39,19 @@ export function actor(card, frames, length, first = 0) {
     play.show = show;
     return play;
 }
+
+/** Plays an actor's one-shot sheet whenever it is pointed at or tapped, never on top of itself. */
+export function onTouch(query, frames, length) {
+    const art = document.querySelector(query);
+    if (!art) return;
+    const play = actor(art, frames, length);
+    let busy = false;
+    const go = () => {
+        if (busy) return;
+        busy = true;
+        play();
+        setTimeout(() => (busy = false), length);
+    };
+    art.addEventListener('pointerenter', (event) => event.pointerType === 'mouse' && go());
+    art.addEventListener('click', go);
+}

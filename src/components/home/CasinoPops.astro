@@ -9,7 +9,9 @@ function introOf(html) {
     return lede.replace(/<[^>]+>/g, '').replace(/ This \S+( \S+)? review .*$/s, '');
 }
 
-const casinos = listReviews().map((c) => ({ ...c, licence: licenceOf(c.slug), intro: introOf(c.bodyHtml) }));
+/** Slugs to make popups for; all of them when left out. */
+const { only } = Astro.props;
+const casinos = listReviews().filter((c) => !only || only.includes(c.slug)).map((c) => ({ ...c, licence: licenceOf(c.slug), intro: introOf(c.bodyHtml) }));
 const FACTS = [
     ['Our score', 'Not yet scored'],
     ['Payout speed', 'Not yet verified'],
