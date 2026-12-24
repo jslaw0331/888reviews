@@ -364,6 +364,14 @@ function studios(id, html) {
     return `<section${id} class="sc studios"><div class="txt">${html}</div><div class="console">${actor('console', 640, 625)}<div class="console__screen" role="status"><p class="console__hint">Plug in a studio</p></div></div><ul class="carts">${carts.join('')}</ul></section>`;
 }
 
+/** The four things the text says to check in the cashier. Each key prints one as a question on Ah Ba's receipt. */
+const TILL = [['methods', 'Methods', 260, 260, 'DuitNow, FPX or an e-wallet?'], ['limits', 'Limits', 260, 179, 'Lowest and highest?'], ['fees', 'Fees', 256, 260, 'Any charge, in or out?'], ['route', 'Same route', 260, 217, 'Both in and out?']];
+function till(id, html) {
+    const [intro, ...topics] = html.split(/(?=<h3)/);
+    const keys = TILL.map(([art, name, w, h, ask]) => `<li><button type="button" class="till__key" aria-pressed="false" data-check="${esc(ask)}"><i><img src="/assets/img/aba/things/pay-${art}.webp" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"></i><b>${name}</b></button></li>`);
+    return `<section${id} class="sc till"><div class="txt">${intro}</div><div class="till__art">${actor('till', 640, 504)}<p class="till__screen" aria-hidden="true">Open the cashier</p><div class="till__feed"><div class="till__paper" role="status"><p>Ask the cashier</p></div></div></div><div class="till__pad"><ul>${keys.join('')}</ul><button type="button" class="till__tear" hidden>Tear off the receipt</button></div><div class="till__topics">${topics.map((topic) => `<div>${topic}</div>`).join('')}</div></section>`;
+}
+
 function scene(section, x, [kind, opt = ''], art) {
     const id = section.id ? ` id="${esc(section.id)}"` : '';
     const pic = art ? `<div class="art">${pose(art)}</div>` : '';
@@ -376,6 +384,7 @@ function scene(section, x, [kind, opt = ''], art) {
         const at = top.findIndex((el) => el.name !== 'h2' && ($(el).hasClass('faq') || el.name === 'h3'));
         return `<section${id} class="sc faqs"><div class="side">${html(top.slice(0, at))}${pose(art)}</div><div class="txt">${html(top.slice(at))}</div></section>`;
     }
+    if (kind === 'till') return till(id, section.html);
     if (kind === 'studios') return studios(id, section.html);
     if (kind === 'table') return dealt(id, section.html);
     if (kind === 'vault') return vault(id, x, art);

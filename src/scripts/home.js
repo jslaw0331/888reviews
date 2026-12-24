@@ -627,3 +627,64 @@ if (studios) {
         cart.addEventListener('pointerleave', () => clearTimeout(rest));
     });
 }
+
+/* ---------- the cash register ---------- */
+
+const till = document.querySelector('.till');
+
+if (till) {
+    const keys = [...till.querySelectorAll('.till__key')];
+    const paper = till.querySelector('.till__paper');
+    const screen = till.querySelector('.till__screen');
+    const tear = till.querySelector('.till__tear');
+    const ring = actor(till, 24, 1100);
+    const title = paper.innerHTML;
+    let queue = Promise.resolve();
+
+    const print = async (key) => {
+        if (!still) {
+            ring();
+            await new Promise((done) => setTimeout(done, 260));
+        }
+        const before = paper.offsetHeight;
+        const line = document.createElement('div');
+        const name = document.createElement('b');
+        name.textContent = key.textContent;
+        line.append(name, key.dataset.check);
+        paper.append(line);
+        const done = paper.querySelectorAll('div').length;
+        screen.textContent = done < keys.length ? `${done} of ${keys.length}` : 'Now go and check';
+        tear.hidden = done < keys.length;
+        // The paper feeds up out of the slot in short steps, like a real printer.
+        if (!still) await paper.animate([{ transform: `translateY(${paper.offsetHeight - before}px)` }, { transform: 'none' }], { duration: 520, easing: 'steps(9)' }).finished;
+    };
+    const press = (key) => {
+        if (key.getAttribute('aria-pressed') === 'true') return;
+        key.setAttribute('aria-pressed', 'true');
+        queue = queue.then(() => print(key));
+    };
+    keys.forEach((key) => {
+        key.addEventListener('click', () => press(key));
+        let rest = 0;
+        key.addEventListener('pointerenter', (event) => {
+            if (event.pointerType === 'mouse') rest = setTimeout(() => press(key), 160);
+        });
+        key.addEventListener('pointerleave', () => clearTimeout(rest));
+    });
+    tear.addEventListener('click', () => {
+        queue = queue.then(async () => {
+            if (tear.hidden) return;
+            keys[0].focus({ preventScroll: true });
+            tear.hidden = true;
+            if (!still) {
+                const feed = paper.parentElement;
+                feed.classList.add('torn');
+                await paper.animate([{ transform: 'none' }, { transform: 'translate(6px, -14px) rotate(5deg)', offset: 0.25 }, { transform: 'translate(70px, -190px) rotate(24deg)', opacity: 0 }], { duration: 620, easing: 'ease-in' }).finished;
+                feed.classList.remove('torn');
+            }
+            paper.innerHTML = title;
+            screen.textContent = 'Open the cashier';
+            keys.forEach((key) => key.setAttribute('aria-pressed', 'false'));
+        });
+    });
+}
