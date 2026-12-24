@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CasinoPops from '../components/home/CasinoPops.astro';
 import ContentPage from '../components/ContentPage.astro';
 import { loadHtmlPage, withMainHtml } from '../lib/html-page.mjs';
 import { LOOKS } from '../lib/looks.mjs';
@@ -27,5 +28,5 @@ if (slug === 'news') {
 <BaseLayout {...page} {...(slug === 'reviews' && { bodyClass: 'reviews' })}>
     <ContentPage html={page.mainHtml} look={LOOKS[slug]} />
     {slug === 'live' && <LiveMotion />}
-    {slug === 'reviews' && <ReviewsMotion />}
+    {slug === 'reviews' && <><CasinoPops /><ReviewsMotion /></>}
 </BaseLayout>

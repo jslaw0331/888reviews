@@ -4,6 +4,7 @@
  */
 import * as cheerio from 'cheerio';
 import POSES from '../data/poses.json';
+import { LICENCE_STATUS, licenceOf } from './licences.mjs';
 import { listReviews } from './reviews.mjs';
 
 const KEEP = new Set(['h2', 'h3', 'h4', 'p', 'ul', 'ol', 'li', 'strong', 'em', 'b', 'i', 'br', 'blockquote', 'time', 'code', 'hr']);
@@ -352,21 +353,62 @@ function laps(id, { $, top }) {
 <div class="laps__end">${html(top.slice(3))}</div></section>`;
 }
 
-/** A directory table as a drawer of files: one folder per review, with the logo on the sheet inside. */
-function drawer(id, { $, top }, art) {
+/** Splits an alphabetical list into drawers of about eight, never through the middle of a letter. Past 80 names the drawers get fuller, so there are never many more than ten. */
+export function drawersOf(names) {
+    const letters = [];
+    names.forEach((name) => {
+        const first = name[0].toUpperCase();
+        const key = /\d/.test(first) ? '0–9' : first;
+        if (letters.at(-1)?.key === key) letters.at(-1).n += 1;
+        else letters.push({ key, n: 1 });
+    });
+    const ideal = Math.max(8, names.length / 10);
+    // best[i] is the most even way to put the first i letters into drawers
+    const best = [{ cost: 0, cut: 0 }];
+    for (let end = 1; end <= letters.length; end += 1) {
+        let n = 0;
+        best[end] = { cost: Infinity, cut: 0 };
+        for (let cut = end - 1; cut >= 0; cut -= 1) {
+            n += letters[cut].n;
+            const cost = best[cut].cost + (n - ideal) ** 2;
+            if (cost < best[end].cost) best[end] = { cost, cut };
+        }
+    }
+    const drawers = [];
+    for (let end = letters.length; end > 0; end = best[end].cut) {
+        const group = letters.slice(best[end].cut, end);
+        const [from, to] = [group[0].key, group.at(-1).key];
+        drawers.unshift({ label: from === to ? from : `${from} to ${to}`, n: group.reduce((sum, letter) => sum + letter.n, 0) });
+    }
+    return drawers;
+}
+
+/** The review directory as a filing cabinet: small drawers by letter, tabs by licence status, and the open drawer with one folder per review. Every folder is in the page, so the links work without scripts. */
+function cabinetOf(id, { $, top }, art) {
     const table = $('table.reg').first();
     const heads = table.find('th').toArray().map((th) => $(th).text());
     if (heads.join() !== 'Casino,Score,Review') throw new Error('The review drawer expects the columns Casino, Score and Review');
     const at = top.findIndex((el) => $(el).is('.tw'));
     const html = (els) => els.map((el) => $.html(el)).join('');
-    const files = table.find('tbody tr').toArray().map((tr) => {
+    const rows = table.find('tbody tr').toArray().map((tr) => {
         const [name, score, link] = $(tr).children().toArray();
-        const logo = $(name).find('img').addClass('logo');
-        return `<li class="file"><span class="file__sheet">${$.html(logo)}</span><div class="file__front"><h3>${esc($(name).text().trim())}</h3><p><span class="sr">Score: </span>${esc($(score).text().trim())}</p><p class="file__go">${$(link).find('a').parent().html()}</p></div></li>`;
+        const href = $(link).find('a').attr('href');
+        const slug = href.split('/').pop();
+        return { name: $(name).text().trim(), score: $(score).text().trim(), logo: $.html($(name).find('img').addClass('logo')), link: $(link).find('a').parent().html(), slug, status: licenceOf(slug).status };
     });
-    return `<section${id} class="sc drawer deep"><div class="drawer__top"><div class="txt">${html(top.slice(0, at))}<p>${table.find('caption').html()}</p></div></div>
+    const drawers = drawersOf(rows.map((r) => r.name));
+    const own = drawers.flatMap((d, i) => Array(d.n).fill(i));
+    const files = rows.map((r, i) => `<li class="file" data-in="${own[i]}" data-status="${r.status}"${own[i] ? ' data-off' : ''}><button type="button" class="file__look" data-casino="${esc(r.slug)}" aria-label="Quick look at ${esc(r.name)}"></button><span class="file__sheet">${r.logo}</span><div class="file__front"><h3>${esc(r.name)}</h3><p><span class="sr">Score: </span>${esc(r.score)}</p><p class="file__go">${r.link}<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></p></div></li>`);
+    const fronts = drawers.map((d, i) => `<button type="button" data-drawer="${i}" data-label="${d.label}" aria-pressed="${i === 0}"><i aria-hidden="true"></i><b>${d.label}</b><span>${d.n} ${d.n === 1 ? 'review' : 'reviews'}</span></button>`);
+    const tabs = [['all', 'All casinos', '', rows.length], ...Object.entries(LICENCE_STATUS).map(([key, { label, tone }]) => [key, label, tone, rows.filter((r) => r.status === key).length])]
+        .map(([key, label, tone, n]) => `<button type="button" data-tab="${key}" data-label="${label}" aria-pressed="false"><b class="${tone}">${n}</b><span>${label}</span></button>`);
+    return `<section${id} class="sc drawer deep"><noscript><style>.file[data-off]{display:flex}.chest,.drawer .dock,.drawer__say{display:none}</style></noscript><div class="drawer__top"><div class="txt">${html(top.slice(0, at))}<p>${table.find('caption').html()}</p></div></div>
+<div class="chest" role="group" aria-label="Open a drawer by letter">${fronts.join('')}</div>
+<div class="dock" role="group" aria-label="Or show casinos by licence status"><div class="dock__row"><i class="dock__glide" aria-hidden="true"></i>${tabs.join('')}</div></div>
+<p class="drawer__say" role="status">Showing ${drawers[0].n} of ${rows.length}: ${drawers[0].label}</p>
 <ul class="drawer__files">${files.join('')}<li class="drawer__ab" aria-hidden="true">${pose(art)}</li></ul>
-<div class="drawer__front" aria-hidden="true"><p>${files.length} reviews</p></div>${html(top.slice(at + 1))}</section>`;
+<button type="button" class="btn drawer__more" hidden>Show more</button>
+<div class="drawer__front" aria-hidden="true"><p>${drawers[0].label}</p></div>${html(top.slice(at + 1))}</section>`;
 }
 
 /** The featured review: the crowned Ah Ba from the homepage, with the casino's logo on his plinth. */
@@ -494,7 +536,7 @@ function scene(section, x, [kind, opt = '', , icons], art) {
     if (kind === 'studios') return studios(id, section.html);
     if (kind === 'table') return dealt(id, section.html);
     if (kind === 'vault') return vault(id, x, art);
-    if (kind === 'drawer') return drawer(id, x, art);
+    if (kind === 'drawer') return cabinetOf(id, x, art);
     if (kind === 'king') return featured(id, x, opt);
     if (kind === 'laps') return laps(id, x);
     if (kind === 'stamps') return stamps(id, x, art);
