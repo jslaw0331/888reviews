@@ -313,6 +313,19 @@ function cabinet(id, { $, top }, art) {
     return `<section${id} class="sc awards"><div class="perch"><div class="txt">${intro}</div>${pose(art)}</div><ul class="cabinet">${niches.join('')}</ul></section>`;
 }
 
+/** A five-step checklist that unlocks a vault. Every tick turns the wheel; home.js plays the frames of vault-move.webp. */
+function vault(id, { $, top, list }, art) {
+    const at = top.findIndex((el) => el.name === 'h3');
+    const steps = $(list).children('li').toArray();
+    if (at < 0 || steps.length !== 5) throw new Error('The vault needs a heading and five steps');
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const rows = steps.map((li, i) => `<li><label><input type="checkbox"><span class="vault__n" aria-hidden="true"><b>${i + 1}</b><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>${$(li).html()}</span></label></li>`);
+    return `<section${id} class="sc vault"><div class="txt vault__top">${html(top.slice(0, at))}</div>
+<div class="vault__in"><div class="vault__list">${$.html(top[at])}<ol>${rows.join('')}</ol></div>
+<div class="vault__show"><div class="vault__box" aria-hidden="true"><div class="vault__room"></div><div class="vault__ab">${pose(art)}</div><i class="vault__door"><img src="/assets/img/aba/things/vault.webp" alt="" width="560" height="455" loading="lazy" decoding="async"></i></div>
+<p class="vault__say" role="status">Tick all five steps to let Ah Ba out.</p></div></div>${html(top.slice(top.indexOf(list) + 1))}</section>`;
+}
+
 function scene(section, x, [kind, opt = ''], art) {
     const id = section.id ? ` id="${esc(section.id)}"` : '';
     const pic = art ? `<div class="art">${pose(art)}</div>` : '';
@@ -325,6 +338,7 @@ function scene(section, x, [kind, opt = ''], art) {
         const at = top.findIndex((el) => el.name !== 'h2' && ($(el).hasClass('faq') || el.name === 'h3'));
         return `<section${id} class="sc faqs"><div class="side">${html(top.slice(0, at))}${pose(art)}</div><div class="txt">${html(top.slice(at))}</div></section>`;
     }
+    if (kind === 'vault') return vault(id, x, art);
     if (kind === 'cabinet') return cabinet(id, x, art);
     if (kind === 'lens') return `<section${id} class="sc glance"><div class="txt">${section.html}</div>${LENS}</section>`;
     if (kind === 'card') return `<section${id} class="card ${opt}"><div class="stage">${pose(art)}</div><div class="txt">${section.html}</div></section>`;
