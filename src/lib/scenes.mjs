@@ -352,6 +352,31 @@ function laps(id, { $, top }) {
 <div class="laps__end">${html(top.slice(3))}</div></section>`;
 }
 
+/** A directory table as a drawer of files: one folder per review, with the logo on the sheet inside. */
+function drawer(id, { $, top }, art) {
+    const table = $('table.reg').first();
+    const heads = table.find('th').toArray().map((th) => $(th).text());
+    if (heads.join() !== 'Casino,Score,Review') throw new Error('The review drawer expects the columns Casino, Score and Review');
+    const at = top.findIndex((el) => $(el).is('.tw'));
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const files = table.find('tbody tr').toArray().map((tr) => {
+        const [name, score, link] = $(tr).children().toArray();
+        const logo = $(name).find('img').addClass('logo');
+        return `<li class="file"><span class="file__sheet">${$.html(logo)}</span><div class="file__front"><h3>${esc($(name).text().trim())}</h3><p><span class="sr">Score: </span>${esc($(score).text().trim())}</p><p class="file__go">${$(link).find('a').parent().html()}</p></div></li>`;
+    });
+    return `<section${id} class="sc drawer deep"><div class="drawer__top"><div class="txt">${html(top.slice(0, at))}<p>${table.find('caption').html()}</p></div></div>
+<ul class="drawer__files">${files.join('')}<li class="drawer__ab" aria-hidden="true">${pose(art)}</li></ul>
+<div class="drawer__front" aria-hidden="true"><p>${files.length} reviews</p></div>${html(top.slice(at + 1))}</section>`;
+}
+
+/** The featured review: the crowned Ah Ba from the homepage, with the casino's logo on his plinth. */
+function featured(id, { $, top }, slug) {
+    const review = listReviews().find((r) => r.slug === slug);
+    const text = top.map((el) => $.html(el)).join('');
+    if (!text.includes(`Featured review: ${review.name}`)) throw new Error(`The featured review is no longer ${review.name}`);
+    return `<section${id} class="sc king deep"><div class="king__show" aria-hidden="true"><i class="play__act"><img src="/assets/img/aba/poses/star-crown.webp" alt="" width="760" height="715" loading="lazy" decoding="async"></i><div class="king__plinth"><img class="logo" src="${review.logo}" alt="" loading="lazy" decoding="async"></div></div><div class="txt">${text}<p><a class="btn" href="/casino/${slug}">Open the ${esc(review.name)} review</a></p></div></section>`;
+}
+
 /** A five-step stamp card. Each step is a tick box that Ah Ba's stamp comes down on. */
 function stamps(id, { $, top, list }, art) {
     const steps = $(list).children('li').toArray();
@@ -469,6 +494,8 @@ function scene(section, x, [kind, opt = '', , icons], art) {
     if (kind === 'studios') return studios(id, section.html);
     if (kind === 'table') return dealt(id, section.html);
     if (kind === 'vault') return vault(id, x, art);
+    if (kind === 'drawer') return drawer(id, x, art);
+    if (kind === 'king') return featured(id, x, opt);
     if (kind === 'laps') return laps(id, x);
     if (kind === 'stamps') return stamps(id, x, art);
     if (kind === 'tickets') return tickets(id, x, art, icons);

@@ -3,6 +3,7 @@ import OceanHero from './OceanHero.astro';
 import { parseMain } from '../lib/scenes.mjs';
 const { html, look } = Astro.props;
 const page = parseMain(html, look);
+if (look?.cta) page.hero.text += `<p class="hero__btns"><a class="btn" href="${look.cta[0]}">${look.cta[1]}</a></p>`;
 ---
 <main id="main-content">
     <OceanHero crumbs={page.crumbs} hero={page.hero} />

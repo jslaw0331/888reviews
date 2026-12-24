@@ -4,6 +4,7 @@ import ContentPage from '../components/ContentPage.astro';
 import { loadHtmlPage, withMainHtml } from '../lib/html-page.mjs';
 import { LOOKS } from '../lib/looks.mjs';
 import LiveMotion from '../components/LiveMotion.astro';
+import ReviewsMotion from '../components/ReviewsMotion.astro';
 import { ROOT_SLUGS, STATIC_PAGES } from '../lib/site.mjs';
 import { completedGuides, completedNews, injectListing } from '../lib/strapi.mjs';
 
@@ -23,7 +24,8 @@ if (slug === 'news') {
     page = withMainHtml(page, injectListing(page.mainHtml, 'news-grid', completedNews(), 'news'));
 }
 ---
-<BaseLayout {...page}>
+<BaseLayout {...page} {...(slug === 'reviews' && { bodyClass: 'reviews' })}>
     <ContentPage html={page.mainHtml} look={LOOKS[slug]} />
     {slug === 'live' && <LiveMotion />}
+    {slug === 'reviews' && <ReviewsMotion />}
 </BaseLayout>

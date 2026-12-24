@@ -21,6 +21,25 @@ export const LOOKS = {
             ['card', 'fold', 'stack'],
         ],
     },
+    reviews: {
+        act: ['clerk', 600, 628],
+        cta: ['#casino-reviews-currently-listed', 'Open the drawer'],
+        plan: [
+            ['panel', 'gold flip', 'clipboard'],
+            ['drawer', '', 'inspect'],
+            ['tiles', 'mint', 'files', ['licence', 'live-dice', 'bon-wager', 'pay-methods', 'buoy', 'deal-mobile']],
+            ['king', 'bc-game', 'cards'],
+            ['tiles', 'gold', 'gavel', ['deal-region', 'licence', 'bon-fair']],
+            ['card', 'file sun', 'gift'],
+            ['card', 'file sky', 'slots'],
+            ['card', 'file leaf', 'watch'],
+            ['card', 'file peach', 'match'],
+            ['panel', 'deep flip', 'scope'],
+            ['faq', '', 'question'],
+            ['card', 'fold', 'sign'],
+            ['card', 'fold', 'stack'],
+        ],
+    },
     bonus: {
         act: ['bonus', 600, 507],
         plan: [
