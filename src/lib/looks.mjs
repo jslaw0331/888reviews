@@ -111,6 +111,16 @@ export const LOOKS = {
             ['card', 'fold', 'stack'],
         ],
     },
+    guides: {
+        act: ['guides', 600, 504],
+        cta: ['#guides-directory-heading', 'Open the library'],
+        plan: [
+            ['library', '', 'stack'],
+            ['panel', 'gold flip', 'inspect'],
+            ['topics', 'mint', 'book', ['bonus', 'bon-spins', 'pay-methods', 'licence']],
+            ['faq', '', 'question'],
+        ],
+    },
     baccarat: {
         act: ['baccarat', 600, 532],
         cta: ['#how-to-play-baccarat-a-beginner-s-guide', 'Count a hand'],

@@ -2,6 +2,7 @@
  * Turns the stored page HTML into the Ah Ba design at build time.
  * Every word, link, table and FAQ is kept; only the wrapping markup changes.
  */
+import { SHELVES, bookOf } from './shelves.mjs';
 import * as cheerio from 'cheerio';
 import POSES from '../data/poses.json';
 import { LICENCE_STATUS, licenceOf } from './licences.mjs';
@@ -859,6 +860,33 @@ function makers(id, html) {
     return `<section${id} class="sc makers"><div class="txt">${html}</div><ul aria-hidden="true">${chips.join('')}</ul></section>`;
 }
 
+/** The guides as books on four shelves. A book opens to its summary; long shelves fold up in guides.js. */
+function library(id, { $, top }, art) {
+    const books = $('.story').toArray().map((el) => {
+        const $el = $(el);
+        const href = $el.find('a').attr('href');
+        const title = $el.find('h3').text();
+        const [shelf, object] = bookOf(href.replace(/\/$/, '').split('/').pop(), title);
+        const [kind, time] = $el.find('.story__meta span').toArray().map((x) => $(x).text());
+        return {
+            shelf,
+            html: `<li class="book"><a href="${esc(href)}"><span class="book__cover"><h4>${$el.find('h3').html()}</h4>${thing(object)}</span><span class="book__page"><span class="book__meta"><span>${kind}</span> <span>${time}</span></span><p>${$el.find('p').html()}</p><b>${$el.find('.story__more').html()}</b></span></a></li>`,
+        };
+    });
+    const rows = SHELVES.map((shelf) => ({ ...shelf, books: books.filter((book) => book.shelf === shelf.id) })).filter((shelf) => shelf.books.length);
+    const count = (n) => `${n} guide${n === 1 ? '' : 's'}`;
+    return `<section${id} class="sc library"><div class="perch"><div class="txt">${top.filter((el) => !$(el).hasClass('stories')).map((el) => $.html(el)).join('')}</div>${pose(art)}</div>
+<nav class="library__nav" aria-label="Guide topics">${rows.map((shelf) => `<a href="#shelf-${shelf.id}" class="${shelf.id}">${thing(shelf.art)}<span><b>${esc(shelf.name)}</b> ${count(shelf.books.length)}</span></a>`).join('')}</nav>
+<div class="library__case">${rows.map((shelf) => `<div class="library__shelf ${shelf.id}" id="shelf-${shelf.id}"><h3>${esc(shelf.name)}</h3><ul>${shelf.books.map((book) => book.html).join('')}</ul><div class="library__plank"><button type="button" hidden></button></div></div>`).join('')}</div></section>`;
+}
+
+/** Topic tiles that lead to the shelf of the same name. */
+const toShelves = (html) => SHELVES.reduce((out, { id, name }) => {
+    const head = `<h3>${esc(name)}</h3>`;
+    if (!out.includes(head)) throw new Error(`No tile for the ${name} shelf`);
+    return out.replace(head, `<h3><a href="#shelf-${id}">${esc(name)}</a></h3>`);
+}, html);
+
 function scene(section, x, [kind, opt = '', , icons], art, ids) {
     const id = section.id ? ` id="${esc(section.id)}"` : '';
     const pic = art ? `<div class="art">${art.startsWith('play-') ? actor(art.slice(5), 600, 533) : pose(art)}</div>` : '';
@@ -867,6 +895,8 @@ function scene(section, x, [kind, opt = '', , icons], art, ids) {
     if (kind === 'raw') return `<section${id} class="sc plain ${opt}">${section.html}</section>`;
     if (kind === 'band') return `<section${id} class="sc band"><div class="txt">${section.html}</div>${pic}</section>`;
     if (kind === 'stories') return `<section${id} class="sc"><div class="perch"><div class="txt">${html(top.filter((el) => !$(el).hasClass('stories')))}</div>${pose(art)}</div>${$.html('.stories')}</section>`;
+    if (kind === 'library') return library(id, x, art);
+    if (kind === 'topics') return toShelves(scene(section, x, ['tiles', opt, '', icons], art, ids)).replace('sc tiles', 'sc tiles topics');
     if (kind === 'faq') {
         const at = top.findIndex((el) => el.name !== 'h2' && ($(el).hasClass('faq') || el.name === 'h3'));
         return `<section${id} class="sc faqs"><div class="side">${html(top.slice(0, at))}${pose(art)}</div><div class="txt">${html(top.slice(at))}</div></section>`;
