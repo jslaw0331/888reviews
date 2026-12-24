@@ -474,7 +474,20 @@ ol.cells>li::before,.cells.num>.cell::before{counter-increment:c;content:counter
 @media(min-width:1170px){.foot__cols>div:nth-child(2){gap:10px 8px}.foot__cols>div:nth-child(2) a{padding-inline:12px}}@media(min-width:1000px) and (max-width:1169px){.foot__cols>div:nth-child(2){padding-right:130px}.foot__cols>div:nth-child(2) h2{margin-right:-106px}}
 @media(max-width:960px){.hero--home .hero__in{min-height:0}.hero--home .hero__btns{flex-wrap:wrap}}
 @media(max-width:740px){.hero--home .hero__in{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:100px;gap:8px}.hero--home .hero__btns{flex-wrap:wrap}.hero--home .hero__btns .btn{flex:1 1 auto}.aba-host{width:min(100%,400px)}}
+@media(max-width:860px){.tiles.felt{border-radius:40px;border-width:10px;padding:26px 18px}.felt .play__act{width:220px;margin:0 auto -14px}.hero__art--act{width:min(100%,360px);margin-bottom:10px}}
 @media(max-width:640px){.foot__legal>p{align-items:flex-start;gap:16px;padding:0 4px}.foot__legal>p::before{width:46px;height:46px}.foot__legal div{padding:20px 4px 0}.foot__cols{grid-template-columns:1fr;gap:36px}.foot__brand{flex-direction:column;align-items:flex-start}.foot__cols>div+div{padding:22px 20px;border-radius:28px}}
+
+/* cells with a 3D object on top */
+.doc .cells.icons{gap:84px 16px;margin-top:92px}.cells.icons>.cell{position:relative;padding-top:78px;border-radius:32px}
+.cell__art{position:absolute;left:24px;top:-66px;width:132px;height:132px;transition:transform .5s var(--pop)}.doc .cell__art>img:not(.ab):not(.logo){display:block;width:100%;height:100%;object-fit:contain;object-position:0 100%;border-radius:0;filter:drop-shadow(0 12px 10px rgba(4,54,61,.28))}
+.cell__art>span{position:absolute;left:12%;right:12%;top:27%;height:40%;display:grid;place-items:center}.doc .cell__art>span>img:not(.ab):not(.logo){width:88%;height:auto;max-height:100%;object-fit:contain;border-radius:0}
+@media(hover:hover){.cell:hover .cell__art{transform:translateY(-10px) rotate(-7deg) scale(1.08)}}
+/* the live games on a felt table */
+.tiles.felt{position:relative;border-radius:56px;padding:clamp(28px,4.4vw,56px);color:#fff;background:radial-gradient(ellipse at 50% 0,#0f8f68,#066049 72%);border:14px solid #7a3b1b;box-shadow:0 0 0 5px #f2b632,inset 0 0 50px rgba(0,30,24,.55),0 36px 50px -26px rgba(4,54,61,.6)}
+.tiles.felt .top h2{color:#fff}.felt .play__act{width:min(100%,320px);aspect-ratio:600/533;margin:0 0 -18px auto}.felt .cells>*{background:#fff;color:var(--sea);box-shadow:0 18px 22px -14px rgba(0,30,24,.7)}
+.felt .cell{transition:transform .45s var(--pop)}@media(hover:hover){.felt .cells>.cell:hover{background:#fff;transform:translateY(-8px) rotate(-.8deg)}}
+/* a 3D actor as the hero picture */
+.hero__art--act{align-self:center;justify-self:center;width:min(100%,480px,max(300px,(100svh - 170px)*.9));margin:0;cursor:pointer;filter:drop-shadow(0 30px 26px rgba(0,24,30,.5))}.hero__art--act .play__act{animation:dive 1.25s .15s cubic-bezier(.2,1.25,.35,1) both;aspect-ratio:600/639}
 
 /* Ah Ba floats while on screen */
 .afloat{animation:float 5.5s ease-in-out infinite}

@@ -316,13 +316,15 @@ function cabinet(id, { $, top }, art) {
 
 /** A five-step checklist that unlocks a vault. Every tick turns the wheel; home.js plays the frames of vault-move.webp. */
 function vault(id, { $, top, list }, art) {
-    const at = top.findIndex((el) => el.name === 'h3');
+    // The list may have its own heading; without one the section's heading stands for both.
+    const own = top.findIndex((el) => el.name === 'h3');
+    const at = own < 0 ? top.indexOf(list) : own;
     const steps = $(list).children('li').toArray();
-    if (at < 0 || steps.length !== 5) throw new Error('The vault needs a heading and five steps');
+    if (steps.length !== 5) throw new Error('The vault needs five steps');
     const html = (els) => els.map((el) => $.html(el)).join('');
     const rows = steps.map((li, i) => `<li><label><input type="checkbox"><span class="vault__n" aria-hidden="true"><b>${i + 1}</b><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>${$(li).html()}</span></label></li>`);
     return `<section${id} class="sc vault"><div class="txt vault__top">${html(top.slice(0, at))}</div>
-<div class="vault__in"><div class="vault__list">${$.html(top[at])}<ol>${rows.join('')}</ol></div>
+<div class="vault__in"><div class="vault__list">${own < 0 ? '' : $.html(top[own])}<ol>${rows.join('')}</ol></div>
 <div class="vault__show"><div class="vault__box" aria-hidden="true"><div class="vault__room"></div><div class="vault__ab">${pose(art)}</div><i class="vault__door"><img src="/assets/img/aba/things/vault.webp" alt="" width="560" height="455" loading="lazy" decoding="async"></i></div>
 <p class="vault__say" role="status">Tick all five steps to let Ah Ba out.</p></div></div>${html(top.slice(top.indexOf(list) + 1))}</section>`;
 }
@@ -390,9 +392,23 @@ function bubbles(id, html) {
     return `<section${id} class="sc orbs"><div class="txt orbs__title">${title}</div><div class="txt"><div class="glass orbs__say">${say}</div></div><div class="orbs__ab"><i></i><i></i><i></i><i></i>${actor('diver', 600, 569)}</div><p class="orbs__hint">Pop a bubble for a short summary</p><ul class="orbs__all">${items.join('')}</ul></section>`;
 }
 
-function scene(section, x, [kind, opt = ''], art) {
+/** Puts a 3D object on top of every cell, in order. An icon is a file in things/, or a cartridge with a studio's logo on it. */
+function withIcons(body, icons) {
+    const $ = cheerio.load(body, null, false);
+    const cells = $('.cell').toArray();
+    if (cells.length !== icons.length) throw new Error('Every cell needs its own icon');
+    cells.forEach((el, i) => {
+        const [art, studio] = [icons[i]].flat();
+        const maker = studio && STUDIOS.find(([, name]) => name === studio);
+        const logo = maker ? `<span><img src="/media/${maker[2]}.webp" alt="" width="${maker[3]}" height="${maker[4]}" loading="lazy" decoding="async"></span>` : '';
+        $(el).prepend(`<i class="cell__art" aria-hidden="true"><img src="/assets/img/aba/things/${art}.webp" alt="" loading="lazy" decoding="async">${logo}</i>`);
+    });
+    return $.html().replace('class="cells"', 'class="cells icons"');
+}
+
+function scene(section, x, [kind, opt = '', , icons], art) {
     const id = section.id ? ` id="${esc(section.id)}"` : '';
-    const pic = art ? `<div class="art">${pose(art)}</div>` : '';
+    const pic = art ? `<div class="art">${art.startsWith('play-') ? actor(art.slice(5), 600, 533) : pose(art)}</div>` : '';
     const { $, top } = x;
     const html = (list) => list.map((el) => $.html(el)).join('');
     if (kind === 'raw') return `<section${id} class="sc plain ${opt}">${section.html}</section>`;
@@ -430,6 +446,7 @@ function scene(section, x, [kind, opt = ''], art) {
             at = top.findIndex((el) => el.name === 'h3');
             body = cellsFrom(top.slice(at), $);
         }
+        if (icons) body = withIcons(body, icons);
         return `<section${id} class="sc tiles ${opt}"><div class="top"><div class="txt">${html(top.slice(0, at))}</div>${pic}</div>${body}${tail.length ? `<div class="after">${html(tail)}</div>` : ''}</section>`;
     }
     return `<section${id} class="sc ${kind} ${opt}"><div class="txt">${section.html}</div>${pic}</section>`;
@@ -441,9 +458,9 @@ function renderScenes(sections, { used = [], plan: fixed } = {}) {
     let out = '';
     for (let i = 0; i < sections.length; i += 1) {
         const draw = (n) => {
-            const [kind, opt, art] = plan[n];
+            const [kind, opt, art, icons] = plan[n];
             const name = kind === 'raw' ? '' : art || poseFor(m[n].title, used);
-            return scene(sections[n], m[n], [kind, opt], name);
+            return scene(sections[n], m[n], [kind, opt, art, icons], name);
         };
         if (plan[i][0] === 'card' && plan[i + 1]?.[0] === 'card') {
             out += `<div class="duo">${draw(i)}${draw(i + 1)}</div>`;
@@ -481,6 +498,7 @@ export function parseMain(mainHtml, options = {}) {
             .map(conv)
             .join(''),
         pills: $hero.find('.home-intro__pill').toArray().map((p) => $(p).text().replace(/\s+/g, ' ').trim()),
+        act: options.act ? actor(...options.act) : '',
         photo: photo.length ? { src: photo.attr('src'), alt: photo.attr('alt') || '' } : null,
     };
     $hero.remove();

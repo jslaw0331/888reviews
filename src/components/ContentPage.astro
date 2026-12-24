@@ -1,8 +1,8 @@
 ---
 import OceanHero from './OceanHero.astro';
 import { parseMain } from '../lib/scenes.mjs';
-const { html } = Astro.props;
-const page = parseMain(html);
+const { html, look } = Astro.props;
+const page = parseMain(html, look);
 ---
 <main id="main-content">
     <OceanHero crumbs={page.crumbs} hero={page.hero} />

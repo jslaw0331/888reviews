@@ -20,7 +20,7 @@ const side = Astro.slots.has('side');
             {hero.pills?.length > 0 && <ul class="hero__pills">{hero.pills.map((p) => <li>{p}</li>)}</ul>}
             <slot name="end" />
         </div>
-        {side ? <slot name="side" /> : (
+        {side ? <slot name="side" /> : hero.act ? <div class="hero__art hero__art--act" aria-hidden="true" set:html={hero.act} /> : (
             <div class:list={['hero__art', { 'hero__art--photo': hero.photo }]}>
                 {hero.photo && <img class="hero__photo" src={hero.photo.src} alt={hero.photo.alt} width="960" height="720" loading="eager" decoding="async">}
                 <Fragment set:html={pose(hero.pose, 'ab hero__ab', true)} />

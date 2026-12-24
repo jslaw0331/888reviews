@@ -1,4 +1,6 @@
 import '../styles/mascot.css';
+import './vault.js';
+import { actor } from './actor.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const host = document.getElementById('aba-host');
@@ -294,102 +296,7 @@ if (cups.length && matchMedia('(hover: none)').matches) {
     }, { threshold: 0.35 }).observe(cups[0].parentElement);
 }
 
-/* ---------- the checklist vault ---------- */
-
-const vault = document.querySelector('.vault');
-
-if (vault) {
-    const ticks = [...vault.querySelectorAll('input')];
-    const door = vault.querySelector('.vault__door');
-    const say = vault.querySelector('.vault__say');
-    const first = say.textContent;
-    const OPEN = 39;
-    let shown = 0;
-    let timer = 0;
-
-    // The sheet holds 40 frames, 8 across and 5 down: five frames for each lock, then the door swinging open.
-    const draw = () => {
-        door.style.backgroundPosition = `${((shown % 8) / 7) * 100}% ${(Math.floor(shown / 8) / 4) * 100}%`;
-        vault.classList.toggle('unlocked', shown > 31);
-    };
-    const load = async () => {
-        const sheet = new Image();
-        sheet.src = door.firstElementChild.src.replace('.webp', '-move.webp');
-        try {
-            await sheet.decode();
-        } catch {
-            return; // the closed door stays; the ticks still work
-        }
-        door.style.backgroundImage = `url(${sheet.src})`;
-        door.replaceChildren();
-        move();
-    };
-    const move = () => {
-        const count = ticks.filter((tick) => tick.checked).length;
-        const goal = count === 5 ? OPEN : count * 5;
-        say.textContent = count === 5 ? 'All five done. Ah Ba is out!' : count ? `${count} of 5 locks open.` : first;
-        clearInterval(timer);
-        if (door.firstElementChild) return;
-        if (still) shown = goal;
-        draw();
-        timer = setInterval(() => {
-            if (shown === goal) {
-                clearInterval(timer);
-                return;
-            }
-            shown += Math.sign(goal - shown);
-            draw();
-        }, 60);
-    };
-    ticks.forEach((tick) => tick.addEventListener('change', move));
-    new IntersectionObserver((entries, watcher) => {
-        if (!entries[0].isIntersecting) return;
-        watcher.disconnect();
-        load();
-    }, { rootMargin: '300px' }).observe(vault);
-}
-
 /* ---------- the dice and the slot machine ---------- */
-
-/** Plays a one-shot sheet, eight frames across, on an actor that shows its still picture until the sheet is ready. */
-function actor(card, frames, length, first = 0) {
-    const el = card.querySelector('.play__act');
-    const rows = frames / 8;
-    let ready = false;
-    new IntersectionObserver(async (entries, watcher) => {
-        if (!entries[0].isIntersecting || still) return;
-        watcher.disconnect();
-        const sheet = new Image();
-        sheet.src = el.firstElementChild.src.replace('.webp', '-move.webp');
-        try {
-            await sheet.decode();
-        } catch {
-            return; // the still picture stays
-        }
-        el.style.backgroundImage = `url(${sheet.src})`;
-        el.style.backgroundSize = `800% ${rows * 100}%`;
-        el.replaceChildren();
-        ready = true;
-        if (first) show(first);
-    }, { rootMargin: '300px' }).observe(card);
-    const show = (f) => {
-        if (ready) el.style.backgroundPosition = `${((f % 8) / 7) * 100}% ${(Math.floor(f / 8) / (rows - 1)) * 100}%`;
-    };
-    // Ends on the first frame again, unless it should hold the last one or run back from it.
-    const play = (way = 'loop') => {
-        if (!ready) return;
-        const start = performance.now();
-        const step = (now) => {
-            const n = Math.max(0, Math.floor(((now - start) / length) * frames));
-            const at = Math.min(n, frames - 1);
-            show(way === 'back' ? frames - 1 - at : way === 'hold' || n < frames ? at : 0);
-            if (n < frames) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-    };
-    play.show = show;
-    return play;
-}
 
 /** Runs on the button, and when a mouse arrives on the picture. One go at a time. */
 function playable(card, length, run) {
