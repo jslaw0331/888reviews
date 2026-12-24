@@ -90,6 +90,27 @@ export const LOOKS = {
             ['card', 'fold', 'stack'],
         ],
     },
+    roulette: {
+        act: ['roulette', 600, 650],
+        cta: ['#popular-roulette-online-game-variations', 'Compare the wheels'],
+        plan: [
+            ['panel', 'gold flip', 'clipboard'],
+            ['tickets', '', 'inspect', ['live-roulette']],
+            ['stamps', 'tiles', 'shield', ['licence', 'bon-fair', 'live-roulette']],
+            ['screen', '', 'monitor'],
+            ['screen', 'live', 'photo'],
+            ['wheels', '', 'watch'],
+            ['layout', '', 'dice'],
+            ['card', 'foam', 'phone'],
+            ['card', 'gold', 'gift'],
+            ['makers', ''],
+            ['panel', 'gold flip', 'scope'],
+            ['split', '', 'gavel'],
+            ['faq', '', 'question'],
+            ['card', 'fold', 'sign'],
+            ['card', 'fold', 'stack'],
+        ],
+    },
     bonus: {
         act: ['bonus', 600, 507],
         plan: [

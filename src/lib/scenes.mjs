@@ -471,14 +471,23 @@ function featured(id, { $, top }, opt) {
 }
 
 /** A stamp card. Each step is a tick box that Ah Ba's stamp comes down on. The steps are a list, or headings with a picture each. */
-function stamps(id, { $, top, list }, art, icons) {
+function stamps(id, { $, top, list }, art, icons, opt) {
     const mark = '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="45" stroke-width="6"/><circle cx="50" cy="50" r="35" stroke-width="2.5"/><path d="M33 52l12 12 23-26" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><img src="/assets/img/aba/things/bon-stamp.webp" alt="" width="192" height="240" loading="lazy" decoding="async">';
     const html = (els) => els.map((el) => $.html(el)).join('');
     const spot = (face) => `<span class="stamps__spot" aria-hidden="true"><b>${face}</b>${mark}</span>`;
     let at;
     let rows;
     let rest = [];
-    if (icons) {
+    let above = '';
+    if (opt === 'tiles') {
+        // The checks before the steps stand above the card as tiles; the last heading belongs to the steps.
+        at = top.findIndex((el) => el.name === 'h3');
+        const last = top.indexOf(list) - 1;
+        above = withIcons(cellsFrom(top.slice(at, last), $), icons);
+        rest = [];
+        rows = $(list).children('li').toArray().map((li, i) => `<li><label><input type="checkbox">${spot(i + 1)}<span>${$(li).html()}</span></label></li>`);
+        above += `<div class="stamps__head">${$.html(top[last])}</div>`;
+    } else if (icons) {
         at = top.findIndex((el) => el.name === 'h3');
         const cells = cheerio.load(cellsFrom(top.slice(at), $), null, false);
         rows = cells('.cell').toArray().map((el, i) => `<li><label><input type="checkbox" aria-labelledby="${cells(el).children('h3').attr('id')}">${spot(`<i style="background-image:url(/assets/img/aba/things/${icons[i]}.webp)"></i>`)}</label><div>${cells(el).html()}</div></li>`);
@@ -489,7 +498,7 @@ function stamps(id, { $, top, list }, art, icons) {
         rows = $(list).children('li').toArray().map((li, i) => `<li><label><input type="checkbox">${spot(i + 1)}<span>${$(li).html()}</span></label></li>`);
     }
     if (rows.length < 5 || rows.length > 6) throw new Error('The stamp card holds five or six steps');
-    return `<section${id} class="sc stamps${icons ? ' stamps--long' : ''}"><div class="perch"><div class="txt">${html(top.slice(0, at))}</div>${pose(art)}</div><div class="stamps__card"><ol>${rows.join('')}</ol><p class="stamps__say" role="status">Tap a step to stamp it.</p></div>${html(rest)}</section>`;
+    return `<section${id} class="sc stamps${above ? ' stamps--tiles' : icons ? ' stamps--long' : ''}"><div class="perch"><div class="txt">${html(top.slice(0, at))}</div>${pose(art)}</div>${above}<div class="stamps__card"><ol>${rows.join('')}</ol><p class="stamps__say" role="status">Tap a step to stamp it.</p></div>${html(rest)}</section>`;
 }
 
 /** A table as a sheet of tear-off tickets: the first column is the stub, the others keep their column names. */
@@ -699,6 +708,81 @@ function wallet(id, x, art) {
     return `<section${id} class="sc wallet"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div><ul>${cards.join('')}</ul><div class="wallet__pocket" aria-hidden="true"><i></i></div>${after.map((el) => x.$.html(el)).join('')}</section>`;
 }
 
+/* ---------- roulette ---------- */
+
+const RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+const POCKETS = {
+    european: '0 32 15 19 4 21 2 25 17 34 6 27 13 36 11 30 8 23 10 5 24 16 33 1 20 14 31 9 22 18 29 7 28 12 35 3 26'.split(' '),
+    american: '0 28 9 26 30 11 7 20 32 17 5 22 34 15 3 24 36 13 1 00 27 10 25 29 12 8 19 31 18 6 21 33 16 4 23 35 14 2'.split(' '),
+};
+const hue = (n) => (Number(n) === 0 ? 'zero' : RED.has(Number(n)) ? 'red' : 'black');
+
+/** A roulette wheel in its real pocket order. The zero is at the bottom. */
+function wheelSvg(kind) {
+    const pockets = POCKETS[kind];
+    const step = 360 / pockets.length;
+    const at = (deg, r) => `${(Math.sin((deg * Math.PI) / 180) * r).toFixed(2)} ${(-Math.cos((deg * Math.PI) / 180) * r).toFixed(2)}`;
+    const half = step / 2;
+    const parts = pockets.map((n, i) => `<g class="${hue(n)}" transform="rotate(${(180 + i * step).toFixed(3)})"><path d="M${at(-half, 88)}A88 88 0 0 1 ${at(half, 88)}L${at(half, 50)}A50 50 0 0 0 ${at(-half, 50)}Z"/><text transform="translate(0 -75) rotate(180)" y="3">${n}</text></g>`);
+    return `<svg viewBox="-100 -100 200 200" aria-hidden="true"><circle class="bowl" r="98"/><circle class="rim" r="90"/><g class="spin">${parts.join('')}<circle class="lane" r="68"/><circle class="cone" r="50"/><path class="arms" d="M-30 0H30M0-30V30"/><circle class="hub" r="11"/></g><circle class="ball" cy="60" r="5.5"/></svg>`;
+}
+
+/** The four kinds of roulette, each with its wheel. The bars repeat the house edge from the text, all on one scale. */
+const WHEELS = { 'european-roulette': ['european', '0'], 'american-roulette': ['american', '0', '00'], 'french-roulette': ['european', '0', '½'], 'specialty-games': [] };
+function wheels(id, x, art) {
+    const { intro, parts, tail } = headed(x);
+    if (tail || parts.length !== 4) throw new Error('The wheels section has four headings with one paragraph each');
+    const cards = parts.map((part) => {
+        const key = part.match(/id="([^"]+)"/)[1];
+        if (!WHEELS[key]) throw new Error(`No wheel for ${key}`);
+        const edge = part.match(/house edge (?:to )?about ([\d.]+)%/)?.[1];
+        const [kind, ...tags] = WHEELS[key];
+        const show = kind ? `${wheelSvg(kind)}<p>${tags.map((tag) => `<b>${tag}</b>`).join('')}</p>` : `<div class="wheel__many">${wheelSvg('european').repeat(3)}${thing('bj-bolt')}</div>`;
+        return `<li class="wheel ${key}"><div class="wheel__show" aria-hidden="true">${show}</div><div class="wheel__txt">${part}${edge ? `<div class="wheel__edge" style="--e:${edge / 6}" aria-hidden="true"><i></i><b>${edge}%</b></div>` : ''}</div></li>`;
+    });
+    return `<section${id} class="sc wheels"><div class="perch"><div class="txt">${intro}</div>${pose(art)}</div><ul>${cards.join('')}</ul></section>`;
+}
+
+/** The payout table as a real betting layout. Picking a bet lights up the numbers it covers; roulette.js moves the chip. */
+const COVERS = [[17], [17, 20], [16, 17, 18], [17, 18, 20, 21], [16, 17, 18, 19, 20, 21], Array.from({ length: 12 }, (_, i) => i + 13), [...RED]];
+const OUTSIDE = ['1–18', 'Even', 'Red', 'Black', 'Odd', '19–36'];
+function layout(id, x, art) {
+    const { $, top } = x;
+    const { heads, rows, after } = gridOf(x);
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const lists = after.filter((el) => ['ol', 'ul'].includes(el.name));
+    if (rows.length !== COVERS.length || lists.length !== 2 || $(lists[0]).children().length !== 5 || $(lists[1]).children().length !== 3) throw new Error('The betting layout expects seven bets, five steps and three tips');
+    const at = top.findIndex((el) => el.name === 'h3');
+    const table = top.findIndex((el) => $(el).is('.tw'));
+    const terms = top.slice(at, table);
+    const bets = rows.map(([name, pays], i) => `<li><button type="button" aria-pressed="${i === 0}" data-covers="${COVERS[i].join(' ')}"><span><span class="sr">${heads[0]}: </span>${name}</span><b><span class="sr">${heads[1]} </span>${pays}</b></button></li>`);
+    const cells = Array.from({ length: 36 }, (_, i) => i + 1).map((n) => `<i class="${hue(n)}${n === 17 ? ' hit' : ''}" data-n="${n}" style="grid-area:${3 - ((n - 1) % 3)}/${Math.ceil(n / 3) + 1}">${n}</i>`);
+    const steps = $(lists[0]).children().toArray().map((li, i) => `<li><i class="${['red', 'black', 'red', 'black', 'zero'][i]}" aria-hidden="true">${i + 1}</i><span>${$(li).html()}</span></li>`);
+    const [a, b] = lists.map((list) => after.indexOf(list));
+    return `<section${id} class="sc layout"><div class="perch"><div class="txt">${html(top.slice(0, at))}</div>${pose(art)}</div>
+<div class="layout__room"><div class="layout__say"><div>${html(terms.slice(0, 2))}</div><div>${html(terms.slice(2))}</div></div>
+<div class="layout__board" aria-hidden="true"><i class="zero" data-n="0">0</i>${cells.join('')}${[1, 2, 3].map((n) => `<i class="out dozen" data-dozen="${n}" style="grid-area:4/${n * 4 - 2}/5/span 4">${(n - 1) * 12 + 1}–${n * 12}</i>`).join('')}${OUTSIDE.map((name, i) => `<i class="out ${name.toLowerCase()}" style="grid-area:5/${i * 2 + 2}/6/span 2"><span>${name}</span></i>`).join('')}<b class="layout__chip"></b></div>
+<ul class="layout__bets">${bets.join('')}</ul><p class="layout__count" role="status">Pick a bet to see what it covers.</p></div>
+<div class="layout__steps">${html(after.slice(0, a))}<ol>${steps.join('')}</ol></div>
+<div class="layout__tips">${html(after.slice(a + 1, b))}<ol class="cells">${$(lists[1]).html()}</ol>${html(after.slice(b + 1))}</div></section>`;
+}
+
+/** A game list with nothing in it yet: a screen that waits for a game. The live one has a curtain and a sign. */
+function screen(id, x, live, art) {
+    const { heads, rows, before, after } = gridOf(x);
+    if (rows.length !== 1 || rows[0].some((cell) => cell !== 'Not yet verified')) throw new Error('The waiting screen is only for a list with nothing verified yet');
+    return `<section${id} class="sc screen ${live}"><div class="txt">${before}</div><div class="screen__set"><div class="screen__ab" aria-hidden="true">${pose(art)}</div><div class="screen__glass"><div class="screen__bg" aria-hidden="true">${wheelSvg('european')}${live ? '<b>Live</b>' : ''}</div><dl>${rows[0].map((cell, i) => `<div><dt>${heads[i]}</dt><dd>${cell}</dd></div>`).join('')}</dl></div><i class="screen__foot" aria-hidden="true"></i></div>${after.map((el) => x.$.html(el)).join('')}</section>`;
+}
+
+/** The studios the text names, as casino chips. Betsoft has no logo file, so its chip carries the name. */
+const MAKERS = { Evolution: '045-evolution_fd481f0a68', 'Pragmatic Play': '043-pragmatic_play_009a829a14', NetEnt: '046-netent_7e95e6d5f9', "Play'n GO": '044-playngo_3be762f566', Ezugi: '049-ezugi_30c013266d', Betsoft: '' };
+function makers(id, html) {
+    const text = textOf(html);
+    if (Object.keys(MAKERS).some((name) => !text.includes(name))) throw new Error('A studio on the chips is not in the text');
+    const chips = Object.entries(MAKERS).map(([name, logo]) => `<li><span>${logo ? `<img src="/media/${logo}.webp" alt="" loading="lazy" decoding="async">` : name}</span></li>`);
+    return `<section${id} class="sc makers"><div class="txt">${html}</div><ul aria-hidden="true">${chips.join('')}</ul></section>`;
+}
+
 function scene(section, x, [kind, opt = '', , icons], art) {
     const id = section.id ? ` id="${esc(section.id)}"` : '';
     const pic = art ? `<div class="art">${art.startsWith('play-') ? actor(art.slice(5), 600, 533) : pose(art)}</div>` : '';
@@ -719,6 +803,10 @@ function scene(section, x, [kind, opt = '', , icons], art) {
     if (kind === 'drawer') return cabinetOf(id, x, art);
     if (kind === 'shelf') return shelf(id, x, art);
     if (kind === 'arcade') return arcade(id, x, art, icons);
+    if (kind === 'wheels') return wheels(id, x, art);
+    if (kind === 'layout') return layout(id, x, art);
+    if (kind === 'screen') return screen(id, x, opt, art);
+    if (kind === 'makers') return makers(id, section.html);
     if (kind === 'ghosts') return ghosts(id, x, art, icons);
     if (kind === 'hand') return hand(id, x, art);
     if (kind === 'round') return round(id, x, art.replace('play-', ''));
@@ -727,7 +815,7 @@ function scene(section, x, [kind, opt = '', , icons], art) {
     if (kind === 'wallet') return wallet(id, x, art);
     if (kind === 'king') return featured(id, x, opt);
     if (kind === 'laps') return laps(id, x);
-    if (kind === 'stamps') return stamps(id, x, art, icons);
+    if (kind === 'stamps') return stamps(id, x, art, icons, opt);
     if (kind === 'tickets') return tickets(id, x, art, icons);
     if (kind === 'cabinet') return cabinet(id, x, art);
     if (kind === 'lens') return `<section${id} class="sc glance"><div class="txt">${section.html}</div>${LENS}</section>`;
