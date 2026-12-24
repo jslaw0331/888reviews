@@ -1,9 +1,29 @@
 ---
-import SiteHeader from './site/SiteHeader.tsx';
-import { buildSearchIndex } from '../lib/search-index.mjs';
+import { GAME_NAV, MORE_NAV, PRIMARY_NAV } from './site/nav';
 
-const searchIndex = buildSearchIndex();
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const on = (href) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
+const aside = MORE_NAV.filter((item) => item.href === '/guides' || item.href === '/news');
+const more = MORE_NAV.filter((item) => item.href !== '/guides' && item.href !== '/news');
 ---
-<div class="site-header-inlined" data-inlined="true">
-    <SiteHeader client:load searchIndex={searchIndex} />
-</div>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="bar" data-bar>
+    <div class="bar__in glass">
+        <a class="bar__logo" href="/">888reviews</a>
+        <button class="bar__menu" type="button" aria-expanded="false" aria-controls="site-nav" data-menu>
+            <span class="bar__lines" aria-hidden="true"><i></i><i></i></span>Menu
+        </button>
+        <nav id="site-nav" class="bar__nav" aria-label="Main">
+            {PRIMARY_NAV.map((item) => <a href={item.href} aria-current={on(item.href) ? 'page' : undefined}>{item.label}</a>)}
+            <details class="drop" name="nav">
+                <summary>Games</summary>
+                <div>{GAME_NAV.map((item) => <a href={item.href}>{item.label}</a>)}</div>
+            </details>
+            {aside.map((item) => <a href={item.href} aria-current={on(item.href) ? 'page' : undefined}>{item.label}</a>)}
+            <details class="drop" name="nav">
+                <summary>More</summary>
+                <div>{more.map((item) => <a href={item.href}>{item.label}</a>)}</div>
+            </details>
+        </nav>
+    </div>
+</header>

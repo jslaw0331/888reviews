@@ -1,0 +1,18 @@
+---
+import { pose } from '../../lib/scenes.mjs';
+const TILES = [
+    { href: '/online-casino-malaysia-legal', title: 'Is it legal here?', text: "Offshore isn't Malaysian. Start with what the law says.", cls: 'big green' },
+    { href: '/guide/verify-online-casino-licence', title: 'Is the licence real?', text: 'Match the number, company and domain to the register.', cls: '' },
+    { href: '/touch-n-go-casino-malaysia', title: "Can I pay with Touch 'n Go?", text: "A logo in the footer isn't proof. Look in the cashier.", cls: '' },
+    { href: '/bonus', title: 'Is this bonus worth it?', text: 'Work out how much you would have to bet.', cls: '' },
+    { href: '/guide/online-casino-withdrawal-guide-malaysia', title: 'Will I get paid?', text: "Processing time, identity checks, limits, and what to do when it's stuck.", cls: 'big mint' },
+];
+---
+<section class="asks">
+    <div class="wrap">
+        <div class="perch"><h2>What do you want to check?</h2><Fragment set:html={pose('photo')} /></div>
+        <div class="asks__grid">
+            {TILES.map((t) => <a class={`ask ${t.cls}`} href={t.href}><strong>{t.title}</strong><span>{t.text}</span></a>)}
+        </div>
+    </div>
+</section>

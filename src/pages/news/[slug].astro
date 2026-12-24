@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostPage from '../../components/PostPage.astro';
 import { completedNews, coverUrl, readingMinutes, renderPostBody } from '../../lib/strapi.mjs';
 import { SITE } from '../../lib/site.mjs';
 
@@ -21,7 +22,7 @@ const image = coverUrl(post);
     canonical={canonical}
     ogType="article"
     ogImage={image.startsWith('http') ? image : `${SITE}${image}`}
-    bodyClass="page-guide-post ref-site"
+    bodyClass="post"
     jsonLd={[
         {
             '@context': 'https://schema.org',
@@ -43,36 +44,13 @@ const image = coverUrl(post);
         },
     ]}
 >
-    <div class="aba-shell">
-        <main class="aba-page post-page" id="gp-page-root" data-cms="off">
-            <nav class="aba-page-crumbs" aria-label="Breadcrumb">
-                <ol>
-                    <li><a href="/">Home</a></li>
-                    <li><a href="/news">News</a></li>
-                    <li aria-current="page">{post.title}</li>
-                </ol>
-            </nav>
-            <section class="aba-page-hero">
-                <div>
-                    <p>NEWS · {mins} min read</p>
-                    <h1>{post.title}</h1>
-                    {post.excerpt && <p>{post.excerpt}</p>}
-                </div>
-                <img src={image} alt="" class="aba-page-cover" width="800" height="600" loading="eager" decoding="async" />
-            </section>
-            <article class="aba-page-body">
-                <div class="gp-article-body rich-text-body guide-post-md" set:html={bodyHtml} />
-                <footer class="gp-article-foot">
-                    <p class="gp-article-foot__note">
-                        Editorial news for informational purposes only. Offers and rules change —
-                        always verify details on the operator’s site. 18+ only. Play responsibly.
-                    </p>
-                    <div class="gp-article-foot__actions">
-                        <a href="/news" class="btn btn-primary">Browse all news</a>
-                        <a href="/reviews" class="btn btn-outline">Casino reviews</a>
-                    </div>
-                </footer>
-            </article>
-        </main>
-    </div>
+    <PostPage
+        post={post}
+        html={bodyHtml}
+        image={image}
+        kicker={`News, ${mins} min read`}
+        hub={{ text: 'News', href: '/news' }}
+        hubLabel="Browse all news"
+        note="Editorial news for informational purposes only. Offers and rules change — always verify details on the operator’s site. 18+ only. Play responsibly."
+    />
 </BaseLayout>

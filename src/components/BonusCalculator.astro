@@ -1,0 +1,62 @@
+---
+const FIELDS = [
+    { key: 'deposit', label: 'You deposit', min: 50, max: 1000, step: 50, value: 200, before: 'RM ', after: '' },
+    { key: 'match', label: 'Bonus match', min: 10, max: 300, step: 10, value: 100, before: '', after: '%' },
+    { key: 'wager', label: 'Wagering requirement', min: 1, max: 60, step: 1, value: 35, before: '', after: 'x' },
+    { key: 'edge', label: 'House edge, if you know it', min: 1, max: 10, step: 1, value: 4, before: '', after: '%' },
+];
+---
+<form class="calc" data-calc>
+    <h2>What would you have to bet?</h2>
+    {FIELDS.map((f) => (
+        <label class="calc__row">
+            <span><span>{f.label}</span><output data-before={f.before} data-after={f.after}>{f.before}{f.value}{f.after}</output></span>
+            <input type="range" name={f.key} min={f.min} max={f.max} step={f.step} value={f.value}>
+        </label>
+    ))}
+    <label class="calc__check"><input type="checkbox" name="both"><span>Wagering counts the deposit too</span></label>
+    <div class="calc__sum" aria-live="polite">
+        <p>Bet RM <span data-total>7,000</span> before you can withdraw</p>
+        <p>Expected loss on that betting: about RM <span data-loss>280</span>. The bonus is RM <span data-bonus>200</span>.</p>
+    </div>
+    <p class="calc__note">Starting figures are an example, not a real offer. Expected loss is a long-run average, and assumes every bet counts fully.</p>
+</form>
+
+<script>
+    const form = document.querySelector<HTMLFormElement>('[data-calc]');
+    if (form) {
+        const shown: Record<string, number> = { total: 7000, loss: 280, bonus: 200 };
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const say = (n: number) => Math.round(n).toLocaleString('en-MY');
+        const roll = (key: string, to: number) => {
+            const el = form.querySelector(`[data-${key}]`)!;
+            const from = shown[key];
+            const start = performance.now();
+            shown[key] = to;
+            const step = (now: number) => {
+                if (shown[key] !== to) return;
+                const t = still ? 1 : Math.min(1, (now - start) / 380);
+                el.textContent = say(from + (to - from) * (1 - (1 - t) ** 3));
+                if (t < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        };
+        const update = () => {
+            const n = (name: string) => Number((form.elements.namedItem(name) as HTMLInputElement).value);
+            const both = (form.elements.namedItem('both') as HTMLInputElement).checked;
+            form.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((input) => {
+                const out = input.closest('label')!.querySelector('output')!;
+                out.textContent = `${out.dataset.before}${input.value}${out.dataset.after}`;
+                input.style.setProperty('--at', String((Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min))));
+            });
+            const bonus = (n('deposit') * n('match')) / 100;
+            const total = Math.round((bonus + (both ? n('deposit') : 0)) * n('wager'));
+            roll('bonus', bonus);
+            roll('total', total);
+            roll('loss', (total * n('edge')) / 100);
+        };
+        form.addEventListener('input', update);
+        form.addEventListener('submit', (event) => event.preventDefault());
+        update();
+    }
+</script>

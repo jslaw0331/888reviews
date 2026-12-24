@@ -1,0 +1,54 @@
+---
+import { listReviews } from '../../lib/reviews.mjs';
+import { LICENCE_STATUS, licenceOf } from '../../lib/licences.mjs';
+import { pose } from '../../lib/scenes.mjs';
+
+const rows = listReviews()
+    .map((r) => ({ ...r, licence: licenceOf(r.slug) }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: false, sensitivity: 'base' }));
+const filters = [
+    { key: 'all', label: 'All', n: rows.length },
+    ...['unlicensed', 'doubt', 'foreign', 'none'].map((key) => ({
+        key,
+        label: LICENCE_STATUS[key].label,
+        n: rows.filter((r) => r.licence.status === key).length,
+    })),
+];
+---
+<section id="rank" class="wrap list" aria-labelledby="rank-h2">
+    <div class="perch">
+        <div class="txt">
+            <h2 id="rank-h2">Top-Rated Online Casino Reviews for Malaysian Players</h2>
+            <p>Scores need a dated test behind them, and we haven't run those tests yet. So the list below is alphabetical, not ranked, and every score reads 'not yet scored'.</p>
+            <p>None of the licences below is a Malaysian licence.</p>
+        </div>
+        <Fragment set:html={pose('files')} />
+    </div>
+    <div class="filters" role="group" aria-label="Filter by licence status">
+        {filters.map((f) => <button type="button" data-filter={f.key} aria-pressed={f.key === 'all' ? 'true' : 'false'}>{f.label} ({f.n})</button>)}
+    </div>
+    <div class="tw">
+        <table class="reg arch">
+            <caption>Casino reviews, in alphabetical order</caption>
+            <thead><tr><th scope="col">Casino</th><th scope="col">Score</th><th scope="col">Licence status</th><th scope="col">What we found</th><th scope="col">Review</th></tr></thead>
+            <tbody>
+                {rows.map((r) => (
+                    <tr data-status={r.licence.status}>
+                        <th scope="row">
+                            <a class="op" href={`/casino/${r.slug}`}>
+                                {r.logo ? <img class="logo" src={r.logo} alt="" width="150" height="60" loading="lazy" decoding="async"> : <span class="letter" aria-hidden="true">{r.name.charAt(0).toUpperCase()}</span>}
+                                <span>{r.name}</span>
+                            </a>
+                        </th>
+                        <td>Not yet scored</td>
+                        <td><span class={`chip ${r.licence.tone}`}>{r.licence.label}</span></td>
+                        <td>{r.licence.note}</td>
+                        <td><a href={`/casino/${r.slug}`}>Read review<span class="sr"> for {r.name}</span></a></td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    </div>
+    <p>Check the current offer and restrictions on each operator's own site. Terms change. Check them in the cashier before you deposit a single ringgit.</p>
+    <p>Affiliate disclosure: we may earn a commission if you sign up through some links here. It doesn't change how we score operators. We don't run a casino or take bets, and we're not affiliated with 888 Holdings Plc or 888 Casino.</p>
+</section>

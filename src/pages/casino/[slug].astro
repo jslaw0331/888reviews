@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import OceanHero from '../../components/OceanHero.astro';
+import { licenceOf } from '../../lib/licences.mjs';
 import { listReviews } from '../../lib/reviews.mjs';
+import { pose, scenesFromBody } from '../../lib/scenes.mjs';
 import { SITE } from '../../lib/site.mjs';
 
 export function getStaticPaths() {
@@ -8,6 +11,11 @@ export function getStaticPaths() {
 }
 
 const { review } = Astro.props;
+const licence = licenceOf(review.slug);
+const others = listReviews()
+    .filter((r) => r.slug !== review.slug && licenceOf(r.slug).status === licence.status)
+    .slice(0, 6);
+const body = scenesFromBody(review.bodyHtml, { used: ['scope', 'warning'] });
 const canonical = `${SITE}/casino/${review.slug}`;
 const jsonLd = [
     {
@@ -37,55 +45,56 @@ const jsonLd = [
     description={review.description}
     canonical={canonical}
     ogType="article"
-    bodyClass="page-casino-detail ref-site"
+    bodyClass="review"
     jsonLd={jsonLd}
 >
-    <div class="aba-shell">
-        <main class="aba-page casino-review-page" id="casino-page-root" data-cms="off">
-            <nav class="aba-page-crumbs" aria-label="Breadcrumb">
+    <main id="main-content">
+        <OceanHero
+            crumbs={[{ text: 'Home', href: '/' }, { text: 'Reviews', href: '/reviews' }, { text: review.name, href: '' }]}
+            hero={{ h1: review.h1, h1Id: 'cr-title', pose: 'scope', text: '' }}
+        >
+            <div slot="badge" class="hero__badge">
+                {review.logo && <span class="hero__logo"><img src={review.logo} alt={review.name} width="150" height="60" loading="eager" decoding="async"></span>}
+                <span class="chip amber">Licence not yet confirmed</span>
+            </div>
+            <div slot="end" class="hero__scores">
+                <p>Our score <strong>Not yet scored</strong> · <a href="#cr-facts-strip">See facts</a></p>
+                <p>Player rating <strong>-</strong>/5 · No reviews yet</p>
+                <p class="hero__btns"><a class="btn white" href="#cr-review">Read full review</a></p>
+            </div>
+        </OceanHero>
+        <div class="wrap">
+            <dl class="facts" id="cr-facts-strip" aria-label="Key facts">
+                <div><dt>Rank</dt><dd>Not ranked</dd></div>
+                <div><dt>Payout speed</dt><dd>Not yet verified</dd></div>
+                <div><dt>Games</dt><dd>Not yet verified</dd></div>
+                <div><dt>Payments</dt><dd>Not yet verified</dd></div>
+            </dl>
+        </div>
+        <div class="wrap open">
+            <div class="found">
+                <h2>What Ah Ba found</h2>
+                <Fragment set:html={pose('warning', 'ab corner')} />
+                <p><span class={`chip ${licence.tone}`}>{licence.label}</span></p>
+                <p>{licence.note}.</p>
+            </div>
+            <aside class="self" aria-labelledby="self-h2">
+                <h2 id="self-h2">Check {review.name} yourself</h2>
                 <ol>
-                    <li><a href="/">Home</a></li>
-                    <li><a href="/reviews">Reviews</a></li>
-                    <li aria-current="page">{review.name}</li>
+                    <li>Check the address bar. Copycat sites are common.</li>
+                    <li>Find the licence number in the footer.</li>
+                    <li>Look it up on the regulator's own register.</li>
+                    <li>Match the company name and your domain.</li>
                 </ol>
+                <a href="/guide/verify-online-casino-licence">See the full licence guide</a>
+            </aside>
+        </div>
+        <div class="wrap doc scenes" id="cr-review" set:html={body} />
+        {others.length > 0 && (
+            <nav class="wrap others" aria-labelledby="others-h2">
+                <h2 id="others-h2">Other casinos marked "{licence.label.toLowerCase()}"</h2>
+                <ul>{others.map((o) => <li><a class="btn line" href={`/casino/${o.slug}`}>{o.name} review</a></li>)}</ul>
             </nav>
-
-            <section class="aba-page-hero" aria-labelledby="cr-title">
-                {review.logo ? (
-                    <img src={review.logo} alt={review.name} class="aba-page-hero__logo" width="160" height="160"
-                        loading="eager" decoding="async">
-                ) : null}
-                <div>
-                    <p>Licence not yet confirmed</p>
-                    <h1 id="cr-title">{review.h1}</h1>
-                    <p>Our score <strong>Not yet scored</strong> · <a href="#cr-facts-strip">See facts</a></p>
-                    <p>Player rating <strong>-</strong>/5 · No reviews yet</p>
-                    <p><a href="#cr-review">Read full review</a></p>
-                </div>
-            </section>
-
-            <section class="aba-page-facts" id="cr-facts-strip" aria-label="Key facts">
-                <div>
-                    <span>Rank</span>
-                    <strong>Not ranked</strong>
-                </div>
-                <div>
-                    <span>Payout speed</span>
-                    <strong>Not yet verified</strong>
-                </div>
-                <div>
-                    <span>Games</span>
-                    <strong>Not yet verified</strong>
-                </div>
-                <div>
-                    <span>Payments</span>
-                    <strong>Not yet verified</strong>
-                </div>
-            </section>
-
-            <section class="aba-page-body" id="cr-review" aria-labelledby="cr-review-heading">
-                <div class="provider-body" id="cr-review-body" set:html={review.bodyHtml} />
-            </section>
-        </main>
-    </div>
+        )}
+    </main>
 </BaseLayout>

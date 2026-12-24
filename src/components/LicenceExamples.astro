@@ -1,0 +1,20 @@
+---
+import { pose } from '../lib/scenes.mjs';
+const EXAMPLES = [
+    ['/casino/kk8', 'KK8', 'A master licence reported expired in August 2024.'],
+    ['/casino/roobet', 'Roobet', 'Records name more than one company and licence.'],
+    ['/casino/stake', 'Stake', 'A Curaçao licence, reportedly granted with conditions.'],
+];
+---
+<section class="sc panel gold">
+    <div class="txt">
+        <h2>A real licence still has limits</h2>
+        <p>It doesn't make a site licensed in Malaysia, and it doesn't promise a smooth withdrawal. Read the withdrawal rules and identity checks before you deposit.</p>
+        <p><a href="/online-casino-malaysia-legal">What Malaysian law says</a></p>
+    </div>
+    <div class="art"><Fragment set:html={pose('warning')} /></div>
+</section>
+<section class="sc">
+    <div class="perch"><h2>See how it's done</h2><Fragment set:html={pose('hello')} /></div>
+    <div class="asks__grid">{EXAMPLES.map(([href, name, text]) => <a class="ask foam" href={href}><strong>{name}</strong><span>{text}</span></a>)}</div>
+</section>

@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import HtmlMain from '../../components/HtmlMain.astro';
-import PageShell from '../../components/PageShell.astro';
+import ContentPage from '../../components/ContentPage.astro';
 import { loadHtmlPage } from '../../lib/html-page.mjs';
 import { NESTED_STATIC } from '../../lib/site.mjs';
 
@@ -12,7 +11,5 @@ export function getStaticPaths() {
 const page = loadHtmlPage(`vs/${Astro.params.slug}.html`);
 ---
 <BaseLayout {...page}>
-    <PageShell>
-        <HtmlMain html={page.mainHtml} />
-    </PageShell>
+    <ContentPage html={page.mainHtml} />
 </BaseLayout>

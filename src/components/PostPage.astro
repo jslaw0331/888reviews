@@ -1,0 +1,31 @@
+---
+/** Guides and news stories. */
+import OceanHero from './OceanHero.astro';
+import { poseFor, scenesFromBody } from '../lib/scenes.mjs';
+
+const { post, html, image, kicker, hub, note, hubLabel } = Astro.props;
+const used = [];
+const art = poseFor(post.title, used);
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const hero = {
+    h1: esc(post.title),
+    h1Id: 'page-h1',
+    kicker,
+    text: post.excerpt ? `<p>${esc(post.excerpt)}</p>` : '',
+    photo: { src: image, alt: '' },
+    pose: art,
+};
+const body = scenesFromBody(html, { used });
+---
+<main id="main-content">
+    <OceanHero crumbs={[{ text: 'Home', href: '/' }, hub, { text: post.title, href: '' }]} hero={hero} />
+    <div class="wrap doc scenes">
+        <slot name="before" />
+        <Fragment set:html={body} />
+        <slot />
+        <section class="sc plain ending">
+            <p>{note}</p>
+            <p class="btns"><a href={hub.href} class="btn">{hubLabel}</a><a href="/reviews" class="btn line">Casino reviews</a></p>
+        </section>
+    </div>
+</main>

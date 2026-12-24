@@ -2,12 +2,13 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SeoHead from '../components/SeoHead.astro';
-import '../styles/global.css';
-import '../styles/rebuild.css';
+import '@fontsource-variable/baloo-2/wght.css';
+import '@fontsource-variable/nunito-sans/wght.css';
+import '../styles/site.css';
 
 const {
     lang = 'en',
-    bodyClass = 'ref-site aba-site',
+    bodyClass = '',
     title,
     description,
     canonical,
@@ -53,16 +54,14 @@ const {
         jsonLd={jsonLd}
     />
 </head>
-<body class={`${bodyClass} aba-site`}>
+<body class={bodyClass}>
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TS95HFR5" height="0" width="0"
             style="display:none;visibility:hidden"></iframe></noscript>
     <Header />
     <slot />
     <Footer />
-    <script src="/assets/js/lucide.min.js" defer></script>
-    <script src="/components/components.js" defer></script>
-    <script src="/assets/js/ref-grid.js?v=4" defer></script>
-    <script src="/assets/js/site-static.js" defer></script>
-    <script src="/assets/js/aba-site.js" defer></script>
+    <script>
+        import '../scripts/site.js';
+    </script>
 </body>
 </html>

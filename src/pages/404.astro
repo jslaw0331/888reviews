@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import OceanHero from '../components/OceanHero.astro';
 import { SITE } from '../lib/site.mjs';
 ---
 <BaseLayout
@@ -8,13 +9,10 @@ import { SITE } from '../lib/site.mjs';
     canonical={`${SITE}/404`}
     robots="noindex, follow"
     hreflang={false}
-    bodyClass="ref-site aba-site"
 >
-    <div class="aba-shell">
-        <main class="aba-page" id="main-content">
-            <h1>Page not found</h1>
-            <p>This page is not available.</p>
-            <p><a href="/">Home</a> · <a href="/reviews">Casino reviews</a></p>
-        </main>
-    </div>
+    <main id="main-content">
+        <OceanHero hero={{ h1: 'Page not found', h1Id: 'page-h1', text: '<p>This page is not available.</p>', pose: 'question' }}>
+            <p slot="end" class="hero__btns"><a class="btn white" href="/">Home</a><a class="btn ghost" href="/reviews">Casino reviews</a></p>
+        </OceanHero>
+    </main>
 </BaseLayout>

@@ -1,0 +1,385 @@
+/**
+ * Turns the stored page HTML into the Ah Ba design at build time.
+ * Every word, link, table and FAQ is kept; only the wrapping markup changes.
+ */
+import * as cheerio from 'cheerio';
+import POSES from '../data/poses.json';
+
+const KEEP = new Set(['h2', 'h3', 'h4', 'p', 'ul', 'ol', 'li', 'strong', 'em', 'b', 'i', 'br', 'blockquote', 'time', 'code', 'hr']);
+const DROP = new Set(['script', 'style', 'svg', 'input', 'label']);
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export function pose(name, cls = 'ab', eager = false) {
+    const [w, h] = POSES[name];
+    return `<img class="${cls}" src="/assets/img/aba/poses/${name}.webp" alt="" width="${w}" height="${h}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
+}
+
+/* ---------- clean markup ---------- */
+
+function attrs(el, names) {
+    return names
+        .filter((n) => el.attribs[n] !== undefined)
+        .map((n) => ` ${n}="${esc(el.attribs[n])}"`)
+        .join('');
+}
+
+function cleaner($) {
+    const has = (el, name) => (el.attribs?.class || '').split(/\s+/).includes(name);
+    const kids = (el) => $(el).contents().toArray().map(conv).join('');
+
+    function table(el) {
+        const $t = $(el);
+        const heads = $t.find('thead th').toArray().map((th) => $(th).text().trim());
+        const caption = $t.find('caption').text().trim();
+        const rows = $t
+            .find('tbody tr')
+            .toArray()
+            .map((tr) => {
+                const cells = $(tr)
+                    .children('td,th')
+                    .toArray()
+                    .map((td, i) => `<${td.name}${td.name === 'th' ? ' scope="row"' : ''} data-l="${esc(heads[i] || '')}"><div>${kids(td)}</div></${td.name}>`);
+                return `<tr>${cells.join('')}</tr>`;
+            })
+            .join('');
+        const head = $t
+            .find('thead th')
+            .toArray()
+            .map((th) => `<th scope="col">${kids(th)}</th>`)
+            .join('');
+        return `<div class="tw"><table class="reg">${caption ? `<caption class="sr">${esc(caption)}</caption>` : ''}${head ? `<thead><tr>${head}</tr></thead>` : ''}<tbody>${rows}</tbody></table></div>`;
+    }
+
+    function conv(el) {
+        if (el.type === 'text') return esc(el.data).replace(/&quot;/g, '"');
+        if (el.type !== 'tag') return '';
+        const id = attrs(el, ['id']);
+        if (has(el, 'accordion')) {
+            const items = $(el)
+                .find('.accordion-item')
+                .toArray()
+                .map((item) => {
+                    const body = kids($(item).find('.accordion-content').get(0));
+                    const inner = /<(p|ul|ol)\b/.test(body) ? body : `<p>${body}</p>`;
+                    return `<details><summary>${esc($(item).find('.accordion-title').text().trim())}</summary><div class="ans">${inner}</div></details>`;
+                });
+            return `<div class="faq">${items.join('')}</div>`;
+        }
+        if (has(el, 'legal-toc')) return '';
+        if (DROP.has(el.name) || el.name === 'button' || (el.name === 'i' && el.attribs['data-lucide'])) return '';
+        if (el.attribs['aria-hidden'] === 'true' || el.attribs.hidden !== undefined) return '';
+        if (el.name === 'table') return table(el);
+        if (has(el, 'guide-card')) {
+            const c = $(el);
+            return `<article class="story"><a href="${esc(c.find('a').attr('href'))}">
+<span class="story__pic"><img src="${esc(c.find('img').attr('src'))}" alt="${esc(c.find('img').attr('alt') || '')}" width="600" height="360" loading="lazy" decoding="async"></span>
+<span class="story__meta"><span>${esc(c.find('.gc-category').text())}</span> <span>${esc(c.find('.gc-read-time').text())}</span></span>
+<h3>${esc(c.find('.gc-title').text())}</h3><p>${esc(c.find('.gc-excerpt').text())}</p>
+<span class="story__more">${esc(c.find('.gc-read-more').text().trim())}</span></a></article>`;
+        }
+        if (has(el, 'guides-grid')) return `<div class="stories">${kids(el)}</div>`;
+        if (has(el, 'hwr-factor-bars')) {
+            const bars = $(el)
+                .find('.hwr-factor-bar')
+                .toArray()
+                .map((bar) => {
+                    const pct = $(bar).find('.hwr-factor-bar__pct').text().trim();
+                    return `<li><span>${esc($(bar).find('.hwr-factor-bar__name').text().trim())}</span><span class="bars__track" aria-hidden="true"><i style="--w:${parseFloat(pct) / 18}"></i></span><strong>${esc(pct)}</strong></li>`;
+                });
+            return `<ul class="bars">${bars.join('')}</ul>`;
+        }
+        if (['hwr-factor-grid', 'hwr-criteria-grid', 'hwr-bonus-factors', 'privacy-article__highlights', 'guides-seo__topics'].some((c) => has(el, c))) {
+            const num = has(el, 'hwr-bonus-factors') ? ' num' : '';
+            return `<div class="cells${num}">${$(el)
+                .children()
+                .toArray()
+                .map((c) => `<div class="cell">${kids(c)}</div>`)
+                .join('')}</div>`;
+        }
+        if (has(el, 'hwr-weight') || has(el, 'hwr-factor-card__weight') || has(el, 'hwr-factor-card__label')) return `<p class="note">${kids(el)}</p>`;
+        if (has(el, 'gi-links')) return `<p class="chips">${kids(el)}</p>`;
+        if (el.name === 'img') {
+            const logo = has(el, 'review-list-logo') ? ' class="logo"' : '';
+            return `<img${logo}${attrs(el, ['src', 'alt', 'width', 'height'])} loading="lazy" decoding="async">`;
+        }
+        if (el.name === 'a') {
+            const cls = has(el, 'btn') ? ' class="btn"' : has(el, 'review-list-casino') ? ' class="op"' : '';
+            return `<a${cls}${attrs(el, ['href', 'rel', 'target'])}>${kids(el)}</a>`;
+        }
+        if (el.name === 'span' && has(el, 'sr-only')) return `<span class="sr">${kids(el)}</span>`;
+        if (['ul', 'ol'].includes(el.name) && has(el, 'c27-links')) return `<ul class="links">${kids(el)}</ul>`;
+        if (KEEP.has(el.name)) {
+            const cls = has(el, 'c27-lede') ? ' class="lede"' : '';
+            const extra = el.name === 'time' ? attrs(el, ['datetime']) : '';
+            return `<${el.name}${id}${cls}${extra}>${kids(el)}</${el.name}>`;
+        }
+        return kids(el);
+    }
+    return { conv, kids, has };
+}
+
+/* ---------- page into sections ---------- */
+
+const BLOCK = 'section, .contact-email-card, .gi-card, .terms-article__intro, .privacy-article__intro';
+
+function sectionsOf($, roots) {
+    const { conv, has } = cleaner($);
+    const out = [];
+    let loose = [];
+    const flush = () => {
+        const html = loose.join('').trim();
+        if (html) out.push({ id: '', html });
+        loose = [];
+    };
+    const walk = (nodes) => {
+        for (const el of nodes) {
+            if (el.type === 'text') {
+                if (el.data.trim()) loose.push(conv(el));
+                continue;
+            }
+            if (el.type !== 'tag') continue;
+            if (has(el, 'legal-toc')) continue;
+            const nested = $(el).find(BLOCK).length > 0;
+            const block = $(el).is(BLOCK);
+            if (nested) {
+                walk($(el).contents().toArray());
+                continue;
+            }
+            if (block || has(el, 'malaysia-listing-meta')) {
+                const html = has(el, 'malaysia-listing-meta')
+                    ? `<p class="stamp">${conv($(el).find('.malaysia-listing-meta__updated').get(0))}</p><p class="chips flat">${$(el)
+                          .find('li')
+                          .toArray()
+                          .map((li) => `<span>${esc($(li).text().trim())}</span>`)
+                          .join('')}</p>`
+                    : $(el).contents().toArray().map(conv).join('');
+                flush();
+                if (html.trim()) out.push({ id: el.attribs.id || '', html });
+                continue;
+            }
+            if (el.name === 'h2') flush();
+            loose.push(conv(el));
+        }
+    };
+    walk(roots);
+    flush();
+    return out.flatMap(splitHeads);
+}
+
+/** One scene per h2, so nothing hides under somebody else's heading. */
+function splitHeads(section) {
+    const parts = section.html.split(/(?=<h2\b)/).filter((p) => p.trim());
+    if (parts.length < 2) return [section];
+    const lead = /^\s*<h2\b/.test(parts[0]) ? '' : parts.shift();
+    return parts.map((html, i) => ({ id: i ? '' : section.id, html: i ? html : lead + html }));
+}
+
+/* ---------- which mascot goes where ---------- */
+
+const POSE_RULES = [
+    [/key takeaways|checklist|steps|how to claim|before you deposit/i, ['clipboard', 'calendar']],
+    [/faq|frequently|question/i, ['question']],
+    [/related|keep reading|next step|explore|need explainers/i, ['sign']],
+    [/sources|further reading|references/i, ['stack', 'book']],
+    [/\blaw|legal|licensed in malaysia|terms|eligib|liab|jurisdiction|regulat|act\b/i, ['gavel', 'book']],
+    [/licen[cs]e|certif|trust|audit|safe|secur|privacy|rights/i, ['shield', 'lock', 'inspect']],
+    [/withdraw|payout|speed|fast|how long|pending|expiry|dormancy|time/i, ['watch', 'phone']],
+    [/pay|wallet|duitnow|fpx|touch|cashier|deposit|ringgit|myr|crypto|bank/i, ['phone', 'coins']],
+    [/bonus|offer|free spin|promotion|wager|reward/i, ['gift', 'coins']],
+    [/jackpot|best|top|pick|choice|winner|score|rat(e|ing)/i, ['trophy', 'clipboard']],
+    [/slot|rtp|reel|spin|mahjong|volatil|payline|studio/i, ['slots', 'blocks', 'dice']],
+    [/blackjack|baccarat|poker|card|dragon tiger|hand/i, ['cards', 'dice']],
+    [/roulette|dice|sic bo|game|odds|play|bet/i, ['dice', 'cards', 'slots']],
+    [/live|stream|dealer|video|demo/i, ['monitor', 'cards']],
+    [/app|mobile|browser|device|phone/i, ['phone', 'monitor']],
+    [/provider|software|features|feature|build/i, ['blocks', 'slots']],
+    [/compare|versus|\bvs\b|difference|between|alternativ/i, ['match', 'files']],
+    [/risk|warning|avoid|limit|fake|scam|problem|cannot|will not|not do|complain|harm/i, ['warning', 'sign']],
+    [/market|country|region|global|malaysia|geo/i, ['globe', 'scope']],
+    [/what public|glossary|guide|rules|read|mean|understand|explain/i, ['book', 'scope']],
+    [/who|team|about|contact|email|help/i, ['hello', 'photo']],
+    [/verify|check|find|look|test|confirm/i, ['inspect', 'scope', 'photo']],
+];
+const SPARE = ['inspect', 'files', 'scope', 'book', 'photo', 'match', 'hello', 'clipboard', 'globe', 'monitor', 'blocks', 'calendar', 'stack', 'coins', 'shield', 'sign'];
+
+export function poseFor(text, used = []) {
+    const options = POSE_RULES.filter(([re]) => re.test(text)).flatMap(([, list]) => list);
+    const fresh = [...options, ...SPARE].find((p) => !used.includes(p));
+    const pick = fresh || options.find((p) => !used.slice(-4).includes(p)) || SPARE.find((p) => !used.slice(-6).includes(p));
+    used.push(pick);
+    return pick;
+}
+
+/* ---------- which layout each section gets ---------- */
+
+const textOf = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+function measure(section) {
+    const $ = cheerio.load(section.html, null, false);
+    const top = $.root().children().toArray();
+    const head = $('h2').first().length ? $('h2').first() : $('h3').first();
+    const lists = top.filter((el) => ['ul', 'ol'].includes(el.name) && !$(el).hasClass('links') && !$(el).hasClass('bars') && !$(el).hasClass('steps'));
+    const items = lists.length === 1 ? $(lists[0]).children('li').toArray().map((li) => $(li).text().trim().length) : [];
+    const text = textOf(section.html);
+    return {
+        $,
+        top,
+        title: head.text().trim(),
+        headed: $('h2').length > 0,
+        length: text.length,
+        table: $('table').length > 0,
+        stories: $('.stories').length > 0,
+        faq: $('.faq').length > 0 || (/frequently asked/i.test(head.text()) && $('h3').length > 1),
+        links: $('ul.links').length > 0,
+        cells: $('.cells').length > 0,
+        h3s: top.filter((el) => el.name === 'h3').length,
+        list: lists[0],
+        listLen: items.length,
+        listMax: Math.max(0, ...items),
+    };
+}
+
+function choose(sections) {
+    const m = sections.map(measure);
+    const plan = [];
+    const tones = ['mint', 'gold', 'deep'];
+    let tone = 0;
+    let turn = 0;
+    const small = (x) => x && x.headed && !x.table && !x.faq && !x.cells && !x.stories && x.h3s === 0 && !x.listLen && x.length > 40 && x.length < 330;
+    for (let i = 0; i < m.length; i += 1) {
+        const x = m[i];
+        const next = m[i + 1];
+        const flip = () => {
+            turn += 1;
+            return turn % 2 ? '' : 'flip';
+        };
+        if (!x.title) plan.push(['raw']);
+        else if (!x.headed && x.cells) plan.push(['raw', 'full']);
+        else if (!x.headed) plan.push(['band']);
+        else if (x.stories) plan.push(['stories']);
+        else if (x.faq) plan.push(['faq']);
+        else if (x.links && next?.links) {
+            plan.push(['card', 'line'], ['card', 'line']);
+            i += 1;
+        } else if (x.table) plan.push(['tiles', 'tab']);
+        else if (x.cells) plan.push(['tiles', tones[tone++ % 2]]);
+        else if (/key takeaways/i.test(x.title)) plan.push(['panel', 'deep flip']);
+        else if (x.listLen >= 3 && x.listLen <= 9 && x.listMax < 230 && x.h3s <= 1) plan.push(['tiles', plan.at(-1)?.[1] === 'mint' ? '' : turn % 2 ? 'mint' : '']);
+        else if (x.h3s >= 3 && x.length < 5200) plan.push(['tiles', plan.at(-1)?.[1] === 'gold' ? 'mint' : 'gold']);
+        else if (small(x) && small(next)) {
+            plan.push(['card', 'foam'], ['card', 'gold']);
+            i += 1;
+        } else if (x.length > 1500) plan.push(['split', `long ${flip()}`]);
+        else if (plan.at(-1)?.[0] === 'split' || (x.length < 420 && plan.at(-1)?.[0] !== 'panel')) {
+            const t = tones[tone++ % 3];
+            plan.push(['panel', `${t} ${flip()}`]);
+        } else plan.push(['split', flip()]);
+    }
+    return { m, plan };
+}
+
+/* ---------- scene markup ---------- */
+
+function cellsFrom(top, $) {
+    const groups = [];
+    for (const el of top) {
+        if (el.name === 'h3') groups.push([$.html(el)]);
+        else groups.at(-1).push($.html(el));
+    }
+    return `<div class="cells">${groups.map((g) => `<div class="cell">${g.join('')}</div>`).join('')}</div>`;
+}
+
+function scene(section, x, [kind, opt = ''], art) {
+    const id = section.id ? ` id="${esc(section.id)}"` : '';
+    const pic = art ? `<div class="art">${pose(art)}</div>` : '';
+    const { $, top } = x;
+    const html = (list) => list.map((el) => $.html(el)).join('');
+    if (kind === 'raw') return `<section${id} class="sc plain ${opt}">${section.html}</section>`;
+    if (kind === 'band') return `<section${id} class="sc band"><div class="txt">${section.html}</div>${pic}</section>`;
+    if (kind === 'stories') return `<section${id} class="sc"><div class="perch"><div class="txt">${html(top.filter((el) => !$(el).hasClass('stories')))}</div>${pose(art)}</div>${$.html('.stories')}</section>`;
+    if (kind === 'faq') {
+        const at = top.findIndex((el) => el.name !== 'h2' && ($(el).hasClass('faq') || el.name === 'h3'));
+        return `<section${id} class="sc faqs"><div class="side">${html(top.slice(0, at))}${pose(art)}</div><div class="txt">${html(top.slice(at))}</div></section>`;
+    }
+    if (kind === 'card') return `<section${id} class="card ${opt}"><div class="stage">${pose(art)}</div><div class="txt">${section.html}</div></section>`;
+    if (kind === 'tiles') {
+        let at;
+        let body;
+        let tail = [];
+        if (x.table || x.cells) {
+            at = top.findIndex((el) => $(el).is('.tw, .cells, .bars') || $(el).find('.tw, .cells').length);
+            body = html(top.slice(at));
+        } else if (x.listLen >= 3 && x.h3s <= 1) {
+            at = top.indexOf(x.list);
+            body = `<${x.list.name} class="cells">${$(x.list).html()}</${x.list.name}>`;
+            tail = top.slice(at + 1);
+        } else {
+            at = top.findIndex((el) => el.name === 'h3');
+            body = cellsFrom(top.slice(at), $);
+        }
+        return `<section${id} class="sc tiles ${opt}"><div class="top"><div class="txt">${html(top.slice(0, at))}</div>${pic}</div>${body}${tail.length ? `<div class="after">${html(tail)}</div>` : ''}</section>`;
+    }
+    return `<section${id} class="sc ${kind} ${opt}"><div class="txt">${section.html}</div>${pic}</section>`;
+}
+
+function renderScenes(sections, { used = [], plan: fixed } = {}) {
+    const { m, plan: auto } = choose(sections);
+    const plan = fixed && fixed.length === sections.length ? fixed : auto;
+    let out = '';
+    for (let i = 0; i < sections.length; i += 1) {
+        const draw = (n) => {
+            const [kind, opt, art] = plan[n];
+            const name = kind === 'raw' ? '' : art || poseFor(m[n].title, used);
+            return scene(sections[n], m[n], [kind, opt], name);
+        };
+        if (plan[i][0] === 'card' && plan[i + 1]?.[0] === 'card') {
+            out += `<div class="duo">${draw(i)}${draw(i + 1)}</div>`;
+            i += 1;
+        } else out += draw(i);
+    }
+    return out;
+}
+
+/** Plain body HTML (reviews, posts) to scenes. */
+export function scenesFromBody(html, options) {
+    const $ = cheerio.load(html, null, false);
+    return renderScenes(sectionsOf($, $.root().contents().toArray()), options);
+}
+
+/** A whole stored <main> to { crumbs, hero, body }. */
+export function parseMain(mainHtml, options = {}) {
+    const $ = cheerio.load(mainHtml, null, false);
+    const { conv, kids } = cleaner($);
+    const $main = $('main').first();
+    const $hero = $main.find('h1').first().closest('section');
+    const crumbs = $main
+        .find('nav[aria-label="Breadcrumb"] li')
+        .toArray()
+        .map((li) => ({ text: $(li).text().trim(), href: $(li).find('a').attr('href') || '' }));
+    const photo = $hero.find('.ref-hero-photo img').first();
+    const hero = {
+        h1: kids($hero.find('h1').get(0)),
+        h1Id: $hero.find('h1').attr('id') || 'page-h1',
+        kicker: $hero.find('.gh-kicker').length ? conv($hero.find('.gh-kicker').get(0)).replace(/^<p>|<\/p>$/g, '') : '',
+        text: $hero
+            .find('p')
+            .not('.gh-kicker')
+            .toArray()
+            .map(conv)
+            .join(''),
+        pills: $hero.find('.home-intro__pill').toArray().map((p) => $(p).text().replace(/\s+/g, ' ').trim()),
+        photo: photo.length ? { src: photo.attr('src'), alt: photo.attr('alt') || '' } : null,
+    };
+    $hero.remove();
+    $main.find('nav[aria-label="Breadcrumb"]').remove();
+    const used = [options.pose || poseFor(cheerio.load(hero.h1).text())];
+    hero.pose = used[0];
+    const sections = sectionsOf($, $main.contents().toArray());
+    return {
+        crumbs,
+        hero,
+        id: $main.attr('id') || 'main-content',
+        body: renderScenes(sections, { ...options, used }),
+    };
+}

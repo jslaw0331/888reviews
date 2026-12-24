@@ -19,16 +19,3 @@ export const MORE_NAV = [
     { href: '/guides', label: 'Guides' },
     { href: '/news', label: 'News' },
 ] as const;
-
-export const SHEET_NAV = [
-    ...PRIMARY_NAV,
-    { href: '/slots', label: 'Games' },
-    ...GAME_NAV,
-    ...MORE_NAV,
-] as const;
-
-export type SearchItem = {
-    href: string;
-    title: string;
-    kind: string;
-};

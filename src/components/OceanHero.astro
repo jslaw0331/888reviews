@@ -1,0 +1,31 @@
+---
+import { pose } from '../lib/scenes.mjs';
+const { crumbs = [], hero, wide = false } = Astro.props;
+const side = Astro.slots.has('side');
+---
+<section class:list={['ocean', 'hero', { 'hero--wide': wide }]} aria-labelledby={hero.h1Id} data-ocean>
+    <div class="rays" aria-hidden="true"></div>
+    <canvas class="bubbles" aria-hidden="true"></canvas>
+    <div class="wrap hero__in">
+        <div class="glass hero__glass">
+            {crumbs.length > 0 && (
+                <nav class="crumbs" aria-label="Breadcrumb">
+                    <ol>{crumbs.map((c) => <li>{c.href ? <a href={c.href}>{c.text}</a> : <span aria-current="page">{c.text}</span>}</li>)}</ol>
+                </nav>
+            )}
+            <slot name="badge" />
+            {hero.kicker && <p class="hero__kick" set:html={hero.kicker} />}
+            <h1 id={hero.h1Id} set:html={hero.h1} />
+            <div class="hero__text" set:html={hero.text} />
+            {hero.pills?.length > 0 && <ul class="hero__pills">{hero.pills.map((p) => <li>{p}</li>)}</ul>}
+            <slot name="end" />
+        </div>
+        {side ? <slot name="side" /> : (
+            <div class:list={['hero__art', { 'hero__art--photo': hero.photo }]}>
+                {hero.photo && <img class="hero__photo" src={hero.photo.src} alt={hero.photo.alt} width="960" height="720" loading="eager" decoding="async">}
+                <Fragment set:html={pose(hero.pose, 'ab hero__ab', true)} />
+            </div>
+        )}
+    </div>
+    <div class="wave" aria-hidden="true"></div>
+</section>

@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import OceanHero from '../../components/OceanHero.astro';
+import { pose } from '../../lib/scenes.mjs';
 import { allSlots } from '../../lib/strapi.mjs';
 import { SITE, escapeHtml } from '../../lib/site.mjs';
 
@@ -46,40 +48,22 @@ const facts = [
         },
     ]}
 >
-    <div class="aba-shell">
-        <main class="aba-page slot-page" id="slot-page-root" data-cms="off">
-            <nav class="aba-page-crumbs" aria-label="Breadcrumb">
-                <ol>
-                    <li><a href="/">Home</a></li>
-                    <li><a href="/slots">Slots</a></li>
-                    <li aria-current="page">{slot.name}</li>
-                </ol>
-            </nav>
-            <section class="aba-page-hero" aria-labelledby="sv-title">
-                {cover ? (
-                    <img src={cover} alt={slot.name} class="aba-page-hero__logo" width="160" height="160" loading="eager" decoding="async">
-                ) : null}
-                <div>
-                    <p>Slot review</p>
-                    <h1 id="sv-title">{slot.name}</h1>
-                    <p>18+ | T&amp;Cs Apply</p>
-                    <p><a href="/reviews">Where to play</a></p>
-                </div>
+    <main id="main-content">
+        <OceanHero
+            crumbs={[{ text: 'Home', href: '/' }, { text: 'Slots', href: '/slots' }, { text: slot.name, href: '' }]}
+            hero={{ h1: escapeHtml(slot.name), h1Id: 'sv-title', kicker: 'Slot review', text: '<p>18+ | T&amp;Cs Apply</p>', pose: 'slots', photo: cover ? { src: cover, alt: slot.name } : null }}
+        >
+            <p slot="end" class="hero__btns"><a class="btn white" href="/reviews">Where to play</a></p>
+        </OceanHero>
+        <div class="wrap doc scenes">
+            <dl class="facts" id="sv-stats-bar">
+                <div><dt>RETURN TO PLAYER</dt><dd>{slot.rtp || 'Not yet verified'}</dd></div>
+                <div><dt>PROVIDER</dt><dd>{slot.providerName || 'Not yet verified'}</dd></div>
+            </dl>
+            <section class="sc split">
+                <div class="txt"><h2>Expert review</h2><Fragment set:html={facts} /></div>
+                <div class="art"><Fragment set:html={pose('inspect')} /></div>
             </section>
-            <section class="aba-page-facts" id="sv-stats-bar">
-                <div>
-                    <span>RETURN TO PLAYER</span>
-                    <strong>{slot.rtp || 'Not yet verified'}</strong>
-                </div>
-                <div>
-                    <span>PROVIDER</span>
-                    <strong>{slot.providerName || 'Not yet verified'}</strong>
-                </div>
-            </section>
-            <section class="aba-page-body">
-                <h2>Expert review</h2>
-                <div class="provider-body" id="sv-review-body" set:html={facts} />
-            </section>
-        </main>
-    </div>
+        </div>
+    </main>
 </BaseLayout>

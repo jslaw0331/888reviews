@@ -1,0 +1,10 @@
+---
+import OceanHero from './OceanHero.astro';
+import { parseMain } from '../lib/scenes.mjs';
+const { html } = Astro.props;
+const page = parseMain(html);
+---
+<main id="main-content">
+    <OceanHero crumbs={page.crumbs} hero={page.hero} />
+    <div class="wrap doc scenes" set:html={page.body} />
+</main>
