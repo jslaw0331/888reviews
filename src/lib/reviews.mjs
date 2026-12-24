@@ -34,13 +34,16 @@ const LOGOS = {
     'wsm-casino': '/media/017-wsm_casino_png_3764783a34.webp',
 };
 
+/** Logos drawn in white or gold, which come on their own dark background. */
+const DARK_LOGOS = new Set(['12play', 'god55', 'mamak24', 'me88', 'we88']);
+
 export function listReviews() {
     return fs
         .readdirSync(REVIEWS_DIR)
         .filter((name) => name.endsWith('.json'))
         .map((name) => {
             const review = JSON.parse(fs.readFileSync(path.join(REVIEWS_DIR, name), 'utf8'));
-            return { ...review, logo: LOGOS[review.slug] || '' };
+            return { ...review, logo: LOGOS[review.slug] || '', darkLogo: DARK_LOGOS.has(review.slug) };
         })
         .sort((a, b) => a.slug.localeCompare(b.slug));
 }

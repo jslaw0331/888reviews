@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroCasinos from '../components/home/HeroCasinos.astro';
 import CasinoList from '../components/home/CasinoList.astro';
+import CasinoPops from '../components/home/CasinoPops.astro';
 import CheckTiles from '../components/home/CheckTiles.astro';
 import { loadHtmlPage } from '../lib/html-page.mjs';
 import { parseMain } from '../lib/scenes.mjs';
@@ -58,6 +59,7 @@ const { body } = parseMain(mainHtml, { plan: PLAN });
             <a href="/how-we-rate">How we rate</a>
         </section>
         <CasinoList />
+        <CasinoPops />
         <CheckTiles />
         <div class="wrap doc scenes" set:html={body} />
     </main>

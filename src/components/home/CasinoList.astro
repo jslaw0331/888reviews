@@ -24,30 +24,23 @@ const filters = [
         </div>
         <Fragment set:html={pose('files')} />
     </div>
-    <div class="filters" role="group" aria-label="Filter by licence status">
-        {filters.map((f) => <button type="button" data-filter={f.key} aria-pressed={f.key === 'all' ? 'true' : 'false'}>{f.label} ({f.n})</button>)}
-    </div>
-    <div class="tw">
-        <table class="reg arch">
-            <caption>Casino reviews, in alphabetical order</caption>
-            <thead><tr><th scope="col">Casino</th><th scope="col">Score</th><th scope="col">Licence status</th><th scope="col">What we found</th><th scope="col">Review</th></tr></thead>
-            <tbody>
-                {rows.map((r) => (
-                    <tr data-status={r.licence.status}>
-                        <th scope="row">
-                            <a class="op" href={`/casino/${r.slug}`}>
-                                {r.logo ? <img class="logo" src={r.logo} alt="" width="150" height="60" loading="lazy" decoding="async"> : <span class="letter" aria-hidden="true">{r.name}</span>}
-                                <span>{r.name}</span>
-                            </a>
-                        </th>
-                        <td>Not yet scored</td>
-                        <td><span class={`chip ${r.licence.tone}`}>{r.licence.label}</span></td>
-                        <td>{r.licence.note}</td>
-                        <td><a href={`/casino/${r.slug}`}>Read review<span class="sr"> for {r.name}</span></a></td>
-                    </tr>
-                ))}
-            </tbody>
-        </table>
+    <div class="wall">
+        <div class="wall__top">
+            <div class="filters" role="group" aria-label="Filter by licence status">
+                {filters.map((f) => <button type="button" data-filter={f.key} aria-pressed={f.key === 'all' ? 'true' : 'false'}>{f.label} <span>{f.n}</span></button>)}
+            </div>
+            <p id="wall-hint">Casino reviews, in alphabetical order. Pick a logo for a short summary.</p>
+        </div>
+        <ul class="logos" aria-describedby="wall-hint">
+            {rows.map((r) => (
+                <li data-status={r.licence.status}>
+                    <a class:list={['tile', { dark: r.darkLogo, wide: r.logo.startsWith('/media/logos/') }]} href={`/casino/${r.slug}`} data-casino={r.slug}>
+                        {r.logo ? <img src={r.logo} alt={r.name} width="150" height="60" loading="lazy" decoding="async"> : <b>{r.name}</b>}
+                    </a>
+                </li>
+            ))}
+            <li class="logos__all"><a class="tile" href="/reviews">See all {rows.length} reviews</a></li>
+        </ul>
     </div>
     <p>Check the current offer and restrictions on each operator's own site. Terms change. Check them in the cashier before you deposit a single ringgit.</p>
     <p>Affiliate disclosure: we may earn a commission if you sign up through some links here. It doesn't change how we score operators. We don't run a casino or take bets, and we're not affiliated with 888 Holdings Plc or 888 Casino.</p>

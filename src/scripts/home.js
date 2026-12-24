@@ -54,7 +54,7 @@ document.querySelectorAll('[data-pop]').forEach((pop) => {
     });
     pop.addEventListener('close', () => {
         document.documentElement.classList.remove('locked');
-        opener?.querySelector?.('button')?.focus({ preventScroll: true });
+        (opener?.querySelector?.('button') ?? opener)?.focus({ preventScroll: true });
     });
 });
 
@@ -92,27 +92,32 @@ if (host) {
 
 /* ---------- licence filter ---------- */
 
-const rows = [...document.querySelectorAll('.arch tbody tr')];
+const tiles = [...document.querySelectorAll('.logos > li')];
 const buttons = [...document.querySelectorAll('[data-filter]')];
+
+document.querySelector('.logos')?.addEventListener('click', (event) => {
+    const tile = event.target.closest('[data-casino]');
+    if (!tile || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    openPop(tile.dataset.casino, tile);
+});
+
 buttons.forEach((button) => {
     button.addEventListener('click', () => {
-        // Rows still waiting for their scroll entrance must not stay invisible.
-        rows.forEach((row) => row.removeAttribute('style'));
-        const before = new Map(rows.map((row) => [row, row.hidden ? null : row.getBoundingClientRect().top]));
+        // Logos still waiting for their scroll entrance must not stay invisible.
+        tiles.forEach((tile) => tile.removeAttribute('style'));
+        const before = new Map(tiles.map((tile) => [tile, tile.hidden ? null : tile.getBoundingClientRect()]));
         buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-        rows.forEach((row) => {
-            row.hidden = button.dataset.filter !== 'all' && row.dataset.status !== button.dataset.filter;
+        tiles.forEach((tile) => {
+            tile.hidden = button.dataset.filter !== 'all' && tile.dataset.status !== button.dataset.filter;
         });
         if (still) return;
         dispatchEvent(new CustomEvent('page-height'));
-        let n = 0;
-        rows.filter((row) => !row.hidden).forEach((row) => {
-            const was = before.get(row);
-            const now = row.getBoundingClientRect().top;
-            if (now > innerHeight + 200) return;
-            const from = was === null ? { opacity: 0, transform: 'translateX(-28px)' } : { transform: `translateY(${was - now}px)` };
-            row.animate([from, { opacity: 1, transform: 'none' }], { duration: 440, delay: was === null ? n * 25 : 0, easing: 'cubic-bezier(.2, 1, .3, 1)', fill: 'backwards' });
-            n += 1;
+        tiles.filter((tile) => !tile.hidden).forEach((tile, i) => {
+            const was = before.get(tile);
+            const now = tile.getBoundingClientRect();
+            const from = was ? { transform: `translate(${was.left - now.left}px, ${was.top - now.top}px)` } : { opacity: 0, transform: 'scale(.7)' };
+            tile.animate([from, { opacity: 1, transform: 'none' }], { duration: 460, delay: was ? 0 : i * 14, easing: 'cubic-bezier(.2, 1, .3, 1)', fill: 'backwards' });
         });
     });
 });

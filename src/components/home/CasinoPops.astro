@@ -1,0 +1,36 @@
+---
+/** One short summary popup per casino, opened from Ah Ba's folders and from the logo wall. The detail is on the review page. */
+import { listReviews } from '../../lib/reviews.mjs';
+import { licenceOf } from '../../lib/licences.mjs';
+
+/** The review's opening, without the "This review covers" line. */
+function introOf(html) {
+    const lede = html.match(/<p class="c27-lede">(.*?)<\/p>/s)?.[1] ?? '';
+    return lede.replace(/<[^>]+>/g, '').replace(/ This \S+( \S+)? review .*$/s, '');
+}
+
+const casinos = listReviews().map((c) => ({ ...c, licence: licenceOf(c.slug), intro: introOf(c.bodyHtml) }));
+const FACTS = [
+    ['Our score', 'Not yet scored'],
+    ['Payout speed', 'Not yet verified'],
+    ['Payments', 'Not yet verified'],
+];
+---
+{casinos.map((c) => (
+    <dialog class="pop" id={`pop-${c.slug}`} data-pop={c.slug} aria-labelledby={`pop-${c.slug}-h`}>
+        <div class="pop__top">
+            <div class:list={["pop__logo", { dark: c.darkLogo }]}>{c.logo ? <img src={c.logo} alt="" width="150" height="60" loading="lazy" decoding="async"> : <b aria-hidden="true">{c.name}</b>}</div>
+            <div class="pop__head">
+                <h2 id={`pop-${c.slug}-h`}>{c.name}</h2>
+                <p><span class={`chip ${c.licence.tone}`}>{c.licence.label}</span></p>
+                <p>{c.licence.note}</p>
+            </div>
+            <button type="button" class="pop__x" data-close aria-label={`Close ${c.name}`}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></button>
+        </div>
+        <div class="pop__scroll">
+            <p class="pop__intro">{c.intro}</p>
+            <dl class="facts">{FACTS.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </div>
+        <div class="pop__end"><a class="btn" href={`/casino/${c.slug}`}>Read the full {c.name} review</a></div>
+    </dialog>
+))}

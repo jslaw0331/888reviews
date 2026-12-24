@@ -161,6 +161,13 @@ if (!still) {
         });
     });
 
+    // The casino logos bubble up together.
+    const logos = [...document.querySelectorAll('.logos > li')].filter(below);
+    if (logos.length) {
+        gsap.set(logos, { opacity: 0, y: 46, scale: 0.7 });
+        ScrollTrigger.batch(logos, { start: 'top 96%', once: true, onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: 'back.out(1.7)', stagger: 0.04, clearProps: 'transform,opacity' }) });
+    }
+
     // Table rows deal out like cards.
     document.querySelectorAll('.reg tbody').forEach((body) => {
         const items = [...body.rows].filter(below);
