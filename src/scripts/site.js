@@ -281,5 +281,5 @@ if (!still) {
     // Late images and fonts move things; measure again.
     addEventListener('load', () => ScrollTrigger.refresh());
     addEventListener('page-height', () => ScrollTrigger.refresh());
-    document.querySelectorAll('.faq details').forEach((d) => d.addEventListener('toggle', () => setTimeout(() => ScrollTrigger.refresh(), 450)));
+    document.querySelectorAll('.faq details, .fold details').forEach((d) => d.addEventListener('toggle', () => setTimeout(() => ScrollTrigger.refresh(), 450)));
 }

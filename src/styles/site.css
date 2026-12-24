@@ -386,6 +386,13 @@ ol.cells>li::before,.cells.num>.cell::before{counter-increment:c;content:counter
 @media(prefers-reduced-motion:reduce){.play__word.hit,.on .play__bulbs{animation:none}}
 .card h2{font-size:clamp(26px,2.6vw,34px)}
 .faqs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:24px 64px;align-items:start}.faqs .side{position:sticky;top:110px}.faqs .side .ab{width:min(100%,340px)}.faqs .txt>h3:first-child{margin-top:0}
+.duo:has(>.fold){gap:20px;align-items:start}.fold{border-radius:28px;background:var(--foam);transition:background .25s}
+.fold summary{position:relative;box-sizing:border-box;min-height:90px;display:flex;align-items:center;gap:16px;padding:10px 64px 10px 18px;border-radius:28px;list-style:none;cursor:pointer}.fold summary::-webkit-details-marker{display:none}.fold summary .ab{flex:none;width:74px;height:auto;transition:transform .4s var(--pop)}
+.fold summary h2{margin:0;font-size:22px;line-height:1.15}.fold summary::before,.fold summary::after{content:'';position:absolute;right:26px;top:calc(50% - 2px);width:18px;height:4px;border-radius:3px;background:var(--green);transition:transform .35s var(--pop)}.fold summary::after{transform:rotate(90deg)}.fold [open] summary::after{transform:rotate(0)}.fold [open] summary::before{transform:rotate(180deg)}
+@media(hover:hover){.fold summary:hover .ab{transform:translateY(-4px) rotate(-5deg) scale(1.08)}.fold:hover{background:var(--mint)}}.fold summary:focus-visible{outline:4px solid var(--mango);outline-offset:2px}
+.fold details::details-content{height:0;overflow:clip;transition:height .4s cubic-bezier(.2,1,.3,1),content-visibility .4s allow-discrete}.fold details[open]::details-content{height:auto}
+.fold__in{padding:2px 24px 18px}.fold__in ul{margin:0}.fold__in li:last-child{border-bottom:0}
+@media(prefers-reduced-motion:reduce){.fold details::details-content,.fold summary::before,.fold summary::after,.fold summary .ab{transition:none}}
 .faq details{border-bottom:1px solid var(--line)}
 .faq summary{list-style:none;font-weight:800;font-size:19px;line-height:1.4;padding:16px 48px 16px 0;cursor:pointer;position:relative}.faq summary::-webkit-details-marker{display:none}
 .faq summary::before,.faq summary::after{content:'';position:absolute;right:8px;top:28px;width:18px;height:3px;border-radius:3px;background:var(--green);transition:transform .35s var(--pop)}

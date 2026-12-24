@@ -410,6 +410,10 @@ function scene(section, x, [kind, opt = ''], art) {
     if (kind === 'cabinet') return cabinet(id, x, art);
     if (kind === 'lens') return `<section${id} class="sc glance"><div class="txt">${section.html}</div>${LENS}</section>`;
     if (kind === 'card' && opt === 'play') return PLAY[art](id, section.html);
+    if (kind === 'card' && opt === 'fold') {
+        const [title, list] = section.html.split(/(?<=<\/h2>)/);
+        return `<section${id} class="fold"><details><summary>${pose(art)}${title}</summary><div class="fold__in">${list}</div></details></section>`;
+    }
     if (kind === 'card') return `<section${id} class="card ${opt}"><div class="stage">${pose(art)}</div><div class="txt">${section.html}</div></section>`;
     if (kind === 'tiles') {
         let at;
