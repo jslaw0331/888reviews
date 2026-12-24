@@ -1,4 +1,5 @@
 import { onTouch } from './actor.js';
+import './sources.js';
 
 /* The hero of each page plays when it is pointed at or tapped. */
 const LENGTH = 3000;
@@ -87,8 +88,3 @@ if (limits) {
     switches.forEach((one) => one.addEventListener('change', show));
     show();
 }
-
-/* "See the sources" opens the folded list it leads to. */
-document.querySelectorAll('.checked a').forEach((link) => link.addEventListener('click', () => {
-    document.getElementById(link.hash.slice(1)).querySelector('details').open = true;
-}));

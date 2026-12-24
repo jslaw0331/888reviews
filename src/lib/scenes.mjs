@@ -931,12 +931,12 @@ function popups(id, html, art) {
 }
 
 /** The wallets of a table as cards in an open wallet. A card comes out of its pocket when a visitor asks for it; ewallet.js. */
-const PURSE = { "Touch 'n Go eWallet": 'ew-tap', DuitNow: 'pay-route', GrabPay: 'ew-car', ShopeePay: 'ew-bag', Boost: 'news-rocket', 'Skrill, Neteller, AstroPay': 'ew-globe' };
+const PURSE = { "Touch 'n Go eWallet": 'ew-tap', DuitNow: 'pay-route', GrabPay: 'ew-car', ShopeePay: 'ew-bag', Boost: 'news-rocket', 'GrabPay or Boost': 'ew-car', 'Skrill, Neteller, AstroPay': 'ew-globe' };
 function purse(id, x, art) {
     const { heads, rows, before, after } = gridOf(x);
     const slots = rows.map(([name, good, check], i) => {
         if (!PURSE[name]) throw new Error(`No card for ${name}`);
-        return `<li class="slot"><div class="wcard c${i}"><i aria-hidden="true">${thing(PURSE[name])}</i><button type="button" aria-expanded="false" aria-controls="wcard-${i}">${name}</button><dl id="wcard-${i}"><div><dt>${heads[1]}</dt><dd>${good}</dd></div><div><dt>${heads[2]}</dt><dd>${check}</dd></div></dl></div><i class="slot__pocket" aria-hidden="true"></i></li>`;
+        return `<li class="slot"><div class="wcard c${i}"><i aria-hidden="true">${thing(PURSE[name])}</i><button type="button" aria-expanded="false" aria-controls="wcard-${i}"><span><span class="sr">${heads[0]}: </span>${name}</span></button><dl id="wcard-${i}"><div><dt>${heads[1]}</dt><dd>${good}</dd></div><div><dt>${heads[2]}</dt><dd>${check}</dd></div></dl></div><i class="slot__pocket" aria-hidden="true"></i></li>`;
     });
     return `<section${id} class="sc purse"><noscript><style>.slot__pocket{display:none}.purse .slot{height:auto}.purse .wcard{position:static}.purse .wcard dl{visibility:visible}</style></noscript><div class="perch"><div class="txt">${before}</div>${pose(art)}</div><ul class="purse__in">${slots.join('')}</ul>${after.map((el) => x.$.html(el)).join('')}</section>`;
 }
@@ -944,8 +944,12 @@ function purse(id, x, art) {
 /** A table with one row and no figures in it yet: a receipt that is still waiting for them. */
 function receipt(id, x, art) {
     const { heads, rows, before, after } = gridOf(x);
-    if (rows.length !== 1 || rows[0].some((cell) => cell !== 'Not yet verified')) throw new Error('The empty receipt is only for a list with nothing verified yet');
-    return `<section${id} class="sc receipt"><div class="txt">${before}<div class="receipt__ab" aria-hidden="true">${pose(art)}</div></div><div class="receipt__out"><dl>${rows[0].map((cell, i) => `<div><dt>${heads[i]}</dt><dd>${cell}</dd></div>`).join('')}</dl></div>${after.map((el) => x.$.html(el)).join('')}</section>`;
+    // One row of blanks under many heads, or one blank per row.
+    const wide = rows.length === 1;
+    const lines = wide ? rows[0].map((cell, i) => [heads[i], cell]) : rows;
+    const say = (i) => (wide ? '' : `<span class="sr">${heads[i]}: </span>`);
+    if (lines.some((line) => line.length !== 2 || line[1] !== 'Not yet verified')) throw new Error('The empty receipt is only for a list with nothing verified yet');
+    return `<section${id} class="sc receipt"><div class="txt">${before}<div class="receipt__ab" aria-hidden="true">${pose(art)}</div></div><div class="receipt__out"><dl>${lines.map(([name, cell]) => `<div><dt>${say(0)}${name}</dt><dd>${say(1)}${cell}</dd></div>`).join('')}</dl></div>${after.map((el) => x.$.html(el)).join('')}</section>`;
 }
 
 /** The three steps of a deposit beside a phone to practise them on. The wallet asks for more than was typed, which is the point of step three. */
@@ -982,10 +986,19 @@ function offer(id, html, art) {
 /** The four places the text sends readers to, each behind its own door. */
 const DOORS = [['/reviews', 'Casino reviews', 'cup-pick'], ['/bonus', 'Bonus guide', 'bonus'], ['/guides', 'Guides', 'slot-book'], ['/news', 'News', 'deal-providers']];
 const WORD_DOORS = [['/online-casino-malaysia-legal', 'Legality guide', 'app-shield'], ['/fpx-casino-malaysia', 'FPX', 'pay-route'], ['/no-deposit-bonus-malaysia', 'No deposit', 'bon-free'], ['/slots', 'Slots', 'slot-cherry']];
+const LAW_DOORS = [['/reviews', 'Casino reviews', 'cup-pick'], ['/best-online-casino-malaysia-ringgit', 'MYR checklist', 'myr'], ['/editorial-team', 'Editorial team', 'bon-clip']];
+const PAY_DOORS = [['/duitnow-casino-malaysia', 'DuitNow', 'pay-route'], ['/touch-n-go-casino-malaysia', "Touch 'n Go", 'ew-tap'], ['/ewallet', 'E-wallet guide', 'pay-methods'], ['/best-online-casino-malaysia-ringgit', 'MYR checklist', 'myr'], ['/fast-withdrawal-casino-malaysia', 'Fast withdrawal', 'withdraw']];
+const DOOR_SETS = [
+    ['legality guide, FPX page, no deposit page and slots hub', WORD_DOORS],
+    ['casino reviews, bonus guide, guides and news', DOORS],
+    ['our casino reviews, our MYR checklist and our editorial team page', LAW_DOORS],
+    ["See DuitNow, Touch 'n Go, our e-wallet guide and our MYR checklist", PAY_DOORS],
+];
 function doors(id, html, art) {
-    const words = html.includes('legality guide, FPX page, no deposit page and slots hub');
-    if (!words && !html.replace(/<[^>]+>/g, '').includes('casino reviews, bonus guide, guides and news')) throw new Error('The doors follow the text');
-    return `<section${id} class="sc doors"><div class="perch"><div class="txt">${html}</div>${pose(art)}</div><ul>${(words ? WORD_DOORS : DOORS).map(([href, name, icon], i) => `<li><a class="door d${i}" href="${href}"><i class="door__frame" aria-hidden="true"><i class="door__in">${thing(icon)}</i><i class="door__leaf"></i></i><span>${name}</span></a></li>`).join('')}</ul></section>`;
+    const words = html.replace(/<[^>]+>/g, '');
+    const set = DOOR_SETS.find(([names]) => words.includes(names));
+    if (!set) throw new Error('The doors follow the text');
+    return `<section${id} class="sc doors n${set[1].length}"><div class="perch"><div class="txt">${html}</div>${pose(art)}</div><ul>${set[1].map(([href, name, icon], i) => `<li><a class="door d${i}" href="${href}"><i class="door__frame" aria-hidden="true"><i class="door__in">${thing(icon)}</i><i class="door__leaf"></i></i><span>${name}</span></a></li>`).join('')}</ul></section>`;
 }
 
 /** Trust and help pages; the moves are in trust.js. */
@@ -1094,6 +1107,60 @@ function limits(id, html, art) {
     return `<section${id} class="sc limits"><div class="txt">${html}</div><div class="limits__show"><div class="limits__ab" aria-hidden="true">${pose(art)}</div><div class="limits__panel"><p>Practice only. The real switches are in your casino account.</p>${LIMITS.map(([name, icon]) => `<label><i aria-hidden="true">${thing(icon)}</i><span>${name}</span><input type="checkbox" role="switch"></label>`).join('')}<p class="limits__say" role="status">0 of 4 switched on</p></div></div></section>`;
 }
 
+/** Casino law and payment pages; the moves are in pay.js. */
+/** A list of checks we have no result for yet: a coloured card each, with its status on a luggage tag. */
+function verify(id, x, art, icons, opt) {
+    const { heads, rows, before, after } = gridOf(x);
+    if (rows.length !== icons.length || rows.some((row) => row.at(-1) !== 'Not yet verified')) throw new Error('These cards are only for checks without a result yet');
+    const cards = rows.map(([check, look, status], i) => `<li><i aria-hidden="true">${thing(icons[i])}</i><h3><span class="sr">${heads[0]}: </span>${check}</h3><p><span class="sr">${heads[1]}: </span>${look}</p><p class="verify__tag"><span class="sr">${heads[2]}: </span>${status}</p></li>`);
+    return `<section${id} class="sc claims deck verify"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div>${opt === 'reload' ? RELOAD : ''}<ul class="n${rows.length}">${cards.join('')}</ul>${after.map((el) => x.$.html(el)).join('')}${opt === 'wires' ? WIRES : ''}</section>`;
+}
+/** Two steps that are easy to mix up: money into the wallet, and money out of it to a casino. */
+const RELOAD = `<div class="twice" aria-hidden="true"><i>${thing('app-storage')}<b>Bank</b></i><span class="twice__go"><b>1</b>Reload</span><i>${thing('ew-tap')}<b>Wallet</b></i><span class="twice__go two"><b>2</b>Pay</span><i>${thing('deal-limits')}<b>Casino</b></i></div>`;
+/** A practice transfer: one coin, two networks. */
+const WIRES = `<div class="wires"><div class="wires__txt"><h3>Practice: send one coin</h3><p class="wires__say" role="status">The casino's address is on network A. Which network do you send on?</p><button type="button" class="btn wires__again" hidden>Send another coin</button></div><div class="wires__stage"><i class="wires__coin" aria-hidden="true"></i><button type="button" class="wires__pipe a"><span>Network A</span></button><button type="button" class="wires__pipe b"><span>Network B</span></button></div></div>`;
+
+/** A casino cashier to practise on. Each answer leads to what the page says to do next. */
+const CASHIERS = {
+    label: { needs: 'Go by what the cashier shows', ask: 'What does the cashier call it?', picks: ['FPX', 'DuitNow Online Banking', 'Something else'] },
+    listed: { needs: 'DuitNow', ask: 'Is DuitNow listed for your account?', picks: ['Yes, it is there', 'No, only a logo'] },
+};
+function cashier(id, html, art, opt) {
+    const { needs, ask, picks } = CASHIERS[opt];
+    if (!textOf(html).includes(needs)) throw new Error('The practice cashier follows the text');
+    return `<section${id} class="sc cashier"><div class="txt">${html}</div><div class="cashier__show"><div class="cashier__ab" aria-hidden="true">${pose(art)}</div><div class="phone"><div class="phone__screen" data-cashier="${opt}"><small>Practice only, no real money</small><b>${ask}</b>${picks.map((pick) => `<button type="button" aria-pressed="false">${pick}</button>`).join('')}<p role="status">Tap what you see.</p></div></div></div></section>`;
+}
+
+/** What a dated test has to record, beside two stopwatches: one for the casino and one for the payment provider. */
+function clocks(id, { $, top, list }, art) {
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const at = top.indexOf(list);
+    const rows = $(list).children('li').toArray().map((li) => $(li).html());
+    if (rows.length !== 5 || !/approved it, and when the money arrived/.test(rows[3])) throw new Error('The two stopwatches follow the five parts of a test');
+    const clock = (name) => `<div class="clock"><i aria-hidden="true"><u></u></i><b>${name}</b><span>0.0 s</span></div>`;
+    return `<section${id} class="sc clocks"><div class="clocks__txt"><div class="txt">${html(top.slice(0, at))}</div><ol>${rows.map((row, i) => `<li><b aria-hidden="true">${i + 1}</b><span>${row}</span></li>`).join('')}</ol></div><div class="clocks__show"><div class="clocks__ab" aria-hidden="true">${pose(art)}</div><div class="clocks__pair">${clock('Casino')}${clock('Payment provider')}</div><button type="button" class="btn">Request a withdrawal</button><p class="clocks__say" role="status">Practice run. Time both clocks yourself.</p></div>${html(top.slice(at + 1))}</section>`;
+}
+
+/** Three steps as three toll gates. A gate opens when its step is ticked, and the car drives as far as it can. */
+function gates(id, x, art) {
+    const { intro, parts, tail } = headed(x);
+    if (parts.length !== 3) throw new Error('The road has three gates');
+    return `<section${id} class="sc gates"><div class="perch"><div class="txt">${intro}</div>${pose(art)}</div><div class="road" aria-hidden="true"><i class="road__car">${thing('ew-car')}</i>${[1, 2, 3].map((n) => `<i class="gate g${n}"><b>${n}</b><u></u></i>`).join('')}</div><ol>${parts.map((part, i) => `<li><label><input type="checkbox" aria-label="Step ${i + 1} checked"><span aria-hidden="true"></span></label><div>${part}</div></li>`).join('')}</ol><p class="gates__say" role="status">Tick a step to open its gate.</p>${tail}</section>`;
+}
+
+/** The four statutes the text names, as books on a shelf. */
+const STATUTES = [['Common Gaming Houses Act', '1953'], ['Betting Act', '1953'], ['Pool Betting Act', '1967'], ['Lotteries Act', '1952']];
+function statutes(id, html, art) {
+    if (STATUTES.some(([name, year]) => !textOf(html).includes(`${name} ${year}`))) throw new Error('The books follow the laws in the text');
+    return `<section${id} class="sc statutes"><div class="txt">${html}</div><div class="statutes__show" aria-hidden="true"><div class="statutes__ab">${pose(art)}</div><div class="statutes__row">${STATUTES.map(([name, year], i) => `<i class="tome t${i}"><b>${name}</b><span>${year}</span></i>`).join('')}</div></div></section>`;
+}
+
+/** A licence badge from a casino's footer. The back says what it leaves out. */
+function badge(id, html, art) {
+    if (!/not a Malaysian licence|It says nothing about whether the operator may offer services in Malaysia/.test(textOf(html))) throw new Error('The badge follows the text');
+    return `<section${id} class="sc badge"><div class="txt">${html}</div><div class="badge__show"><div class="badge__ab" aria-hidden="true">${pose(art)}</div><button type="button" class="badge__card" aria-pressed="false"><span class="badge__front"><i aria-hidden="true">${thing('ew-globe')}</i><b>Offshore licence</b><small>Turn it over</small></span><span class="badge__back"><b>Not a Malaysian licence</b><span>It shows a regulator somewhere else, and nothing about Malaysia.</span></span></button></div></section>`;
+}
+
 /** Topic tiles that lead to the shelf of the same name. */
 const toShelves = (html) => SHELVES.reduce((out, { id, name }) => {
     const head = `<h3>${esc(name)}</h3>`;
@@ -1132,6 +1199,12 @@ function scene(section, x, [kind, opt = '', , icons], art, ids) {
     if (kind === 'envelope') return envelope(id, x, art, icons);
     if (kind === 'lexicon') return lexicon(id, x, art, icons);
     if (kind === 'limits') return limits(id, section.html, art);
+    if (kind === 'verify') return verify(id, x, art, icons, opt);
+    if (kind === 'cashier') return cashier(id, section.html, art, opt);
+    if (kind === 'clocks') return clocks(id, x, art);
+    if (kind === 'gates') return gates(id, x, art);
+    if (kind === 'statutes') return statutes(id, section.html, art);
+    if (kind === 'badge') return badge(id, section.html, art);
     if (kind === 'says') return says(id, section.html, icons);
     if (kind === 'board') return board(id, x, art);
     if (kind === 'frame') return frame(id, section.html, art);

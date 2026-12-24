@@ -16,6 +16,7 @@ import RouletteMotion from '../components/RouletteMotion.astro';
 import SlotsMotion from '../components/SlotsMotion.astro';
 import ReviewsMotion from '../components/ReviewsMotion.astro';
 import TrustMotion from '../components/TrustMotion.astro';
+import PayMotion from '../components/PayMotion.astro';
 import { ROOT_SLUGS, STATIC_PAGES } from '../lib/site.mjs';
 import { completedGuides, completedNews, injectListing } from '../lib/strapi.mjs';
 
@@ -24,6 +25,7 @@ export function getStaticPaths() {
 }
 
 const TRUST = ['how-we-rate', 'editorial-team', 'complaints', 'glossary', 'responsible-gambling-malaysia'];
+const PAY = ['online-casino-malaysia-legal', 'touch-n-go-casino-malaysia', 'duitnow-casino-malaysia', 'fpx-casino-malaysia', 'crypto-casino-malaysia', 'fast-withdrawal-casino-malaysia'];
 const slug = Astro.params.slug;
 const file = STATIC_PAGES[`/${slug}`];
 if (!file) throw new Error(`No static page for /${slug}`);
@@ -36,7 +38,7 @@ if (slug === 'news') {
     page = withMainHtml(page, injectListing(page.mainHtml, 'news-grid', completedNews(), 'news'));
 }
 ---
-<BaseLayout {...page} {...(['reviews', 'slots', 'blackjack', 'roulette', 'baccarat', 'guides', 'news', 'casino-apps-malaysia', 'ewallet', 'about', ...TRUST].includes(slug) && { bodyClass: `at-${slug}${TRUST.includes(slug) ? ' trust' : ''}` })}>
+<BaseLayout {...page} {...(['reviews', 'slots', 'blackjack', 'roulette', 'baccarat', 'guides', 'news', 'casino-apps-malaysia', 'ewallet', 'about', ...TRUST, ...PAY].includes(slug) && { bodyClass: `at-${slug}${[...TRUST, ...PAY].includes(slug) ? ' trust' : ''}` })}>
     <ContentPage html={page.mainHtml} look={LOOKS[slug]} />
     {slug === 'live' && <LiveMotion />}
     {slug === 'blackjack' && <BlackjackMotion />}
@@ -48,6 +50,7 @@ if (slug === 'news') {
     {slug === 'ewallet' && <EwalletMotion />}
     {slug === 'about' && <AboutMotion />}
     {TRUST.includes(slug) && <TrustMotion />}
+    {PAY.includes(slug) && <PayMotion />}
     {slug === 'slots' && <><CasinoPops only={['1xbet', '20-bet', 'bc-game', 'bk-8', 'm88', 'melbet']} /><SlotsMotion /></>}
     {slug === 'reviews' && <><CasinoPops /><ReviewsMotion /></>}
 </BaseLayout>
