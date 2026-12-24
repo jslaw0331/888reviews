@@ -411,8 +411,8 @@ if (diceCard) {
     playable(diceCard, 2100, () => {
         act();
         games.forEach((game) => game.classList.remove('on'));
-        let next = Math.floor(Math.random() * (games.length - 1));
-        if (next >= last && last >= 0) next += 1;
+        let next = Math.floor(Math.random() * (last < 0 ? games.length : games.length - 1));
+        if (last >= 0 && next >= last) next += 1; // never the same game twice running
         last = next;
         word.classList.remove('hit');
         if (!still) word.textContent = '';
