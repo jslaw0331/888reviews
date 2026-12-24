@@ -329,6 +329,29 @@ function vault(id, { $, top, list }, art) {
 <p class="vault__say" role="status">Tick all five steps to let Ah Ba out.</p></div></div>${html(top.slice(top.indexOf(list) + 1))}</section>`;
 }
 
+/** The worked wagering example as a wheel: one lap bets the bonus once. The figures are read out of the text, so the two can't drift apart. */
+function laps(id, { $, top }) {
+    const text = top.map((el) => $(el).text()).join(' ');
+    const [, bonus, times] = text.match(/RM(\d+) bonus with (\d+)x/) ?? [];
+    const edge = Number(text.match(/edge were (\d+)%/)?.[1]);
+    const bets = `RM${(bonus * times).toLocaleString('en')}`;
+    const loss = `RM${(bonus * times * edge) / 100}`;
+    if (top.length !== 4 || Number(times) !== 35 || !text.includes(bets) || !text.includes(loss)) throw new Error('The wagering wheel no longer matches its text');
+    // The two totals light up when the wheel gets to them.
+    for (const [el, sum] of [[top[2], bets], [top[3], loss]]) $(el).html($(el).html().replace(sum, `<mark>${sum}</mark>`));
+    const lamps = Array.from({ length: 35 }, (_, i) => {
+        const turn = ((i + 0.5) / 35) * 2 * Math.PI - Math.PI / 2;
+        return `<circle cx="${(320 + Math.cos(turn) * 294).toFixed(1)}" cy="${(320 + Math.sin(turn) * 294).toFixed(1)}" r="9.5"/>`;
+    });
+    const spent = 100 / edge; // the lap on which the expected loss has used up the bonus
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    return `<section${id} class="sc laps deep" data-bonus="${bonus}" data-edge="${edge}"><div class="laps__top"><div class="laps__wheel" aria-hidden="true">${actor('wheel', 640, 666)}<svg viewBox="0 0 640 666">${lamps.join('')}</svg></div><div class="txt">${html(top.slice(0, 3))}</div></div>
+<div class="laps__board"><dl><div><dt>Laps</dt><dd><span data-laps>0</span> of 35</dd></div><div><dt>Bets placed</dt><dd data-bets>RM0</dd></div><div><dt>Expected loss at a ${edge}% edge</dt><dd data-loss>RM0</dd></div></dl>
+<div class="laps__track" style="--spent:${spent / 35}"><input type="range" min="0" max="35" value="0" aria-label="Laps run"><p aria-hidden="true"><span>Bonus used up, lap ${spent}</span></p></div>
+<div class="laps__foot"><p class="laps__say" role="status">Each lap bets the RM${bonus} bonus once.</p><button class="btn" type="button" data-run>Run the 35 laps</button></div></div>
+<div class="laps__end">${html(top.slice(3))}</div></section>`;
+}
+
 /** A five-step stamp card. Each step is a tick box that Ah Ba's stamp comes down on. */
 function stamps(id, { $, top, list }, art) {
     const steps = $(list).children('li').toArray();
@@ -446,6 +469,7 @@ function scene(section, x, [kind, opt = '', , icons], art) {
     if (kind === 'studios') return studios(id, section.html);
     if (kind === 'table') return dealt(id, section.html);
     if (kind === 'vault') return vault(id, x, art);
+    if (kind === 'laps') return laps(id, x);
     if (kind === 'stamps') return stamps(id, x, art);
     if (kind === 'tickets') return tickets(id, x, art, icons);
     if (kind === 'cabinet') return cabinet(id, x, art);

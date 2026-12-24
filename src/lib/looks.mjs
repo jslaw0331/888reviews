@@ -30,7 +30,7 @@ export const LOOKS = {
             ['tickets', '', 'dice', ['bon-spins', 'live-roulette', 'myr', 'bon-low']],
             ['tiles', 'gold', 'coins', ['bonus', 'bon-spins', 'bon-free']],
             ['tiles', '', 'trophy', ['bon-reload', 'bon-vip', 'bon-low']],
-            ['panel', 'deep flip', 'book'],
+            ['laps', '', 'book'],
             ['stamps', '', 'clipboard'],
             ['card', 'foam', 'phone'],
             ['card', 'gold', 'warning'],
