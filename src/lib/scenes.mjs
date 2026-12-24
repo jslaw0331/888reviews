@@ -108,6 +108,7 @@ function cleaner($) {
             return `<a${cls}${attrs(el, ['href', 'rel', 'target'])}>${kids(el)}</a>`;
         }
         if (el.name === 'span' && has(el, 'sr-only')) return `<span class="sr">${kids(el)}</span>`;
+        if (el.name === 'span' && has(el, 'review-list-letter')) return `<span class="letter" aria-hidden="true">${kids(el)}</span>`;
         if (['ul', 'ol'].includes(el.name) && has(el, 'c27-links')) return `<ul class="links">${kids(el)}</ul>`;
         if (KEEP.has(el.name)) {
             const cls = has(el, 'c27-lede') ? ' class="lede"' : '';
