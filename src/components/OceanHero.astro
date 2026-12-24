@@ -10,7 +10,21 @@ const side = Astro.slots.has('side');
         <div class="glass hero__glass">
             {crumbs.length > 0 && (
                 <nav class="crumbs" aria-label="Breadcrumb">
-                    <ol>{crumbs.map((c) => <li>{c.href ? <a href={c.href}>{c.text}</a> : <span aria-current="page">{c.text}</span>}</li>)}</ol>
+                    <ol>{crumbs.map((c, i) => (
+                        <li>
+                            {c.href ? (
+                                <a href={c.href}>
+                                    {i === 0 && <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M9.1 2.4a1.4 1.4 0 0 1 1.8 0l6.4 5.4c.9.8.4 2.2-.8 2.2H16v5.6c0 1-.8 1.9-1.9 1.9h-2.4v-3.6a1.7 1.7 0 0 0-3.4 0v3.6H5.9A1.9 1.9 0 0 1 4 15.6V10h-.5c-1.2 0-1.7-1.4-.8-2.2z" fill="currentColor"/></svg>}
+                                    <span class="crumbs__name">{c.text}</span>
+                                </a>
+                            ) : (
+                                <span class="crumbs__here" aria-current="page">
+                                    <img src="/assets/img/aba/things/crumb-head.webp" alt="" width="150" height="111" decoding="async">
+                                    <span class="crumbs__name">{c.text}</span>
+                                </span>
+                            )}
+                        </li>
+                    ))}</ol>
                 </nav>
             )}
             <slot name="badge" />
