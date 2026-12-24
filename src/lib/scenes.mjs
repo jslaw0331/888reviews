@@ -622,13 +622,23 @@ function ghosts(id, x, art, icons) {
     return `<section${id} class="sc awards ghosts"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div><ul class="cabinet">${cups.join('')}</ul>${after.map((el) => x.$.html(el)).join('')}</section>`;
 }
 
-/** Each row of a table as a big playing card. */
-const SUITS = ['♣', '♦', '♠', '♥'];
-function hand(id, x, art, icons) {
+/** One playing card. Without a face it lies face down. */
+const bcard = (cls, value, suit) => `<i class="bcard ${cls}${'♦♥'.includes(suit) ? ' red' : ''}"><span><b>${value}<em>${suit}</em></b><u>${suit}</u></span><s></s></i>`;
+
+/** Each blackjack variant as a small table that acts out its difference when it is pointed at or tapped. Nobody wins on any of them. */
+const TABLES = {
+    'Classic blackjack': `<p class="who d">Dealer</p><p class="who y">You</p>${bcard('a', '10', '♠')}${bcard('b down', '3', '♦')}${bcard('c late', '4', '♣')}${bcard('e', '9', '♥')}${bcard('f', '8', '♣')}<b class="tag">17</b>`,
+    'European blackjack': `<p class="who d">Dealer</p><p class="who y">You</p><i class="slot"></i>${bcard('a', '10', '♣')}${bcard('b late', '7', '♥')}${bcard('e', '6', '♠')}${bcard('f', '5', '♦')}`,
+    'Lightning Blackjack': `<p class="who d">Dealer</p><p class="who y">You</p>${bcard('a', '9', '♦')}${bcard('b down', '8', '♠')}${bcard('e', '10', '♥')}${bcard('f', '7', '♠')}<b class="tag">×?</b><img class="bolt" src="/assets/img/aba/things/bj-bolt.webp" alt="" loading="lazy" decoding="async">`,
+    'Multi-hand blackjack': [['8', '♣', '6', '♥'], ['10', '♦', '4', '♠'], ['5', '♠', '9', '♦']].map(([a, s, b, t], i) => `${bcard(`h${i} one`, a, s)}${bcard(`h${i} two`, b, t)}<i class="chip h${i}"></i>`).join(''),
+};
+function hand(id, x, art) {
     const { heads, rows, before, after } = gridOf(x);
-    if (rows.length !== icons.length) throw new Error('Every playing card needs a picture');
-    const cards = rows.map((row, n) => `<li class="pcard${n % 2 ? ' red' : ''}"><i class="pcard__pip" aria-hidden="true">${SUITS[n % 4]}</i><i class="pcard__art" aria-hidden="true">${thing(icons[n])}</i><h3><span class="sr">${heads[0]}: </span>${row[0]}</h3><dl>${row.slice(1).map((value, i) => `<div><dt>${heads[i + 1]}</dt><dd>${value}</dd></div>`).join('')}</dl><i class="pcard__pip" aria-hidden="true">${SUITS[n % 4]}</i></li>`);
-    return `<section${id} class="sc hand"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div><ul class="hand__row">${cards.join('')}</ul>${after.map((el) => x.$.html(el)).join('')}</section>`;
+    const items = rows.map((row, n) => {
+        if (!TABLES[row[0]]) throw new Error(`No table for ${row[0]}`);
+        return `<li class="vtable" data-game="${n}"><div class="vtable__felt" aria-hidden="true">${TABLES[row[0]]}</div><h3><span class="sr">${heads[0]}: </span>${row[0]}</h3><dl>${row.slice(1).map((value, i) => `<div><dt>${heads[i + 1]}</dt><dd>${value}</dd></div>`).join('')}</dl></li>`;
+    });
+    return `<section${id} class="sc hand"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div><ul class="hand__row">${items.join('')}</ul>${after.map((el) => x.$.html(el)).join('')}</section>`;
 }
 
 /** The five steps of a blackjack round, with a hand on the table that follows them. blackjack.js deals it. The dealer ends up closer, so nobody is shown winning money. */
@@ -646,7 +656,7 @@ function round(id, { $, top, list }, art) {
     if (steps.length !== 5 || !MOVES.every((move) => steps[2].toLowerCase().includes(move.toLowerCase()))) throw new Error('The blackjack table follows five steps, and the third names the four moves');
     const at = top.indexOf(list);
     const html = (els) => els.map((el) => $.html(el)).join('');
-    const cards = ROUND.map(([place, value, suit]) => `<i class="bcard ${place}${'♦♥'.includes(suit) ? ' red' : ''}"><span><b>${value}<em>${suit}</em></b><u>${suit}</u></span><s></s></i>`);
+    const cards = ROUND.map((card) => bcard(...card));
     const notes = top.slice(at + 1).filter((el) => $(el).text().trim()).map((el) => `<div>${$.html(el)}</div>`);
     return `<section${id} class="sc round"><div class="txt">${html(top.slice(0, at))}</div>
 <div class="round__room"><div class="round__show" data-step="2" aria-hidden="true"><div class="round__ab">${actor(art, 600, 533)}</div><div class="round__felt"><p class="round__sum dealer">Dealer <b>9</b></p><p class="round__sum you">You <b>16</b></p><i class="round__bet"></i>${cards.join('')}<ul>${MOVES.map((move) => `<li>${move}</li>`).join('')}</ul></div></div>
@@ -709,7 +719,7 @@ function scene(section, x, [kind, opt = '', , icons], art) {
     if (kind === 'shelf') return shelf(id, x, art);
     if (kind === 'arcade') return arcade(id, x, art, icons);
     if (kind === 'ghosts') return ghosts(id, x, art, icons);
-    if (kind === 'hand') return hand(id, x, art, icons);
+    if (kind === 'hand') return hand(id, x, art);
     if (kind === 'round') return round(id, x, art.replace('play-', ''));
     if (kind === 'duel') return duel(id, x, opt, icons);
     if (kind === 'stakes') return stakes(id, x, art, icons);

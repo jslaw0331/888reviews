@@ -74,7 +74,7 @@ export const LOOKS = {
             ['panel', 'deep', 'trophy'],
             ['ghosts', '', 'files', ['cup-pick', 'cup-jackpot', 'cup-live', 'cup-mobile']],
             ['tiles', 'gold', 'hello', ['pay-methods', 'bj-chat', 'bj-rng']],
-            ['hand', '', 'cards', ['bj-classic', 'bj-euro', 'bj-lightning', 'bj-multi']],
+            ['hand', '', 'cards'],
             ['round', '', 'play-dealer'],
             ['duel', '', 'monitor', ['monitor', 'play-live']],
             ['duel', 'sun', 'gift', ['gift', 'scope']],

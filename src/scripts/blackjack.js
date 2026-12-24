@@ -3,6 +3,11 @@ import { actor, onTouch } from './actor.js';
 /* Ah Ba turns over the 3:2 card whenever he is pointed at or tapped. */
 onTouch('.hero__art--act', 48, 3800);
 
+/* The small tables play while they are pointed at; on touch screens a tap plays them, and another tap puts the cards back. */
+document.querySelectorAll('.vtable').forEach((table) => {
+    table.addEventListener('pointerup', (event) => event.pointerType !== 'mouse' && table.classList.toggle('go'));
+});
+
 /* The practice round: every step sets the table to one moment of the same hand. */
 const room = document.querySelector('.round__room');
 
