@@ -21,4 +21,23 @@ export const LOOKS = {
             ['card', 'fold', 'stack'],
         ],
     },
+    bonus: {
+        act: ['bonus', 600, 507],
+        plan: [
+            ['panel', 'deep flip', 'calendar'],
+            ['tickets', '', 'gift', ['bonus']],
+            ['tiles', 'mint', 'shield', ['licence', 'bon-value', 'bon-fair', 'live-dice', 'pay-methods']],
+            ['tickets', '', 'dice', ['bon-spins', 'live-roulette', 'myr', 'bon-low']],
+            ['tiles', 'gold', 'coins', ['bonus', 'bon-spins', 'bon-free']],
+            ['tiles', '', 'trophy', ['bon-reload', 'bon-vip', 'bon-low']],
+            ['panel', 'deep flip', 'book'],
+            ['stamps', '', 'clipboard'],
+            ['card', 'foam', 'phone'],
+            ['card', 'gold', 'warning'],
+            ['split', '', 'scope'],
+            ['faq', '', 'question'],
+            ['card', 'fold', 'sign'],
+            ['card', 'fold', 'stack'],
+        ],
+    },
 };

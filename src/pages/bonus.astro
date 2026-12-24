@@ -3,45 +3,42 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BonusCalculator from '../components/BonusCalculator.astro';
 import OceanHero from '../components/OceanHero.astro';
 import { loadHtmlPage } from '../lib/html-page.mjs';
+import { LOOKS } from '../lib/looks.mjs';
 import { parseMain, pose } from '../lib/scenes.mjs';
 
 const page = loadHtmlPage('bonus-hub.html');
-const PLAN = [
-    ['panel', 'deep flip', 'calendar'],
-    ['tiles', 'tab', 'gift'],
-    ['tiles', 'mint', 'shield'],
-    ['tiles', 'tab', 'dice'],
-    ['tiles', 'gold', 'coins'],
-    ['tiles', '', 'trophy'],
-    ['panel', 'deep flip', 'book'],
-    ['tiles', '', 'clipboard'],
-    ['card', 'foam', 'phone'],
-    ['card', 'gold', 'warning'],
-    ['split', '', 'scope'],
-    ['faq', '', 'question'],
-    ['card', 'line', 'sign'],
-    ['card', 'line', 'stack'],
-];
-const { hero, crumbs, body } = parseMain(page.mainHtml, { plan: PLAN });
-hero.text += "<p>Put in the offer you're looking at and see how much betting it takes.</p>";
+const look = LOOKS.bonus;
+const { hero, crumbs, body: scenes } = parseMain(page.mainHtml, look);
+hero.text += '<p class="hero__btns"><a class="btn" href="#calculator">Work out a bonus</a></p>';
+// The worked example in the text can be put on the scale above it.
+const EXAMPLE = 'not a promise about any game.</p>';
+if (!scenes.includes(EXAMPLE)) throw new Error('The worked example is no longer in the text');
+const body = scenes.replace(EXAMPLE, `${EXAMPLE}<p><button class="btn" type="button" data-example>Put this example on the scale</button></p>`);
 const TERMS = [
-    ['Wagering requirement', 'How many times you must bet the bonus, or the bonus and deposit, before you can withdraw.'],
-    ['Game contribution', 'Slots often count fully. Table games often count much less, or nothing.'],
-    ['Maximum bet', 'The most you can stake per round while the bonus is active. Going over can cancel it.'],
-    ['Withdrawal cap', 'The most you can cash out from bonus winnings, however much you win.'],
-    ['Expiry', 'How long you have to finish. Leftover bonus money is usually lost.'],
-    ['Excluded payments', "Some e-wallet deposits don't qualify. Check the list before you pay."],
+    ['wager', 'Wagering requirement', 'How many times you must bet the bonus, or the bonus and deposit, before you can withdraw.'],
+    ['count', 'Game contribution', 'Slots often count fully. Table games often count much less, or nothing.'],
+    ['maxbet', 'Maximum bet', 'The most you can stake per round while the bonus is active. Going over can cancel it.'],
+    ['cap', 'Withdrawal cap', 'The most you can cash out from bonus winnings, however much you win.'],
+    ['expiry', 'Expiry', 'How long you have to finish. Leftover bonus money is usually lost.'],
+    ['excluded', 'Excluded payments', "Some e-wallet deposits don't qualify. Check the list before you pay."],
 ];
 ---
 <BaseLayout {...page} bodyClass="bonus">
     <main id="main-content">
-        <OceanHero crumbs={crumbs} hero={hero}><BonusCalculator slot="side" /></OceanHero>
+        <OceanHero crumbs={crumbs} hero={hero} />
         <div class="wrap doc scenes">
-            <section class="sc">
+            <BonusCalculator />
+            <section class="sc contract">
                 <div class="perch"><h2>Find these terms before you claim</h2><Fragment set:html={pose('inspect')} /></div>
-                <div class="cells">{TERMS.map(([name, text]) => <div class="cell"><h3>{name}</h3><p>{text}</p></div>)}</div>
+                <div class="contract__sheet">
+                    <ul>{TERMS.map(([art, name, text]) => (
+                        <li>
+                            <img src={`/assets/img/aba/things/bon-${art}.webp`} alt="" loading="lazy" decoding="async">
+                            <div><h3><span>{name}</span></h3><p>{text}</p></div>
+                        </li>
+                    ))}</ul>
+                </div>
             </section>
-            {hero.photo && <img class="wide" src={hero.photo.src} alt={hero.photo.alt} width="960" height="720" loading="lazy" decoding="async">}
             <Fragment set:html={body} />
             <section class="sc band">
                 <div class="txt"><h2>Now check who is offering it</h2><p><a class="btn" href="/reviews">Browse casino reviews</a></p></div>

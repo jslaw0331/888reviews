@@ -6,8 +6,9 @@ const FIELDS = [
     { key: 'edge', label: 'House edge, if you know it', min: 1, max: 10, step: 1, value: 4, before: '', after: '%' },
 ];
 ---
+<section class="sc weigh" id="calculator">
+<div class="txt weigh__top"><h2>What would you have to bet?</h2><p>Put in the offer you're looking at and see how much betting it takes.</p></div>
 <form class="calc" data-calc>
-    <h2>What would you have to bet?</h2>
     {FIELDS.map((f) => (
         <label class="calc__row">
             <span><span>{f.label}</span><output data-before={f.before} data-after={f.after}>{f.before}{f.value}{f.after}</output></span>
@@ -21,25 +22,57 @@ const FIELDS = [
     </div>
     <p class="calc__note">Starting figures are an example, not a real offer. Expected loss is a long-run average, and assumes every bet counts fully.</p>
 </form>
+<div class="weigh__show">
+    <p class="weigh__say" role="status" data-verdict>The betting is expected to cost more than the bonus.</p>
+    <div class="weigh__ab" aria-hidden="true"><i class="play__act"><img src="/assets/img/aba/poses/play-scale.webp" alt="" width="680" height="584" loading="lazy" decoding="async"></i></div>
+    <div class="weigh__tags"><p><span>Bonus</span><b>RM <span data-bonus>200</span></b></p><p><span>Expected loss</span><b>RM <span data-loss>280</span></b></p></div>
+</div>
+</section>
 
 <script>
+    import '../scripts/bonus.js';
+    import { actor } from '../scripts/actor.js';
+
     const form = document.querySelector<HTMLFormElement>('[data-calc]');
-    if (form) {
+    const show = document.querySelector<HTMLElement>('.weigh__show');
+    if (form && show) {
         const shown: Record<string, number> = { total: 7000, loss: 280, bonus: 200 };
         const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
         const say = (n: number) => Math.round(n).toLocaleString('en-MY');
         const roll = (key: string, to: number) => {
-            const el = form.querySelector(`[data-${key}]`)!;
+            const els = document.querySelectorAll(`.weigh [data-${key}]`);
             const from = shown[key];
             const start = performance.now();
             shown[key] = to;
             const step = (now: number) => {
                 if (shown[key] !== to) return;
                 const t = still ? 1 : Math.min(1, (now - start) / 380);
-                el.textContent = say(from + (to - from) * (1 - (1 - t) ** 3));
+                els.forEach((el) => (el.textContent = say(from + (to - from) * (1 - (1 - t) ** 3))));
                 if (t < 1) requestAnimationFrame(step);
             };
             requestAnimationFrame(step);
+        };
+        // The balance has 32 frames, from the bonus pan right down to the loss pan right down. It is level when both are worth the same.
+        const LEVEL = 15.5;
+        const frameFor = (loss: number, bonus: number) => Math.round(LEVEL + LEVEL * Math.max(-1, Math.min(1, Math.log2(loss / bonus) / 2)));
+        let at = frameFor(shown.loss, shown.bonus);
+        let goal = at;
+        let timer = 0;
+        const balance = actor(show, 32, 0, at);
+        const verdict = show.querySelector('[data-verdict]')!;
+        const weigh = (loss: number, bonus: number) => {
+            goal = frameFor(loss, bonus);
+            const gap = loss / bonus;
+            const text = gap > 1.05 ? 'The betting is expected to cost more than the bonus.' : gap < 0.95 ? 'The betting is expected to cost less than the bonus.' : 'The betting is expected to cost about as much as the bonus.';
+            if (verdict.textContent !== text) verdict.textContent = text;
+            if (timer) return;
+            timer = window.setInterval(() => {
+                if (at === goal) {
+                    clearInterval(timer);
+                    timer = 0;
+                } else at += Math.sign(goal - at);
+                balance.show(at);
+            }, 28);
         };
         const update = () => {
             const n = (name: string) => Number((form.elements.namedItem(name) as HTMLInputElement).value);
@@ -54,9 +87,16 @@ const FIELDS = [
             roll('bonus', bonus);
             roll('total', total);
             roll('loss', (total * n('edge')) / 100);
+            weigh((total * n('edge')) / 100, bonus);
         };
         form.addEventListener('input', update);
         form.addEventListener('submit', (event) => event.preventDefault());
+        document.querySelector('[data-example]')?.addEventListener('click', () => {
+            for (const [name, value] of Object.entries({ deposit: 100, match: 100, wager: 35, edge: 4 })) (form.elements.namedItem(name) as HTMLInputElement).value = String(value);
+            (form.elements.namedItem('both') as HTMLInputElement).checked = false;
+            document.getElementById('calculator')!.scrollIntoView({ behavior: still ? 'instant' : 'smooth' });
+            setTimeout(update, still ? 0 : 700);
+        });
         update();
     }
 </script>

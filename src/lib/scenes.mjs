@@ -329,6 +329,29 @@ function vault(id, { $, top, list }, art) {
 <p class="vault__say" role="status">Tick all five steps to let Ah Ba out.</p></div></div>${html(top.slice(top.indexOf(list) + 1))}</section>`;
 }
 
+/** A five-step stamp card. Each step is a tick box that Ah Ba's stamp comes down on. */
+function stamps(id, { $, top, list }, art) {
+    const steps = $(list).children('li').toArray();
+    if (steps.length !== 5) throw new Error('The stamp card needs five steps');
+    const at = top.indexOf(list);
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const rows = steps.map((li, i) => `<li><label><input type="checkbox"><span class="stamps__spot" aria-hidden="true"><b>${i + 1}</b><svg viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="45" stroke-width="6"/><circle cx="50" cy="50" r="35" stroke-width="2.5"/><path d="M33 52l12 12 23-26" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><img src="/assets/img/aba/things/bon-stamp.webp" alt="" width="192" height="240" loading="lazy" decoding="async"></span><span>${$(li).html()}</span></label></li>`);
+    return `<section${id} class="sc stamps"><div class="perch"><div class="txt">${html(top.slice(0, at))}</div>${pose(art)}</div><div class="stamps__card"><ol>${rows.join('')}</ol><p class="stamps__say" role="status">Tap a step to stamp it.</p></div>${html(top.slice(at + 1))}</section>`;
+}
+
+/** A table as a sheet of tear-off tickets: the first column is the stub, the others keep their column names. */
+function tickets(id, { $, top }, art, icons) {
+    const at = top.findIndex((el) => $(el).is('.tw') || $(el).find('.tw').length);
+    const $table = $(top[at]).find('table').addBack('table').first();
+    const heads = $table.find('th').toArray().map((th) => $(th).html());
+    const rows = $table.find('tbody tr').toArray().map((tr) => $(tr).children().toArray().map((td) => $(td).children('div').html() ?? $(td).html()));
+    if (rows.length !== icons.length || rows.some((row) => row.length !== heads.length)) throw new Error('Every ticket needs an icon and a value per column');
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const field = (row, i) => `<div><dt>${heads[i]}</dt><dd>${row[i]}</dd></div>`;
+    const items = rows.map((row, n) => `<li class="ticket"><div class="ticket__in"><div class="ticket__stub"><img src="/assets/img/aba/things/${icons[n]}.webp" alt="" loading="lazy" decoding="async"><dl>${field(row, 0)}</dl></div><dl class="ticket__main">${row.slice(1).map((_, i) => field(row, i + 1)).join('')}</dl></div></li>`);
+    return `<section${id} class="sc booth"><div class="perch"><div class="txt">${html(top.slice(0, at))}</div>${pose(art)}</div><ul class="tickets${rows.length === 1 ? ' one' : ''}">${items.join('')}</ul>${html(top.slice(at + 1))}</section>`;
+}
+
 /** Two cards to play with. home.js runs the frames; the reels can only ever land on what the text says about RTP. */
 const GAMES = ['slots', 'blackjack', 'roulette', 'poker', 'jackpots', 'Sic Bo', 'baccarat', 'bingo', 'lotto', 'live dealer', 'sports betting', 'scratch cards'];
 const actor = (name, w, h) => `<i class="play__act"><img src="/assets/img/aba/poses/play-${name}.webp" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"></i>`;
@@ -423,6 +446,8 @@ function scene(section, x, [kind, opt = '', , icons], art) {
     if (kind === 'studios') return studios(id, section.html);
     if (kind === 'table') return dealt(id, section.html);
     if (kind === 'vault') return vault(id, x, art);
+    if (kind === 'stamps') return stamps(id, x, art);
+    if (kind === 'tickets') return tickets(id, x, art, icons);
     if (kind === 'cabinet') return cabinet(id, x, art);
     if (kind === 'lens') return `<section${id} class="sc glance"><div class="txt">${section.html}</div>${LENS}</section>`;
     if (kind === 'card' && opt === 'play') return PLAY[art](id, section.html);

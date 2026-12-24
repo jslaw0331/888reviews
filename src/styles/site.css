@@ -65,7 +65,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,[
 .hero--home .hero__in{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:24px clamp(20px,3.4vw,56px);min-height:min(100svh,860px);padding-top:104px;padding-bottom:64px}
 .hero--home .hero__glass{padding:clamp(24px,3vw,44px)}.hero--home h1{font-size:clamp(32px,min(4.1vw,7svh),54px);text-wrap:balance}.hero--home .hero__text p{text-wrap:pretty}
 .hero--home .hero__btns{flex-wrap:nowrap}.hero--home .hero__btns .btn{flex:0 1 auto;padding:15px clamp(14px,1.7vw,24px);text-align:center;white-space:nowrap}
-.bonus .hero__in{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 .hero__glass{border-radius:40px;padding:clamp(26px,3.6vw,48px);animation:surface .9s cubic-bezier(.2,1.1,.3,1) both}
 @keyframes surface{from{opacity:0;transform:translateY(70px) scale(.96)}}
 .hero__glass::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.28) 50%,transparent 58%) no-repeat 160% 0/260% 100%;animation:glint 1.6s .7s ease-out both}
@@ -500,6 +499,49 @@ ol.cells>li::before,.cells.num>.cell::before{counter-increment:c;content:counter
 /* a 3D actor as the hero picture */
 .hero__art--act{align-self:center;justify-self:center;width:min(100%,480px,max(300px,(100svh - 170px)*.9));margin:0;cursor:pointer;filter:drop-shadow(0 30px 26px rgba(0,24,30,.5))}.hero__art--act .play__act{animation:dive 1.25s .15s cubic-bezier(.2,1.25,.35,1) both;aspect-ratio:600/639}
 
+/* the Bonus page: a balance, a contract, tear-off tickets and a stamp card */
+.bonus .hero__in{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.bonus .hero__art--act{width:min(100%,540px)}.bonus .hero__art--act .play__act{aspect-ratio:600/507}
+.weigh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:20px clamp(24px,4vw,56px);align-items:start;padding:clamp(24px,3.4vw,44px);border-radius:44px;color:#fff;background:linear-gradient(180deg,rgba(0,45,52,.62),rgba(0,38,45,.82)),url(/assets/img/aba/cove.webp) center/cover #003743}
+.weigh__top{grid-column:1/-1}.weigh__top h2{color:#fff;margin:0 0 8px}.weigh__top p{margin:0}
+.weigh .calc{color:var(--sea);border-radius:32px;gap:10px;padding:clamp(20px,2.4vw,30px);animation:none}.weigh .calc__sum{padding:16px 20px}
+.weigh__show{text-align:center;position:sticky;top:104px}.weigh .calc__row input{height:28px}.bonus button.btn{font:inherit;font-weight:700}.doc .weigh__say{margin:0 auto 10px;width:fit-content;text-wrap:balance;padding:10px 24px;border-radius:999px;background:var(--mango);color:var(--sea);font-weight:800;font-size:18px;line-height:1.3}
+.weigh__ab{width:min(100%,560px);margin:0 auto;filter:drop-shadow(0 26px 22px rgba(0,24,30,.5))}.weigh__ab .play__act{width:100%;aspect-ratio:680/584}
+.weigh__tags{display:flex;justify-content:space-between;gap:12px;width:min(100%,560px);margin:12px auto 0}.doc .weigh__tags p{flex:1;margin:0;padding:10px 14px;border-radius:22px;background:rgba(0,40,46,.55);box-shadow:inset 0 0 0 1px rgba(214,255,246,.3);font-size:16px;line-height:1.3}
+.weigh__tags p>span{display:block}.weigh__tags b{font:800 26px/1.15 var(--big);color:var(--gold);font-variant-numeric:tabular-nums}
+.contract .perch{margin-bottom:0;padding:0 24px}.contract .perch h2{padding-bottom:26px}.contract .perch .ab{margin-bottom:-26px}
+.contract__sheet{position:relative;padding:14px;filter:drop-shadow(0 26px 26px rgba(4,54,61,.2))}
+.contract__sheet::before{content:'';position:absolute;inset:4px 4px 40px;border-radius:26px;background:linear-gradient(100deg,#ffd566,var(--mango));transform:rotate(-1.4deg)}
+.doc .contract__sheet ul{position:relative;list-style:none;margin:0;padding:34px clamp(18px,3vw,40px) 52px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px clamp(18px,3vw,40px);background:#fff;border-radius:20px 20px 0 0;-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 14px) no-repeat,conic-gradient(from 135deg at 50% 0,#0000,#000 1deg 89deg,#0000 90deg) bottom/28px 14px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 14px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 0 90deg,#0000 0) bottom/28px 14px repeat-x}
+.contract__sheet::after{content:'';position:absolute;left:50%;top:22px;width:74px;height:13px;margin-left:-37px;border:solid #9fb0b3;border-width:5px 5px 0;border-radius:5px 5px 0 0;transform:rotate(-3deg)}
+.contract li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:22px;align-items:center;margin:0;padding:18px 0;border-bottom:2px dashed var(--mint)}.contract li:nth-last-child(-n+2){border-bottom:0}
+.doc .contract li>img:not(.ab):not(.logo){width:104px;height:104px;object-fit:contain;border-radius:0;margin:0;filter:drop-shadow(0 9px 8px rgba(4,54,61,.25));transition:transform .45s var(--pop)}
+.scenes .contract h3{margin:0 0 6px;font:700 25px/1.2 var(--big)}.contract h3 span{padding:0 6px;margin-left:-6px;border-radius:4px;background:linear-gradient(transparent 12%,#ffd34f 12% 90%,transparent 90%) 0/100% 100% no-repeat;transition:background-size .45s ease-out}.contract li p{margin:0}
+@media(hover:hover){.contract h3 span{background-size:0 100%}.contract li:hover h3 span{background-size:100% 100%}.contract li:hover>img:not(.ab):not(.logo){transform:scale(1.12) rotate(-6deg)}}
+.booth .perch{align-items:flex-end}.booth .perch .txt{padding-bottom:20px}.booth .perch .ab{margin-bottom:-20px}
+.doc .tickets{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.doc .tickets.one{grid-template-columns:minmax(0,1fr)}
+.ticket{margin:0;filter:drop-shadow(0 14px 14px rgba(4,54,61,.18));transition:transform .4s var(--pop)}
+.ticket__in{--w:178px;display:grid;grid-template-columns:var(--w) minmax(0,1fr);height:100%;border-radius:26px;background:linear-gradient(90deg,var(--mango) var(--w),var(--foam) 0);-webkit-mask:radial-gradient(circle 13px at var(--w) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 13px at var(--w) 100%,#0000 98%,#000) bottom/100% 50% no-repeat;mask:radial-gradient(circle 13px at var(--w) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 13px at var(--w) 100%,#0000 98%,#000) bottom/100% 50% no-repeat}
+.ticket__stub{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 12px;text-align:center}.doc .ticket__stub>img:not(.ab):not(.logo){width:112px;height:92px;object-fit:contain;border-radius:0;margin:0;filter:drop-shadow(0 8px 6px rgba(90,56,0,.35));transition:transform .45s var(--pop)}
+.ticket dl{margin:0}.ticket dt{font-size:15px;line-height:1.3;color:var(--mute)}.ticket dd{margin:0;font-weight:700;font-size:18px;line-height:1.35}.ticket__stub dt{color:#5b3d00}.ticket__stub dd{font:800 24px/1.1 var(--big)}
+.ticket__main{display:grid;align-content:center;gap:12px;padding:22px 24px 22px 28px;border-left:3px dashed #fff}.tickets.one .ticket__in{--w:240px}.tickets.one .ticket__main{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:30px 34px}
+@media(hover:hover){.ticket:hover{transform:translateY(-6px) rotate(-1deg)}.ticket:hover .ticket__stub>img:not(.ab):not(.logo){transform:scale(1.14) rotate(7deg)}}
+.stamps .perch .txt{padding-bottom:16px}.stamps .perch .ab{margin-bottom:-22px}
+.stamps__card{padding:clamp(22px,3vw,36px);border-radius:40px;background:var(--gold);box-shadow:inset 0 0 0 8px var(--gold),inset 0 0 0 11px rgba(255,255,255,.85)}
+.doc .stamps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.stamps li{margin:0;position:relative}
+.stamps label{display:flex;flex-direction:column;align-items:center;gap:14px;height:100%;padding:22px 14px;border-radius:26px;background:#fff;text-align:center;font-size:17px;line-height:1.4;cursor:pointer;transition:transform .35s var(--pop)}
+.stamps input{position:absolute;opacity:0;pointer-events:none}.stamps label:has(:focus-visible){outline:4px solid var(--sea);outline-offset:3px}
+.stamps__spot{position:relative;flex:none;display:grid;place-items:center;width:112px;height:112px;border-radius:50%;box-shadow:inset 0 0 0 2px #fff;background:var(--foam);outline:3px dashed #8fc9bd;outline-offset:-3px}.stamps__spot b{font:800 48px/1 var(--big);color:var(--green)}
+.stamps__spot svg{position:absolute;inset:3px;color:var(--red);opacity:0;transform:rotate(-14deg)}
+.doc .stamps__spot>img:not(.ab):not(.logo){position:absolute;left:50%;bottom:24px;width:104px;height:auto;margin:0 0 0 -52px;border-radius:0;opacity:0;pointer-events:none;z-index:2;filter:drop-shadow(0 12px 8px rgba(4,54,61,.35))}
+.stamps :checked+.stamps__spot svg{opacity:1;animation:inked .75s linear}.stamps :checked+.stamps__spot b{opacity:.16}.doc .stamps :checked+.stamps__spot>img:not(.ab):not(.logo){animation:stamp .75s cubic-bezier(.5,0,.4,1)}
+@keyframes inked{0%,39%{opacity:0}40%{opacity:1}}@keyframes stamp{0%{opacity:0;transform:translateY(-110px) rotate(10deg)}14%{opacity:1}40%,54%{opacity:1;transform:none}86%{opacity:1}100%{opacity:0;transform:translateY(-120px) rotate(-8deg)}}
+.doc .stamps__say{margin:18px 0 0;text-align:center;font:800 24px/1.2 var(--big)}
+@media(hover:hover){.stamps label:hover{transform:translateY(-5px)}}
+@media(max-width:960px){.doc .stamps ol{grid-template-columns:minmax(0,1fr);gap:10px}.stamps label{flex-direction:row;text-align:left;padding:14px 18px 14px 14px;gap:18px;font-size:18px}.stamps__spot{width:76px;height:76px}.stamps__spot b{font-size:34px}.doc .stamps__spot>img:not(.ab):not(.logo){width:74px;margin-left:-37px;bottom:16px}}
+@media(max-width:860px){.weigh__show{position:static}.weigh__ab,.weigh__tags{width:min(100%,400px)}.weigh{grid-template-columns:minmax(0,1fr);border-radius:32px;padding:26px 16px}.weigh__show{order:1}.weigh .calc{order:2}.doc .contract__sheet ul{grid-template-columns:minmax(0,1fr)}.contract li:nth-last-child(2){border-bottom:2px dashed var(--mint)}.doc .tickets{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.contract .perch{padding:0 8px}.contract__sheet{padding:10px 4px}.contract li{grid-template-columns:74px minmax(0,1fr);gap:16px}.doc .contract li>img:not(.ab):not(.logo){width:74px;height:74px}.ticket__in,.tickets.one .ticket__in{--w:124px}.ticket__stub{padding:18px 8px}.doc .ticket__stub>img:not(.ab):not(.logo){width:84px;height:72px}.ticket__stub dd{font-size:20px}.ticket__main,.tickets.one .ticket__main{grid-template-columns:minmax(0,1fr);gap:12px;padding:20px 16px 20px 20px}.weigh__tags b{font-size:22px}.stamps__card{padding:20px 16px;border-radius:32px}}
+@media(prefers-reduced-motion:reduce){.contract h3 span,.contract li>img,.ticket,.ticket img,.stamps label{transition:none!important}.stamps__spot svg,.stamps__spot>img{animation:none!important}}
 /* Ah Ba floats while on screen */
 .afloat{animation:float 5.5s ease-in-out infinite}
 @keyframes float{50%{translate:0 -9px;rotate:1.4deg}}
