@@ -36,66 +36,6 @@ const onScroll = () => {
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
-/* ---------- Ah Ba on the footer's edge ---------- */
-
-// He watches the pointer. Catch him and he sinks until only his duck is left, then climbs back up with his tongue out.
-const foot = document.querySelector('.foot');
-const peek = foot?.querySelector('.foot__peek');
-if (peek && !still) {
-    // Frames: 0-7 look left to right, 8-10 caught and sinking, 11-12 the duck alone, 13-14 climbing, 15-20 tongue, 21-22 quack, 23 rest.
-    const act = [[8, 420], [9, 60], [10, 60], [11, 420], [12, 320], [11, 320], [12, 320], [13, 70], [14, 80]];
-    for (let n = 0; n < 18; n++) act.push([15 + (n % 6), 85]);
-    act.push([21, 260], [22, 160], [21, 260], [22, 260], [23, 300]);
-    const face = document.createElement('i');
-    face.className = 'face';
-    let busy = false;
-    let live = false;
-    const show = (n) => foot.style.setProperty('--at', `${(n % 6) * 20}% ${Math.floor(n / 6) * (100 / 3)}%`);
-    const caught = async () => {
-        if (busy) return;
-        busy = true;
-        for (const [n, ms] of act) {
-            show(n);
-            await new Promise((done) => setTimeout(done, ms));
-        }
-        show(3);
-        busy = false;
-    };
-    const load = (src) => {
-        const sheet = new Image();
-        sheet.src = src;
-        return sheet.decode();
-    };
-    // Both sheets are fetched when the footer is close; the still pictures stay until they are ready.
-    new IntersectionObserver(
-        async (seen, watch) => {
-            if (!seen.some((s) => s.isIntersecting)) return;
-            watch.disconnect();
-            show(3);
-            peek.append(face);
-            const faces = getComputedStyle(face).backgroundImage.slice(5, -2);
-            face.remove();
-            try {
-                await Promise.all([load(faces), load(faces.replace('grip-faces', 'grip-holds'))]);
-            } catch {
-                return;
-            }
-            peek.prepend(face);
-            foot.classList.add('live');
-            live = true;
-        },
-        { rootMargin: '600px' },
-    ).observe(foot);
-    foot.addEventListener('pointermove', (e) => {
-        if (busy || !live || e.pointerType === 'touch') return;
-        const b = peek.getBoundingClientRect();
-        const far = (e.clientX - b.left - b.width / 2) / (innerWidth / 2);
-        show(Math.round(Math.max(0, Math.min(1, 0.5 + far)) * 7));
-    });
-    face.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && caught());
-    face.addEventListener('click', caught);
-}
-
 /* ---------- bubbles in the ocean hero ---------- */
 
 function bubbles(canvas) {
