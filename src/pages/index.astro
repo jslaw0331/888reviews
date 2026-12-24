@@ -4,6 +4,7 @@ import HeroCasinos from '../components/home/HeroCasinos.astro';
 import CasinoList from '../components/home/CasinoList.astro';
 import CasinoPops from '../components/home/CasinoPops.astro';
 import CheckTiles from '../components/home/CheckTiles.astro';
+import WhatWeCheck from '../components/home/WhatWeCheck.astro';
 import { loadHtmlPage } from '../lib/html-page.mjs';
 import { parseMain } from '../lib/scenes.mjs';
 
@@ -53,11 +54,7 @@ const { body } = parseMain(mainHtml, { plan: PLAN });
             </div>
             <div class="wave" aria-hidden="true"></div>
         </section>
-        <section class="wrap checks" aria-label="What we check">
-            <strong>What we check</strong>
-            <ul><li>Licence records</li><li>Bonus terms</li><li>MYR payment options</li><li>Withdrawal rules</li></ul>
-            <a href="/how-we-rate">How we rate</a>
-        </section>
+        <WhatWeCheck />
         <CasinoList />
         <CasinoPops />
         <CheckTiles />

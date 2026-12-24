@@ -161,6 +161,13 @@ if (!still) {
         });
     });
 
+    // The four objects drop onto their cards.
+    const things = [...document.querySelectorAll('.check img')].filter(below);
+    if (things.length) {
+        gsap.set(things, { opacity: 0, y: -90, rotation: (i) => (i % 2 ? 16 : -16) });
+        ScrollTrigger.batch(things, { start: 'top 88%', once: true, onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, rotation: 0, duration: 0.9, ease: 'bounce.out', stagger: 0.12, clearProps: 'transform,opacity' }) });
+    }
+
     // The three featured casinos: the plates land first, then Ah Ba pops up behind each one.
     const stars = document.querySelector('.stars');
     if (stars) {

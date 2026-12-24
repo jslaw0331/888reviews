@@ -1,0 +1,25 @@
+---
+/** The four things every review looks at. The pictures are rendered from the same 3D kit as Ah Ba. */
+const CHECKS = [
+    { art: 'licence', w: 241, h: 330, title: 'Licence records', href: '/guide/verify-online-casino-licence', tone: 'mint' },
+    { art: 'bonus', w: 303, h: 330, title: 'Bonus terms', href: '/bonus', tone: 'gold' },
+    { art: 'myr', w: 285, h: 330, title: 'MYR payment options', href: '/best-online-casino-malaysia-ringgit', tone: 'sky' },
+    { art: 'withdraw', w: 271, h: 330, title: 'Withdrawal rules', href: '/guide/online-casino-withdrawal-guide-malaysia', tone: 'peach' },
+];
+---
+<section class="wrap checks" aria-labelledby="checks-h">
+    <div class="checks__top">
+        <h2 id="checks-h">What we check</h2>
+        <a class="btn" href="/how-we-rate">How we rate</a>
+    </div>
+    <ul>
+        {CHECKS.map((c) => (
+            <li>
+                <a class={`check ${c.tone}`} href={c.href}>
+                    <img src={`/assets/img/aba/things/${c.art}.webp`} alt="" width={c.w} height={c.h} decoding="async">
+                    <span>{c.title}</span>
+                </a>
+            </li>
+        ))}
+    </ul>
+</section>
