@@ -340,6 +340,14 @@ const PLAY = {
     },
 };
 
+/** The five things the text says a review compares, dealt face down. home.js turns them. */
+const DEAL = [['providers', 'Live providers'], ['variants', 'Game variants'], ['limits', 'Table limits'], ['mobile', 'Mobile access'], ['region', 'Regional restrictions']];
+function dealt(id, html) {
+    const cards = DEAL.map(([art, name], i) => `<li><button type="button" class="deal" style="--i:${i}" aria-pressed="false"><span class="deal__in"><span class="deal__back" aria-hidden="true"><b>888</b></span><span class="deal__face"><img src="/assets/img/aba/things/deal-${art}.webp" alt="" width="240" height="240" loading="lazy" decoding="async"><span>${name}</span></span></span></button></li>`);
+    return `<section${id} class="sc dealer"><div class="txt">${html}</div>
+<div class="dealer__room"><div class="dealer__ab" aria-hidden="true">${actor('dealer', 600, 533)}</div><div class="dealer__felt"><ul>${cards.join('')}</ul><p class="dealer__say"><span role="status">Turn over what our reviews compare.</span><button type="button" class="btn dealer__again" hidden>Deal again</button></p></div></div></section>`;
+}
+
 function scene(section, x, [kind, opt = ''], art) {
     const id = section.id ? ` id="${esc(section.id)}"` : '';
     const pic = art ? `<div class="art">${pose(art)}</div>` : '';
@@ -352,6 +360,7 @@ function scene(section, x, [kind, opt = ''], art) {
         const at = top.findIndex((el) => el.name !== 'h2' && ($(el).hasClass('faq') || el.name === 'h3'));
         return `<section${id} class="sc faqs"><div class="side">${html(top.slice(0, at))}${pose(art)}</div><div class="txt">${html(top.slice(at))}</div></section>`;
     }
+    if (kind === 'table') return dealt(id, section.html);
     if (kind === 'vault') return vault(id, x, art);
     if (kind === 'cabinet') return cabinet(id, x, art);
     if (kind === 'lens') return `<section${id} class="sc glance"><div class="txt">${section.html}</div>${LENS}</section>`;

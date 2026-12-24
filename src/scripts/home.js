@@ -456,3 +456,64 @@ if (slotCard) {
         }, still ? 0 : 2500);
     });
 }
+
+/* ---------- the live table ---------- */
+
+const table = document.querySelector('.dealer');
+
+if (table) {
+    const cards = [...table.querySelectorAll('.deal')];
+    const say = table.querySelector('[role=status]');
+    const again = table.querySelector('.dealer__again');
+    const first = say.textContent;
+    const flick = actor(table, 24, 620);
+    const up = (card) => card.getAttribute('aria-pressed') === 'true';
+
+    const turn = (card, on = !up(card)) => {
+        card.setAttribute('aria-pressed', on);
+        const count = cards.filter(up).length;
+        say.textContent = count === cards.length ? "That's everything we compare." : count ? `${count} of ${cards.length} turned over.` : first;
+        again.hidden = count !== cards.length;
+    };
+    // Every card leaves Ah Ba's hand, one flick each.
+    const deal = () => {
+        if (still) return;
+        const hand = table.querySelector('.dealer__ab').getBoundingClientRect();
+        cards.forEach((card, i) => {
+            const box = card.getBoundingClientRect();
+            const x = hand.left + hand.width * 0.74 - box.left - box.width / 2;
+            const y = hand.top + hand.height * 0.7 - box.top - box.height / 2;
+            const wait = 150 + i * 330;
+            setTimeout(flick, wait - 130);
+            card.animate([{ transform: `translate(${x}px, ${y}px) rotate(-200deg) scale(.45)`, opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: 'none' }], { duration: 560, delay: wait, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'backwards' });
+        });
+    };
+
+    cards.forEach((card) => {
+        // A mouse turns a card face up just by passing over it. A click or tap turns it either way.
+        let passed = false;
+        card.addEventListener('pointerenter', (event) => {
+            passed = event.pointerType === 'mouse' && !up(card);
+            if (passed) turn(card, true);
+        });
+        card.addEventListener('click', (event) => {
+            if (!passed || event.detail === 0) turn(card);
+            passed = false;
+        });
+    });
+    again.addEventListener('click', () => {
+        cards.forEach((card) => turn(card, false));
+        cards[0].focus({ preventScroll: true });
+        setTimeout(deal, still ? 0 : 420);
+    });
+
+    if (!still && table.getBoundingClientRect().top > innerHeight) {
+        table.classList.add('undealt');
+        new IntersectionObserver((entries, watcher) => {
+            if (!entries[0].isIntersecting) return;
+            watcher.disconnect();
+            table.classList.remove('undealt');
+            deal();
+        }, { threshold: 0.3 }).observe(table.querySelector('.dealer__felt'));
+    }
+}
