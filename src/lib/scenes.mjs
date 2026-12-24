@@ -291,6 +291,17 @@ function cellsFrom(top, $) {
     return `<div class="cells">${groups.map((g) => `<div class="cell">${g.join('')}</div>`).join('')}</div>`;
 }
 
+/** A made-up advert with Ah Ba's glass over it. What the glass shows only repeats what the section already says; home.js moves it. */
+const CLAIMS = [
+    ['licence', 'Fully licensed!', 'Offshore licence. Not a Malaysian one.'],
+    ['bonus', 'Huge bonus!', 'Tells you nothing about withdrawals.'],
+    ['withdraw', 'Fast payouts!', "Not verified? Then we say so."],
+];
+const LENS = `<div class="lens"><div class="lens__ab" aria-hidden="true">${pose('photo')}</div><div class="ad" data-lens>
+<div class="ad__face">${CLAIMS.map(([art, claim], i) => `<button type="button" aria-describedby="truth-${i}"><img src="/assets/img/aba/things/${art}.webp" alt="" width="264" height="318" loading="lazy" decoding="async"><span>${claim}</span></button>`).join('')}</div>
+<div class="ad__truth">${CLAIMS.map(([, , truth], i) => `<p id="truth-${i}"><span>${truth}</span></p>`).join('')}</div>
+<i class="glassy" aria-hidden="true"></i></div><p class="lens__note">A made-up casino advert. Move the glass over it.</p></div>`;
+
 function scene(section, x, [kind, opt = ''], art) {
     const id = section.id ? ` id="${esc(section.id)}"` : '';
     const pic = art ? `<div class="art">${pose(art)}</div>` : '';
@@ -303,6 +314,7 @@ function scene(section, x, [kind, opt = ''], art) {
         const at = top.findIndex((el) => el.name !== 'h2' && ($(el).hasClass('faq') || el.name === 'h3'));
         return `<section${id} class="sc faqs"><div class="side">${html(top.slice(0, at))}${pose(art)}</div><div class="txt">${html(top.slice(at))}</div></section>`;
     }
+    if (kind === 'lens') return `<section${id} class="sc glance"><div class="txt">${section.html}</div>${LENS}</section>`;
     if (kind === 'card') return `<section${id} class="card ${opt}"><div class="stage">${pose(art)}</div><div class="txt">${section.html}</div></section>`;
     if (kind === 'tiles') {
         let at;

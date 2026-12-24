@@ -200,3 +200,76 @@ if (asked) {
         });
     });
 }
+
+/* ---------- the glass over the advert ---------- */
+
+const ad = document.querySelector('[data-lens]');
+
+if (ad) {
+    const claims = [...ad.querySelectorAll('button')];
+    const at = { x: 0, y: 0 };
+    let goal = { x: 0, y: 0 };
+    let resting = 0;
+    let frame = 0;
+    let used = false;
+
+    const centre = (i) => ({ x: ad.clientWidth * (i === 1 ? 0.67 : 0.33), y: (ad.clientHeight * (i + 0.5)) / 3 });
+    const nearest = (p) => claims.map((_, i) => i).sort((a, b) => Math.hypot(p.x - centre(a).x, p.y - centre(a).y) - Math.hypot(p.x - centre(b).x, p.y - centre(b).y))[0];
+
+    const put = () => {
+        ad.style.setProperty('--x', `${at.x.toFixed(1)}px`);
+        ad.style.setProperty('--y', `${at.y.toFixed(1)}px`);
+        // The handle swings up near the bottom so it never covers the note.
+        ad.style.setProperty('--tilt', `${(-30 - (90 * at.y) / ad.clientHeight).toFixed(1)}deg`);
+    };
+    const step = () => {
+        const pull = still ? 1 : 0.16;
+        at.x += (goal.x - at.x) * pull;
+        at.y += (goal.y - at.y) * pull;
+        put();
+        frame = Math.hypot(goal.x - at.x, goal.y - at.y) > 0.3 ? requestAnimationFrame(step) : 0;
+    };
+    const go = (p) => {
+        goal = p;
+        if (!frame) frame = requestAnimationFrame(step);
+    };
+    const rest = (i) => {
+        resting = i;
+        go(centre(i));
+    };
+    // The glass leans towards the closest claim, so its text is easy to read.
+    const follow = (event) => {
+        used = true;
+        const box = ad.getBoundingClientRect();
+        const p = { x: event.clientX - box.left, y: event.clientY - box.top };
+        const c = centre(nearest(p));
+        const lean = Math.max(0, 1 - Math.hypot(p.x - c.x, p.y - c.y) / 150);
+        go({ x: p.x + (c.x - p.x) * lean, y: p.y + (c.y - p.y) * Math.min(1, lean * 1.6) });
+    };
+    const leave = () => rest(nearest(goal));
+
+    ad.addEventListener('pointermove', follow);
+    ad.addEventListener('pointerdown', follow);
+    ad.addEventListener('pointerleave', leave);
+    ad.addEventListener('pointercancel', leave);
+    claims.forEach((claim, i) => {
+        claim.addEventListener('focus', () => claim.matches(':focus-visible') && rest(i));
+        claim.addEventListener('click', () => {
+            used = true;
+            rest(i);
+        });
+    });
+    new ResizeObserver(() => {
+        Object.assign(at, centre(resting));
+        goal = { ...at };
+        put();
+    }).observe(ad);
+
+    // One pass over the three claims when the advert first comes into view.
+    new IntersectionObserver((entries, watcher) => {
+        if (!entries[0].isIntersecting) return;
+        watcher.disconnect();
+        if (still) return;
+        [1, 2, 0].forEach((i, n) => setTimeout(() => !used && rest(i), 900 + n * 1300));
+    }, { threshold: 0.6 }).observe(ad);
+}

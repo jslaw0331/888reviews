@@ -212,6 +212,10 @@ if (!still) {
         ScrollTrigger.batch(things, { start: 'top 88%', once: true, onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, rotation: 0, duration: 0.9, ease: 'bounce.out', stagger: 0.12, clearProps: 'transform,opacity' }) });
     }
 
+    // Ah Ba pops up from behind the advert.
+    const peek = document.querySelector('.lens__ab img');
+    if (peek && below(peek)) gsap.from(peek, { yPercent: 62, duration: 0.9, ease: 'back.out(1.7)', clearProps: 'transform', scrollTrigger: once(peek.closest('.lens'), 'top 70%') });
+
     // The porthole rolls in.
     const port = document.querySelector('.port');
     if (port && below(port)) gsap.from(port, { xPercent: 45, rotation: 100, scale: 0.6, opacity: 0, duration: 1.2, ease: 'back.out(1.2)', clearProps: 'transform,opacity', scrollTrigger: once(port, 'top 80%') });
