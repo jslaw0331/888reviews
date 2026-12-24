@@ -1,18 +1,41 @@
 ---
+/** Five common questions. Pointing at one (or tapping it) makes Ah Ba pick up a prop and answer; the script is in home.js. */
 import { pose } from '../../lib/scenes.mjs';
-const TILES = [
-    { href: '/online-casino-malaysia-legal', title: 'Is it legal here?', text: "Offshore isn't Malaysian. Start with what the law says.", cls: 'big green' },
-    { href: '/guide/verify-online-casino-licence', title: 'Is the licence real?', text: 'Match the number, company and domain to the register.', cls: '' },
-    { href: '/touch-n-go-casino-malaysia', title: "Can I pay with Touch 'n Go?", text: "A logo in the footer isn't proof. Look in the cashier.", cls: '' },
-    { href: '/bonus', title: 'Is this bonus worth it?', text: 'Work out how much you would have to bet.', cls: '' },
-    { href: '/guide/online-casino-withdrawal-guide-malaysia', title: 'Will I get paid?', text: "Processing time, identity checks, limits, and what to do when it's stuck.", cls: 'big mint' },
+
+const ASKS = [
+    { id: 'legal', art: 'gavel', href: '/online-casino-malaysia-legal', title: 'Is it legal here?', text: "Offshore isn't Malaysian. Start with what the law says.", go: 'Read what the law says' },
+    { id: 'licence', art: 'inspect', href: '/guide/verify-online-casino-licence', title: 'Is the licence real?', text: 'Match the number, company and domain to the register.', go: 'Check a licence' },
+    { id: 'tng', art: 'phone', href: '/touch-n-go-casino-malaysia', title: "Can I pay with Touch 'n Go?", text: "A logo in the footer isn't proof. Look in the cashier.", go: "Read the Touch 'n Go page" },
+    { id: 'bonus', art: 'gift', href: '/bonus', title: 'Is this bonus worth it?', text: 'Work out how much you would have to bet.', go: 'Work out a bonus' },
+    { id: 'paid', art: 'coins', href: '/guide/online-casino-withdrawal-guide-malaysia', title: 'Will I get paid?', text: "Processing time, identity checks, limits, and what to do when it's stuck.", go: 'Read the withdrawal guide' },
 ];
 ---
-<section class="asks">
-    <div class="wrap">
-        <div class="perch"><h2>What do you want to check?</h2><Fragment set:html={pose('photo')} /></div>
-        <div class="asks__grid">
-            {TILES.map((t) => <a class={`ask ${t.cls}`} href={t.href}><strong>{t.title}</strong><span>{t.text}</span></a>)}
+<section class="asks" aria-labelledby="asks-h">
+    <div class="wrap asks__in">
+        <h2 id="asks-h">What do you want to check?</h2>
+        <div class="asks__list">
+            <i class="asks__glide" aria-hidden="true"></i>
+            <ul>
+                {ASKS.map((q, i) => (
+                    <li><a class:list={['ask', { on: i === 0 }]} href={q.href} data-ask={q.id} aria-describedby={`say-${q.id}`}><span>{q.title}</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" /></svg></a></li>
+                ))}
+            </ul>
+        </div>
+        <div class="asks__show">
+            <div class="port" aria-hidden="true">
+                <div class="port__sea"></div>
+                <svg class="port__bolts" viewBox="0 0 100 100">{Array.from({ length: 10 }, (_, i) => <circle cx={50 + 47.2 * Math.cos((i + 0.5) * Math.PI / 5)} cy={50 + 47.2 * Math.sin((i + 0.5) * Math.PI / 5)} r="1.15" />)}</svg>
+                <div class="port__ab">{ASKS.map((q, i) => <div class:list={[{ on: i === 0 }]} data-pose={q.id} set:html={pose(q.art)} />)}</div>
+                <div class="port__glass"></div>
+            </div>
+            <div class="say">
+                {ASKS.map((q, i) => (
+                    <div class:list={[{ on: i === 0 }]} data-say={q.id}>
+                        <p id={`say-${q.id}`}>{q.text}</p>
+                        <a class="btn" href={q.href}>{q.go}</a>
+                    </div>
+                ))}
+            </div>
         </div>
     </div>
 </section>

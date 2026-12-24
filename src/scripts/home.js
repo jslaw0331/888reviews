@@ -139,3 +139,64 @@ buttons.forEach((button) => {
         });
     });
 });
+
+/* ---------- what do you want to check? ---------- */
+
+const asks = [...document.querySelectorAll('[data-ask]')];
+const askGlide = document.querySelector('.asks__glide');
+const sea = document.querySelector('.port__sea');
+let asked = asks.find((ask) => ask.classList.contains('on'));
+
+function placeAsk() {
+    askGlide.style.transform = `translateY(${asked.parentElement.offsetTop}px)`;
+    askGlide.style.height = `${asked.offsetHeight}px`;
+}
+
+function burst() {
+    for (let i = 0; i < 11; i += 1) {
+        const bubble = document.createElement('i');
+        const size = 6 + Math.random() * 20;
+        Object.assign(bubble.style, { width: `${size}px`, height: `${size}px`, left: `${10 + Math.random() * 78}%` });
+        sea.append(bubble);
+        bubble.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.random() * 50 - 25}px, -${sea.offsetHeight * (0.6 + Math.random() * 0.5)}px)`, opacity: 0 }], {
+            duration: 900 + Math.random() * 900,
+            delay: Math.random() * 200,
+            easing: 'cubic-bezier(.3, .5, .5, 1)',
+            fill: 'both',
+        }).onfinish = () => bubble.remove();
+    }
+}
+
+function answer(ask) {
+    if (ask === asked) return;
+    const id = ask.dataset.ask;
+    const down = asks.indexOf(ask) > asks.indexOf(asked);
+    asked = ask;
+    asks.forEach((a) => a.classList.toggle('on', a === ask));
+    placeAsk();
+    document.querySelectorAll('[data-pose], [data-say]').forEach((el) => el.classList.toggle('on', (el.dataset.pose || el.dataset.say) === id));
+    if (still) return;
+    const turn = down ? 14 : -14;
+    document.querySelector('[data-pose].on img').animate([{ transform: `translateY(70%) rotate(${turn}deg) scale(.7)` }, { transform: `translateY(-7%) rotate(${turn / -4}deg) scale(1.04)`, offset: 0.55 }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2, .8, .3, 1)' });
+    document.querySelector('.say').animate([{ transform: 'scale(.93)' }, { transform: 'scale(1.02)', offset: 0.5 }, { transform: 'none' }], { duration: 420, delay: 90, easing: 'ease-out' });
+    burst();
+}
+
+if (asked) {
+    new ResizeObserver(placeAsk).observe(askGlide.parentElement);
+    asks.forEach((ask) => {
+        ask.addEventListener('pointerenter', (event) => event.pointerType === 'mouse' && answer(ask));
+        ask.addEventListener('focus', () => ask.matches(':focus-visible') && answer(ask));
+        // On touch the first tap shows the answer; the button in it, or a second tap, opens the page.
+        let touch = false;
+        ask.addEventListener('pointerdown', (event) => {
+            touch = event.pointerType !== 'mouse' && ask !== asked;
+        });
+        ask.addEventListener('click', (event) => {
+            if (!touch) return;
+            event.preventDefault();
+            touch = false;
+            answer(ask);
+        });
+    });
+}

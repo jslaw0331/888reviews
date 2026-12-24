@@ -146,10 +146,10 @@ if (!still) {
     });
 
     // Cards and list tiles pop in one after another.
-    document.querySelectorAll('.cells, .asks__grid, .stories, .duo, .bars, .steps, .faq, .facts, .open').forEach((group) => {
+    document.querySelectorAll('.cells, .examples, .stories, .duo, .bars, .steps, .faq, .facts, .open, .asks__list ul').forEach((group) => {
         const items = [...group.children].filter(below);
         if (!items.length) return;
-        const row = group.matches('.faq, .bars, .steps');
+        const row = group.matches('.faq, .bars, .steps, .asks__list ul');
         gsap.set(items, row ? { opacity: 0, x: 44 } : { opacity: 0, y: 64, rotation: (i) => (i % 2 ? 2.4 : -2.4), scale: 0.94 });
         ScrollTrigger.batch(items, {
             start: 'top 92%',
@@ -212,6 +212,10 @@ if (!still) {
         ScrollTrigger.batch(things, { start: 'top 88%', once: true, onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, rotation: 0, duration: 0.9, ease: 'bounce.out', stagger: 0.12, clearProps: 'transform,opacity' }) });
     }
 
+    // The porthole rolls in.
+    const port = document.querySelector('.port');
+    if (port && below(port)) gsap.from(port, { xPercent: 45, rotation: 100, scale: 0.6, opacity: 0, duration: 1.2, ease: 'back.out(1.2)', clearProps: 'transform,opacity', scrollTrigger: once(port, 'top 80%') });
+
     // The three featured casinos: the plates land first, then Ah Ba pops up behind each one.
     const stars = document.querySelector('.stars');
     if (stars) {
@@ -252,7 +256,7 @@ if (!still) {
 
     // Buttons lean towards the pointer; tiles tip under it.
     if (matchMedia('(hover: hover)').matches) {
-        document.querySelectorAll('.ask, .story > a, .hero__art').forEach((el) => {
+        document.querySelectorAll('.example, .story > a, .hero__art').forEach((el) => {
             const rx = gsap.quickTo(el, 'rotationX', { duration: 0.4, ease: 'power2.out' });
             const ry = gsap.quickTo(el, 'rotationY', { duration: 0.4, ease: 'power2.out' });
             gsap.set(el, { transformPerspective: 900 });
