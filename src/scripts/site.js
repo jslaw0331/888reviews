@@ -36,6 +36,75 @@ const onScroll = () => {
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
+/* ---------- Ah Ba on the footer's edge ---------- */
+
+// He turns his head towards the pointer and lifts himself a little while it is over the footer. Every value eases, so nothing jumps.
+const foot = document.querySelector('.foot');
+const peek = foot?.querySelector('.foot__peek');
+if (peek && !still) {
+    const TURNS = 42;
+    const REST = 18;
+    const body = document.createElement('i');
+    body.className = 'turn';
+    const pose = { turn: REST, lift: 0, lean: 0 };
+    let shown = -1;
+    const draw = () => {
+        const n = Math.round(Math.max(0, Math.min(TURNS - 1, pose.turn)));
+        if (n !== shown) body.style.setProperty('--at', `${((n % 7) * 100) / 6}% ${Math.floor(n / 7) * 20}%`);
+        shown = n;
+        foot.style.setProperty('--pull', `skewX(${(-pose.lean).toFixed(3)}deg) scaleY(${(1 + pose.lift).toFixed(4)})`);
+    };
+    const ease = { duration: 1.1, ease: 'power3.out' };
+    const turn = gsap.quickTo(pose, 'turn', { ...ease, onUpdate: draw });
+    const lean = gsap.quickTo(pose, 'lean', ease);
+    const lift = gsap.quickTo(pose, 'lift', { ...ease, onUpdate: draw });
+    const follow = (x) => {
+        const b = peek.getBoundingClientRect();
+        const far = Math.max(-1, Math.min(1, (x - b.left - b.width / 2) / (innerWidth * 0.42)));
+        turn(((far + 1) / 2) * (TURNS - 1));
+        lean(far * 3);
+    };
+    const rest = () => {
+        turn(REST);
+        lean(0);
+        lift(0);
+    };
+    // The head turns are fetched when the footer is close; the still picture stays until they are ready.
+    new IntersectionObserver(
+        async (seen, watch) => {
+            if (!seen.some((s) => s.isIntersecting)) return;
+            watch.disconnect();
+            draw();
+            peek.append(body);
+            const sheet = new Image();
+            sheet.src = getComputedStyle(body).backgroundImage.slice(5, -2);
+            try {
+                await sheet.decode();
+            } catch {
+                body.remove();
+                return;
+            }
+            peek.prepend(body);
+            foot.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'touch') return;
+                lift(0.06);
+                follow(e.clientX);
+            });
+            foot.addEventListener('pointerleave', (e) => e.pointerType !== 'touch' && rest());
+            // On a touch screen he looks to where the footer is tapped, then settles.
+            let settle;
+            foot.addEventListener('pointerup', (e) => {
+                if (e.pointerType !== 'touch') return;
+                lift(0.06);
+                follow(e.clientX);
+                clearTimeout(settle);
+                settle = setTimeout(rest, 1600);
+            });
+        },
+        { rootMargin: '600px' },
+    ).observe(foot);
+}
+
 /* ---------- bubbles in the ocean hero ---------- */
 
 function bubbles(canvas) {
