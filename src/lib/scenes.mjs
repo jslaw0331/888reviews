@@ -586,6 +586,108 @@ function withIcons(body, icons) {
     return $.html().replace('class="cells"', 'class="cells icons"');
 }
 
+/** Splits headed text into its intro, one { title, body } per h3, and whatever follows the last heading's first paragraph. */
+function headed({ $, top }) {
+    const at = top.findIndex((el) => el.name === 'h3');
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const parts = [];
+    for (const el of top.slice(at)) {
+        if (el.name === 'h3') parts.push([el]);
+        else parts.at(-1).push(el);
+    }
+    const tail = parts.at(-1).splice(2);
+    return { intro: html(top.slice(0, at)), parts: parts.map(html), tail: html(tail) };
+}
+
+/** The rows of a plain table as arrays of cell HTML, with the column names and the text around the table. */
+function gridOf({ $, top }) {
+    const at = top.findIndex((el) => $(el).is('.tw'));
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const $table = $(top[at]);
+    return {
+        heads: $table.find('th').toArray().map((th) => $(th).html()),
+        rows: $table.find('tbody tr').toArray().map((tr) => $(tr).children().toArray().map((td) => $(td).children('div').html())),
+        before: html(top.slice(0, at)),
+        after: top.slice(at + 1),
+    };
+}
+
+const thing = (name) => `<img src="/assets/img/aba/things/${name}.webp" alt="" loading="lazy" decoding="async">`;
+
+/** Awards nobody has been given yet: the trophy cabinet, with only the shadow of each trophy in it. */
+function ghosts(id, x, art, icons) {
+    const { heads, rows, before, after } = gridOf(x);
+    if (rows.length !== icons.length || rows.some(([, pick]) => pick !== 'Not yet awarded')) throw new Error('The empty cabinet is only for awards that are not awarded yet');
+    const cups = rows.map(([category, pick], i) => `<li class="cup"><div class="cup__nook" aria-hidden="true"><i>${thing(icons[i])}</i></div><div class="cup__txt"><h3><span class="sr">${heads[0]}: </span>${category}</h3><p class="cup__pick"><span class="sr">${heads[1]}: </span>${pick}</p></div></li>`);
+    return `<section${id} class="sc awards ghosts"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div><ul class="cabinet">${cups.join('')}</ul>${after.map((el) => x.$.html(el)).join('')}</section>`;
+}
+
+/** Each row of a table as a big playing card. */
+const SUITS = ['♣', '♦', '♠', '♥'];
+function hand(id, x, art, icons) {
+    const { heads, rows, before, after } = gridOf(x);
+    if (rows.length !== icons.length) throw new Error('Every playing card needs a picture');
+    const cards = rows.map((row, n) => `<li class="pcard${n % 2 ? ' red' : ''}"><i class="pcard__pip" aria-hidden="true">${SUITS[n % 4]}</i><i class="pcard__art" aria-hidden="true">${thing(icons[n])}</i><h3><span class="sr">${heads[0]}: </span>${row[0]}</h3><dl>${row.slice(1).map((value, i) => `<div><dt>${heads[i + 1]}</dt><dd>${value}</dd></div>`).join('')}</dl><i class="pcard__pip" aria-hidden="true">${SUITS[n % 4]}</i></li>`);
+    return `<section${id} class="sc hand"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div><ul class="hand__row">${cards.join('')}</ul>${after.map((el) => x.$.html(el)).join('')}</section>`;
+}
+
+/** The five steps of a blackjack round, with a hand on the table that follows them. blackjack.js deals it. The dealer ends up closer, so nobody is shown winning money. */
+const ROUND = [
+    ['d1', '9', '♣'],
+    ['d2', '4', '♦'],
+    ['d3', '7', '♠'],
+    ['p1', '10', '♠'],
+    ['p2', '6', '♦'],
+    ['p3', '3', '♣'],
+];
+const MOVES = ['Hit', 'Stand', 'Double', 'Split'];
+function round(id, { $, top, list }, art) {
+    const steps = $(list).children('li').toArray().map((li) => $(li).html());
+    if (steps.length !== 5 || !MOVES.every((move) => steps[2].toLowerCase().includes(move.toLowerCase()))) throw new Error('The blackjack table follows five steps, and the third names the four moves');
+    const at = top.indexOf(list);
+    const html = (els) => els.map((el) => $.html(el)).join('');
+    const cards = ROUND.map(([place, value, suit]) => `<i class="bcard ${place}${'♦♥'.includes(suit) ? ' red' : ''}"><span><b>${value}<em>${suit}</em></b><u>${suit}</u></span><s></s></i>`);
+    const notes = top.slice(at + 1).filter((el) => $(el).text().trim()).map((el) => `<div>${$.html(el)}</div>`);
+    return `<section${id} class="sc round"><div class="txt">${html(top.slice(0, at))}</div>
+<div class="round__room"><div class="round__show" data-step="2" aria-hidden="true"><div class="round__ab">${actor(art, 600, 533)}</div><div class="round__felt"><p class="round__sum dealer">Dealer <b>9</b></p><p class="round__sum you">You <b>16</b></p><i class="round__bet"></i>${cards.join('')}<ul>${MOVES.map((move) => `<li>${move}</li>`).join('')}</ul></div></div>
+<div class="round__side"><ol>${steps.map((step, i) => `<li><button type="button" aria-pressed="${i === 1}"><b aria-hidden="true">${i + 1}</b><span>${step}</span></button></li>`).join('')}</ol>
+<div class="round__foot"><p role="status">Tap a step, or watch a full round.</p><button type="button" class="btn">Deal a round</button></div></div></div>
+<div class="round__notes">${notes.join('')}</div></section>`;
+}
+
+/** Two choices side by side, each with its own Ah Ba. */
+function duel(id, x, tone, arts) {
+    const { intro, parts, tail } = headed(x);
+    if (parts.length !== 2) throw new Error('A duel has two sides');
+    const sides = parts.map((part, i) => `<div class="duel__side"><div class="duel__ab" aria-hidden="true">${arts[i].startsWith('play-') ? actor(arts[i].slice(5), 600, 533) : pose(arts[i])}</div><div class="duel__txt">${part}</div></div>`);
+    return `<section${id} class="sc duel ${tone}"><div class="txt">${intro}</div><div class="duel__in">${sides.join('<b class="duel__or" aria-hidden="true">or</b>')}</div>${tail ? `<div class="duel__tail">${tail}</div>` : ''}</section>`;
+}
+
+/** Stake levels as growing stacks of chips. Each row of the table is joined by the paragraph that has the same heading further down. */
+function stakes(id, x, art, icons) {
+    const { heads, rows, before, after } = gridOf(x);
+    const { $ } = x;
+    const levels = rows.map((row, i) => {
+        const [title, text] = after.slice(i * 2, i * 2 + 2);
+        if (!title || $(title).text() !== row[0]) throw new Error('Every stake level needs its own heading');
+        return `<li><div class="stakes__chips" aria-hidden="true">${thing(icons[i])}</div><div class="stakes__txt">${$.html(title)}${$.html(text)}<dl>${row.slice(1).map((value, n) => `<div><dt>${heads[n + 1]}</dt><dd>${value}</dd></div>`).join('')}</dl></div></li>`;
+    });
+    if (after.length !== rows.length * 2) throw new Error('The stakes section has text without a place');
+    return `<section${id} class="sc stakes"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div><ul>${levels.join('')}</ul></section>`;
+}
+
+/** Payment methods as cards standing in Ah Ba's wallet. */
+const PAYS = { "Touch 'n Go eWallet": '019-touchngo_8f16c86d79', DuitNow: '020-duitnow_efa59446c8', GrabPay: '021-grabpay_8fb9d7be9f', Boost: '023-boost_b66cab15cf', Bitcoin: '' };
+function wallet(id, x, art) {
+    const { heads, rows, before, after } = gridOf(x);
+    const cards = rows.map(([name, note], i) => {
+        const logo = PAYS[x.$('<i>').html(name).text()];
+        if (logo === undefined) throw new Error(`No card for ${name}`);
+        return `<li style="--i:${i}"><span class="wallet__logo" aria-hidden="true">${logo ? `<img src="/media/${logo}.png" alt="" width="150" height="60" loading="lazy" decoding="async">` : '₿'}</span><h3><span class="sr">${heads[0]}: </span>${name}</h3><p><span class="sr">${heads[1]}: </span>${note}</p></li>`;
+    });
+    return `<section${id} class="sc wallet"><div class="perch"><div class="txt">${before}</div>${pose(art)}</div><ul>${cards.join('')}</ul><div class="wallet__pocket" aria-hidden="true"><i></i></div>${after.map((el) => x.$.html(el)).join('')}</section>`;
+}
+
 function scene(section, x, [kind, opt = '', , icons], art) {
     const id = section.id ? ` id="${esc(section.id)}"` : '';
     const pic = art ? `<div class="art">${art.startsWith('play-') ? actor(art.slice(5), 600, 533) : pose(art)}</div>` : '';
@@ -606,6 +708,12 @@ function scene(section, x, [kind, opt = '', , icons], art) {
     if (kind === 'drawer') return cabinetOf(id, x, art);
     if (kind === 'shelf') return shelf(id, x, art);
     if (kind === 'arcade') return arcade(id, x, art, icons);
+    if (kind === 'ghosts') return ghosts(id, x, art, icons);
+    if (kind === 'hand') return hand(id, x, art, icons);
+    if (kind === 'round') return round(id, x, art.replace('play-', ''));
+    if (kind === 'duel') return duel(id, x, opt, icons);
+    if (kind === 'stakes') return stakes(id, x, art, icons);
+    if (kind === 'wallet') return wallet(id, x, art);
     if (kind === 'king') return featured(id, x, opt);
     if (kind === 'laps') return laps(id, x);
     if (kind === 'stamps') return stamps(id, x, art, icons);
