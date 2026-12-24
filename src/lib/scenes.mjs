@@ -302,6 +302,17 @@ const LENS = `<div class="lens"><div class="lens__ab" aria-hidden="true">${pose(
 <div class="ad__truth">${CLAIMS.map(([, , truth], i) => `<p id="truth-${i}"><span>${truth}</span></p>`).join('')}</div>
 <i class="glassy" aria-hidden="true"></i></div><p class="lens__note">A made-up casino advert. Move the glass over it.</p></div>`;
 
+/** The award table as a trophy cabinet: one niche per row, in table order. The trophies are rendered by awards.js in the 3D kit. */
+const CUPS = ['pick', 'bonus', 'slots', 'live', 'withdraw', 'software', 'jackpot', 'licence', 'mobile'];
+function cabinet(id, { $, top }, art) {
+    const rows = $('tbody tr').toArray().map((tr) => $(tr).children().toArray().map((td) => $(td).children('div').html()));
+    if (rows.length !== CUPS.length) throw new Error('The trophy cabinet needs one trophy per row');
+    const intro = top.filter((el) => !$(el).is('.tw') && !$(el).find('.tw').length).map((el) => $.html(el)).join('');
+    const niches = rows.map(([category, pick, why], i) => `<li class="cup"><div class="cup__nook"><i><img src="/assets/img/aba/things/cup-${CUPS[i]}.webp" alt="" width="152" height="179" loading="lazy" decoding="async"></i></div>
+<div class="cup__txt"><h3>${category}</h3><p class="cup__pick">${pick}</p><p>${why}</p></div></li>`);
+    return `<section${id} class="sc awards"><div class="perch"><div class="txt">${intro}</div>${pose(art)}</div><ul class="cabinet">${niches.join('')}</ul></section>`;
+}
+
 function scene(section, x, [kind, opt = ''], art) {
     const id = section.id ? ` id="${esc(section.id)}"` : '';
     const pic = art ? `<div class="art">${pose(art)}</div>` : '';
@@ -314,6 +325,7 @@ function scene(section, x, [kind, opt = ''], art) {
         const at = top.findIndex((el) => el.name !== 'h2' && ($(el).hasClass('faq') || el.name === 'h3'));
         return `<section${id} class="sc faqs"><div class="side">${html(top.slice(0, at))}${pose(art)}</div><div class="txt">${html(top.slice(at))}</div></section>`;
     }
+    if (kind === 'cabinet') return cabinet(id, x, art);
     if (kind === 'lens') return `<section${id} class="sc glance"><div class="txt">${section.html}</div>${LENS}</section>`;
     if (kind === 'card') return `<section${id} class="card ${opt}"><div class="stage">${pose(art)}</div><div class="txt">${section.html}</div></section>`;
     if (kind === 'tiles') {

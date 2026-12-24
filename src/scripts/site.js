@@ -177,7 +177,7 @@ if (!still) {
         target.classList.add('moving');
         target.replaceChildren();
         // Leaving lets the current loop finish, so nothing jumps.
-        const card = target.closest('a');
+        const card = target.closest('a, .cup');
         let wanted = card.matches(':hover, :focus-visible');
         const start = () => {
             wanted = true;
@@ -204,6 +204,9 @@ if (!still) {
         }
     }), { rootMargin: '300px' });
     document.querySelectorAll('.thing i, .act i').forEach((thing) => near.observe(thing));
+    // Nine trophies are a big download, so they wait until somebody reaches for the cabinet.
+    const cabinet = document.querySelector('.cabinet');
+    cabinet?.addEventListener('pointerenter', () => cabinet.querySelectorAll('.cup i').forEach((cup) => near.observe(cup)), { once: true });
 
     // The four objects drop onto their cards.
     const things = [...document.querySelectorAll('.check .thing')].filter(below);

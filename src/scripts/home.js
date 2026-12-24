@@ -273,3 +273,23 @@ if (ad) {
         [1, 2, 0].forEach((i, n) => setTimeout(() => !used && rest(i), 900 + n * 1300));
     }, { threshold: 0.6 }).observe(ad);
 }
+
+/* ---------- the trophy cabinet ---------- */
+
+const cups = [...document.querySelectorAll('.cup')];
+
+if (cups.length && matchMedia('(hover: none)').matches) {
+    // No pointer to follow, so the lamp comes on for the niche in the middle of the screen.
+    const lamp = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => target.classList.toggle('lit', isIntersecting)), { rootMargin: '-42% 0px -42% 0px' });
+    cups.forEach((cup) => lamp.observe(cup));
+} else if (cups.length && !still) {
+    // The lamps are tested once, one after another, when the cabinet comes into view.
+    new IntersectionObserver((entries, watcher) => {
+        if (!entries[0].isIntersecting) return;
+        watcher.disconnect();
+        cups.forEach((cup, i) => {
+            setTimeout(() => cup.classList.add('lit'), 300 + i * 130);
+            setTimeout(() => cup.classList.remove('lit'), 1000 + i * 130);
+        });
+    }, { threshold: 0.35 }).observe(cups[0].parentElement);
+}
