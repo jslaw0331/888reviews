@@ -162,6 +162,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,[
 .star__plate{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:136px;background:#fff;border-radius:34px;box-shadow:0 26px 34px -18px rgba(0,20,26,.75);transition:transform .45s var(--pop)}
 .star__plate img{width:min(82%,196px);height:auto}.stars li:nth-child(2) .star__plate{height:164px}.stars li:nth-child(2) .star__plate img{width:min(82%,236px)}
 .star__go{position:relative;margin-top:-20px;padding:9px 20px;border-radius:999px;background:var(--gold);font-weight:800;font-size:16px;line-height:1.4;transition:background-color .2s}
+.star__ab{position:relative}.stars li:nth-child(2) .star__ab{max-width:330px}.stars li:nth-child(2) .star__ab::before{content:'';position:absolute;inset:-14% -34% 0;background:radial-gradient(closest-side,rgba(255,226,140,.5),rgba(255,226,140,0));pointer-events:none}.star__ab .ab{position:relative}
+.star__shine{position:absolute;left:5%;top:1%;width:90%;fill:var(--gold)}.star__shine path{transform-box:fill-box;transform-origin:center;animation:shine 2.8s ease-in-out infinite}.star__shine path:nth-child(2){animation-delay:.9s}.star__shine path:nth-child(3){animation-delay:1.7s}
+@keyframes shine{0%,100%{transform:scale(0) rotate(-45deg)}45%,60%{transform:none}}
+@media(prefers-reduced-motion:reduce){.star__shine path{animation:none}}
 .star:focus-visible{outline:4px solid var(--gold);outline-offset:6px}
 @media(hover:hover){.star:hover .star__ab{transform:translateY(-16px)}.star:hover .star__plate{transform:rotate(-1.5deg) scale(1.03)}.star:hover .star__go{background:var(--mango)}}
 .wall{background:var(--mint);border-radius:44px;padding:34px;margin-bottom:30px}
