@@ -36,7 +36,7 @@ const filters = [
                     <tr data-status={r.licence.status}>
                         <th scope="row">
                             <a class="op" href={`/casino/${r.slug}`}>
-                                {r.logo ? <img class="logo" src={r.logo} alt="" width="150" height="60" loading="lazy" decoding="async"> : <span class="letter" aria-hidden="true">{r.name.charAt(0).toUpperCase()}</span>}
+                                {r.logo ? <img class="logo" src={r.logo} alt="" width="150" height="60" loading="lazy" decoding="async"> : <span class="letter" aria-hidden="true">{r.name}</span>}
                                 <span>{r.name}</span>
                             </a>
                         </th>
