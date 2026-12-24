@@ -95,7 +95,7 @@ if (host) {
 const tiles = [...document.querySelectorAll('.logos > li')];
 const buttons = [...document.querySelectorAll('[data-filter]')];
 
-document.querySelectorAll('.stars, .logos').forEach((list) => {
+document.querySelectorAll('.stars, .logos, .belt__row').forEach((list) => {
     list.addEventListener('click', (event) => {
         const link = event.target.closest('[data-casino]');
         if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -352,7 +352,7 @@ if (vault) {
 /* ---------- the dice and the slot machine ---------- */
 
 /** Plays a one-shot sheet, eight frames across, on an actor that shows its still picture until the sheet is ready. */
-function actor(card, frames, length) {
+function actor(card, frames, length, first = 0) {
     const el = card.querySelector('.play__act');
     const rows = frames / 8;
     let ready = false;
@@ -370,20 +370,25 @@ function actor(card, frames, length) {
         el.style.backgroundSize = `800% ${rows * 100}%`;
         el.replaceChildren();
         ready = true;
+        if (first) show(first);
     }, { rootMargin: '300px' }).observe(card);
+    const show = (f) => {
+        if (ready) el.style.backgroundPosition = `${((f % 8) / 7) * 100}% ${(Math.floor(f / 8) / (rows - 1)) * 100}%`;
+    };
     // Ends on the first frame again, unless it should hold the last one or run back from it.
-    return (way = 'loop') => {
+    const play = (way = 'loop') => {
         if (!ready) return;
         const start = performance.now();
         const step = (now) => {
             const n = Math.max(0, Math.floor(((now - start) / length) * frames));
             const at = Math.min(n, frames - 1);
-            const f = way === 'back' ? frames - 1 - at : way === 'hold' || n < frames ? at : 0;
-            el.style.backgroundPosition = `${((f % 8) / 7) * 100}% ${(Math.floor(f / 8) / (rows - 1)) * 100}%`;
+            show(way === 'back' ? frames - 1 - at : way === 'hold' || n < frames ? at : 0);
             if (n < frames) requestAnimationFrame(step);
         };
         requestAnimationFrame(step);
     };
+    play.show = show;
+    return play;
 }
 
 /** Runs on the button, and when a mouse arrives on the picture. One go at a time. */
@@ -685,6 +690,80 @@ if (till) {
             paper.innerHTML = title;
             screen.textContent = 'Open the cashier';
             keys.forEach((key) => key.setAttribute('aria-pressed', 'false'));
+        });
+    });
+}
+
+/* ---------- the sushi belt ---------- */
+
+const belt = document.querySelector('.belt');
+
+if (belt) {
+    const row = belt.querySelector('.belt__row');
+    const chefBox = belt.querySelector('.belt__chef');
+    // His frames run from looking left to looking right, so he can follow the pointer or the plates.
+    const chef = actor(belt, 24, 0, 6);
+    const own = row.childElementCount;
+    let looped = false;
+    let speed = 0;
+    let want = 0;
+    let running = false;
+    let x = 0;
+
+    const turn = () => row.children[own].offsetLeft - row.children[0].offsetLeft;
+    // With a mouse the belt goes round: a second set of plates follows the first, hidden from the keyboard and screen readers.
+    const loop = () => {
+        if (looped) return;
+        looped = true;
+        [...row.children].forEach((li) => {
+            const copy = li.cloneNode(true);
+            copy.setAttribute('aria-hidden', 'true');
+            copy.firstElementChild.tabIndex = -1;
+            row.append(copy);
+        });
+    };
+    const roll = () => {
+        running = true;
+        let last = performance.now();
+        x = row.scrollLeft;
+        const step = (now) => {
+            const dt = Math.min(50, now - last) / 1000;
+            last = now;
+            speed += (want - speed) * Math.min(1, dt * (want ? 6 : 18));
+            if (Math.abs(row.scrollLeft - x) > 2) x = row.scrollLeft; // moved by the wheel or the keyboard
+            x += speed * dt;
+            const round = turn();
+            if (x >= round) x -= round;
+            else if (x < 0) x += round;
+            row.scrollLeft = x;
+            if (want || Math.abs(speed) > 3) requestAnimationFrame(step);
+            else running = false;
+        };
+        requestAnimationFrame(step);
+    };
+    if (!still) {
+        belt.addEventListener('pointermove', (event) => {
+            if (event.pointerType !== 'mouse') return;
+            loop();
+            const way = event.target.closest('[data-way]');
+            want = way ? way.dataset.way * 620 : event.target.closest('.belt__row') ? 0 : 90;
+            if (want && !running) roll();
+            const box = chefBox.getBoundingClientRect();
+            const at = (event.clientX - box.left - box.width / 2) / (box.width * 0.9) + 0.5;
+            chef.show(Math.round(Math.max(0, Math.min(1, at)) * 23));
+        });
+        belt.addEventListener('pointerleave', () => {
+            want = 0;
+        });
+        row.addEventListener('scroll', () => {
+            if (!looped) chef.show(Math.round(11.5 - 11 * Math.cos(row.scrollLeft / 190 + 1)));
+        }, { passive: true });
+    }
+    belt.querySelectorAll('[data-way]').forEach((button) => {
+        button.addEventListener('click', (event) => {
+            // The mouse already runs the belt by resting on the arrow.
+            if (looped && event.detail && want) return;
+            row.scrollBy({ left: button.dataset.way * row.clientWidth * 0.7, behavior: still ? 'auto' : 'smooth' });
         });
     });
 }
