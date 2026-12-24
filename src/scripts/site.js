@@ -283,3 +283,154 @@ if (!still) {
     addEventListener('page-height', () => ScrollTrigger.refresh());
     document.querySelectorAll('.faq details, .fold details').forEach((d) => d.addEventListener('toggle', () => setTimeout(() => ScrollTrigger.refresh(), 450)));
 }
+
+/* ---------- Captain Ah Ba on the footer sea ---------- */
+
+const foot = document.querySelector('.foot');
+const boat = foot?.querySelector('.foot__peek');
+
+if (boat && !still) {
+    const near = foot.querySelector('.wave--foot');
+    const far = near.cloneNode();
+    far.classList.add('wave--far');
+    boat.before(far);
+    const draw = (box, fills) => {
+        box.classList.add('live');
+        box.innerHTML = `<svg preserveAspectRatio="none" aria-hidden="true">${fills.map((fill) => `<path fill="${fill}"/>`).join('')}</svg>`;
+        return [...box.querySelectorAll('path')];
+    };
+    const [back, middle] = draw(far, ['#a8dcd2', '#2a968c']);
+    const [front] = draw(near, ['#04363d']);
+    const DEEP = 110;
+    let wide = 0;
+    let size = 0;
+    let time = 0;
+    let wind = 0; // how lively the sea is: pointer, tap and scroll raise it, then it calms down
+    let inside = false;
+    let x = 0;
+    let speed = 0;
+    let goal = 0;
+    let hop = 0;
+    let lift = 0;
+    let frame = -1;
+    let running = false;
+    let seen = false;
+
+    const swell = (at, rate, shift, base, tall) => base + (Math.sin(at / 150 + time * rate + shift) * 0.62 + Math.sin(at / 67 - time * rate * 1.35 + shift * 2) * 0.24 + Math.sin(at / 310 + time * rate * 0.6) * 0.5) * tall;
+    const sea = (at) => swell(at, 1.7, 0, 64, 11 + wind * 9);
+    const path = (fn) => {
+        let d = `M0 ${DEEP}`;
+        for (let i = 0; i <= wide + 24; i += 24) d += `L${i} ${fn(i).toFixed(1)}`;
+        return `${d}L${wide + 24} ${DEEP}Z`;
+    };
+    const paint = () => {
+        back.setAttribute('d', path((i) => swell(i, -1.1, 2, 34, 13 + wind * 10)));
+        middle.setAttribute('d', path((i) => swell(i, 1.35, 4, 48, 12 + wind * 10)));
+        front.setAttribute('d', path(sea));
+        const mid = x + size / 2;
+        const tilt = Math.atan2(sea(mid + 50) - sea(mid - 50), 100) * 40 + speed * 0.012;
+        boat.style.transform = `translate(${x.toFixed(1)}px, ${(sea(mid) - 64 - lift).toFixed(1)}px) rotate(${tilt.toFixed(2)}deg)`;
+        // He looks where he is sailing.
+        const f = Math.round(11.5 + Math.max(-1, Math.min(1, speed / 150)) * 11.5);
+        if (f !== frame && boat.firstElementChild.tagName === 'I') {
+            frame = f;
+            boat.firstElementChild.style.backgroundPosition = `${((f % 8) / 7) * 100}% ${(Math.floor(f / 8) / 2) * 100}%`;
+        }
+    };
+    const splash = () => {
+        const mid = x + size / 2;
+        for (let i = 0; i < 16; i += 1) {
+            const drop = document.createElement('i');
+            drop.className = 'foot__drop';
+            drop.style.left = `${mid + (Math.random() - 0.5) * size * 0.8}px`;
+            drop.style.top = `${sea(mid) - DEEP}px`;
+            foot.append(drop);
+            const out = (Math.random() - 0.5) * 190;
+            const up = 50 + Math.random() * 90;
+            drop.animate([{ transform: 'scale(1)' }, { transform: `translate(${out * 0.6}px, ${-up}px) scale(.9)`, offset: 0.45, easing: 'ease-in' }, { transform: `translate(${out}px, 14px) scale(.4)` }], { duration: 620 + Math.random() * 260, easing: 'ease-out' }).onfinish = () => drop.remove();
+        }
+    };
+    const run = () => {
+        if (running || !seen) return;
+        running = true;
+        let was = performance.now();
+        const step = (now) => {
+            const dt = Math.min(40, now - was) / 1000;
+            was = now;
+            wind += ((inside ? 1 : 0) - wind) * dt * (inside ? 2.5 : 0.9);
+            time += dt * Math.min(1, wind * 1.6);
+            const pull = Math.abs(goal - x) < 6 ? 0 : Math.max(-330, Math.min(330, (goal - x) * 1.6));
+            speed += (pull - speed) * Math.min(1, dt * 3);
+            x = Math.max(8, Math.min(wide - size - 8, x + speed * dt));
+            if (hop || lift > 0) {
+                hop -= 1500 * dt;
+                lift += hop * dt;
+                if (lift <= 0) {
+                    lift = 0;
+                    hop = 0;
+                    splash();
+                }
+            }
+            paint();
+            if (inside || wind > 0.02 || Math.abs(speed) > 1 || lift > 0) requestAnimationFrame(step);
+            else running = false;
+        };
+        requestAnimationFrame(step);
+    };
+    const fit = () => {
+        const from = wide ? x / wide : null;
+        wide = foot.clientWidth;
+        size = boat.offsetWidth;
+        x = from === null ? wide - size - Math.max(wide > 860 ? 40 : 24, wide / 2 - 540) : from * wide;
+        goal = x;
+        foot.querySelectorAll('.wave--foot svg').forEach((svg) => svg.setAttribute('viewBox', `0 0 ${wide} ${DEEP}`));
+        paint();
+    };
+    const sail = (event) => {
+        goal = Math.max(8, Math.min(wide - size - 8, event.clientX - foot.getBoundingClientRect().left - size / 2));
+        run();
+    };
+    boat.classList.add('live');
+    fit();
+    new ResizeObserver(() => foot.clientWidth !== wide && fit()).observe(foot);
+
+    foot.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        inside = true;
+        sail(event);
+    });
+    foot.addEventListener('pointerleave', () => {
+        inside = false;
+    });
+    foot.addEventListener('click', (event) => {
+        if (event.target.closest('a, button')) return;
+        wind = Math.max(wind, 0.9);
+        if (event.target.closest('.foot__peek')) {
+            if (!lift) hop = 520;
+            run();
+        } else sail(event);
+    });
+    addEventListener('scroll', () => {
+        if (!seen) return;
+        wind = Math.max(wind, 0.55);
+        run();
+    }, { passive: true });
+    new IntersectionObserver(async (entries) => {
+        seen = entries.at(-1).isIntersecting;
+        if (!seen || boat.dataset.ready) return;
+        boat.dataset.ready = 'loading';
+        const url = getComputedStyle(boat.firstElementChild).content.match(/url\("?(.+?)"?\)/)?.[1];
+        const sheet = new Image();
+        sheet.src = url?.replace('.webp', '-move.webp') ?? '';
+        try {
+            await sheet.decode();
+        } catch {
+            return; // the still picture keeps sailing
+        }
+        const act = document.createElement('i');
+        act.style.backgroundImage = `url("${sheet.src}")`;
+        boat.replaceChildren(act);
+        frame = -1;
+        paint();
+    }, { rootMargin: '200px' }).observe(foot);
+}
