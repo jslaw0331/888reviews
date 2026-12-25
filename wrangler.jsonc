@@ -1,0 +1,17 @@
+// Cloudflare: the static site in dist/, behind the Worker that locks test copies.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "888reviews",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

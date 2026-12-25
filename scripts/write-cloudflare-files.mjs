@@ -1,16 +1,16 @@
 /**
- * Prepare dist/ for Cloudflare Pages. Runs after every build, but only does
- * something on Cloudflare (which sets CF_PAGES=1). To try it locally:
- *   CF_PAGES=1 npm run build
+ * Prepare dist/ for Cloudflare. Runs after every build, but only does
+ * something on Cloudflare (which sets WORKERS_CI=1). To try it locally:
+ *   WORKERS_CI=1 npm run build && npx wrangler dev
  *
- * The redirects that need the host name or `?slug=` are in functions/_middleware.js.
+ * The redirects that need the host name or `?slug=` are in worker/index.js.
  */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { WP_LEGACY_PREFIXES, allExactRedirects, astroRedirects } from '../src/lib/redirects.mjs';
 
-if (!process.env.CF_PAGES) process.exit(0);
+if (!process.env.WORKERS_CI) process.exit(0);
 
 const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 
@@ -20,7 +20,7 @@ for (const from of Object.keys(astroRedirects())) {
     fs.rmSync(path.join(dist, from, 'index.html'), { force: true });
 }
 
-// Pages serves about/index.html at /about/ and redirects /about to it, but the
+// Cloudflare serves about/index.html at /about/ and redirects /about to it, but the
 // site's addresses have no trailing slash. about.html is served at /about.
 let moved = 0;
 for (const entry of fs.readdirSync(dist, { recursive: true, withFileTypes: true })) {
@@ -31,14 +31,14 @@ for (const entry of fs.readdirSync(dist, { recursive: true, withFileTypes: true 
     moved += 1;
 }
 
-// Pages matches a rule's address exactly, so old links ending in a slash need a
+// Cloudflare matches a rule's address exactly, so old links ending in a slash need a
 // rule of their own. The first rule for an address wins, as on Vercel.
 const exact = new Map();
 function add(from, to, status = 308) {
     if (!exact.has(from)) exact.set(from, `${from} ${to} ${status}`);
 }
 for (const [from, to] of allExactRedirects()) {
-    if (from === '/index.html') continue; // Pages does this one itself.
+    if (from === '/index.html') continue; // Cloudflare does this one itself.
     add(from, to, from === '/bonus.html' || from === '/post.html' ? 307 : 308);
     if (!from.endsWith('.html')) add(`${from}/`, to);
 }
@@ -48,7 +48,7 @@ for (const [prefix, to] of WP_LEGACY_PREFIXES) {
     under.push(`${prefix}/* ${to} 308`);
 }
 if (exact.size > 2000 || under.length > 100) {
-    throw new Error(`Too many redirects for Cloudflare Pages: ${exact.size} exact, ${under.length} with *`);
+    throw new Error(`Too many redirects for Cloudflare: ${exact.size} exact, ${under.length} with *`);
 }
 fs.writeFileSync(path.join(dist, '_redirects'), `${[...exact.values(), ...under].join('\n')}\n`);
 
@@ -65,4 +65,4 @@ fs.writeFileSync(
 `,
 );
 
-console.log(`Cloudflare Pages: ${moved} pages, ${exact.size + under.length} redirects`);
+console.log(`Cloudflare: ${moved} pages, ${exact.size + under.length} redirects`);

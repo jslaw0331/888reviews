@@ -9,3 +9,7 @@ tmp-*
 
 # Performance snapshot artifacts
 perf-baseline/
+
+# Cloudflare local files
+.wrangler/
+.dev.vars

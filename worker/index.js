@@ -1,10 +1,11 @@
 /**
- * Cloudflare Pages middleware (not used by Vercel).
+ * The Cloudflare Worker in front of the static site (not used by Vercel).
+ * Set up in wrangler.jsonc, so it runs before every page and file.
  *
  * 1. Locks every address except the real domain behind a password, so test
- *    copies on *.pages.dev stay private and out of search engines. The password
- *    is the PREVIEW_PASSWORD secret in the Pages project. Without it, the test
- *    copy stays closed.
+ *    copies on *.workers.dev stay private and out of search engines. The password
+ *    is the PREVIEW_PASSWORD secret in the Worker's settings. Without it, the
+ *    test copy stays closed.
  * 2. Handles the redirects from vercel.json that a `_redirects` file can't:
  *    the ones that depend on the host name or on `?slug=`.
  */
@@ -66,14 +67,14 @@ function slugRedirect(url) {
     });
 }
 
-export async function onRequest({ request, env, next }) {
+async function handle(request, env) {
     const url = new URL(request.url);
 
     if (HOSTS_TO_LIVE.has(url.hostname)) {
         return Response.redirect(`https://${LIVE_HOST}${url.pathname}${url.search}`, 308);
     }
     if (url.hostname === LIVE_HOST) {
-        return slugRedirect(url) || next();
+        return slugRedirect(url) || env.ASSETS.fetch(request);
     }
 
     if (!env.PREVIEW_PASSWORD) {
@@ -86,10 +87,12 @@ export async function onRequest({ request, env, next }) {
         });
     }
 
-    const page = slugRedirect(url) || (await next());
+    const page = slugRedirect(url) || (await env.ASSETS.fetch(request));
     const response = new Response(page.body, page);
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     // Always recheck, so a new version shows at once and no shared cache keeps a copy.
     response.headers.set('Cache-Control', 'private, no-cache');
     return response;
 }
+
+export default { fetch: handle };
