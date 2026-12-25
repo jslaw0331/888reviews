@@ -1,0 +1,18 @@
+---
+/** Cards that lead on to related pages: [{ href, text, art }]. */
+import { thing } from '../lib/scenes.mjs';
+const { id, title, note, links } = Astro.props;
+---
+{links.length > 0 && (
+    <div class="wrap doc scenes">
+        <section class="sc onward" aria-labelledby={id}>
+            <h2 id={id}>{title}</h2>
+            <p class="onward__topic">{note}</p>
+            <ul>
+                {links.map(({ href, text, art }) => (
+                    <li><a href={href}><i aria-hidden="true" set:html={thing(art)} /><span>{text}</span></a></li>
+                ))}
+            </ul>
+        </section>
+    </div>
+)}

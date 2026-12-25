@@ -20,11 +20,11 @@ function firstMatch(html, re) {
 
 function metaContent(html, attr, key) {
     const re = new RegExp(
-        `<meta\\b[^>]*\\b${attr}=["']${key}["'][^>]*\\bcontent=["']([^"']*)["'][^>]*>|<meta\\b[^>]*\\bcontent=["']([^"']*)["'][^>]*\\b${attr}=["']${key}["'][^>]*>`,
+        `<meta\\b[^>]*\\b${attr}=["']${key}["'][^>]*\\bcontent=(?:"([^"]*)"|'([^']*)')[^>]*>|<meta\\b[^>]*\\bcontent=(?:"([^"]*)"|'([^']*)')[^>]*\\b${attr}=["']${key}["'][^>]*>`,
         'i',
     );
     const m = html.match(re);
-    return m ? decodeEntities(m[1] || m[2] || '') : '';
+    return m ? decodeEntities(m.slice(1).find(Boolean) || '') : '';
 }
 
 export function loadHtmlPage(relFile) {

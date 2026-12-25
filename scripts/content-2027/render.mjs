@@ -221,7 +221,7 @@ export function renderArticleMain(page, ctx) {
 <h1 class="gh-title" id="${h1Id}">${keepCase(escapeHtml(page.seo.h1))}</h1>
 ${page.intro.map((md) => `<p class="gh-desc">${inlineHtml(md)}</p>`).join('\n')}
 ${reviewedLine()}
-<figure class="ref-hero-photo"><img src="/assets/img/ref/photo-guides.jpg" alt="Open guidebook and a cup of tea" width="960" height="720" loading="eager" decoding="async"></figure>
+<figure class="ref-hero-photo"><img src="/assets/img/ref/photo-guides.webp" alt="Open guidebook and a cup of tea" width="960" height="720" loading="eager" decoding="async"></figure>
 </section>`);
 
     let open = [];
@@ -289,7 +289,7 @@ export function renderHubMain(page, ctx) {
 <p class="home-hero__note">18+ only. Not legal advice.</p>
 ${reviewedLine('casinos-hero__desc c27-reviewed')}
 </div>
-<figure class="home-hero__photo"><img src="/assets/img/ref/hero-home.jpg" alt="Editor reviewing notes at a desk" width="960" height="1280" loading="eager" decoding="async"></figure>
+<figure class="home-hero__photo"><img src="/assets/img/ref/hero-home.webp" alt="Editor reviewing notes at a desk" width="960" height="1280" loading="eager" decoding="async"></figure>
 </div>
 <aside class="home-hero__panel" aria-labelledby="home-hero-panel-title">
 <p class="home-hero__panel-label" id="home-hero-panel-title">What we check</p>
@@ -311,7 +311,7 @@ ${reviewedLine('casinos-hero__desc c27-reviewed')}
 ${page.intro.map((md) => `<p class="casinos-hero__desc">${inlineHtml(md)}</p>`).join('\n')}
 ${reviewedLine('casinos-hero__desc c27-reviewed')}
 </div>
-<figure class="ref-hero-photo"><img src="/assets/img/ref/photo-reviews.jpg" alt="Documents and notes on a desk" width="960" height="720" loading="eager" decoding="async"></figure>
+<figure class="ref-hero-photo"><img src="/assets/img/ref/photo-reviews.webp" alt="Documents and notes on a desk" width="960" height="720" loading="eager" decoding="async"></figure>
 </div>
 </section>`);
     }

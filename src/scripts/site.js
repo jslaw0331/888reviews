@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { awake, canHover } from './awake.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -69,11 +70,13 @@ if (peek && !still) {
         lean(0);
         lift(0);
     };
-    // The head turns are fetched when the footer is close; the still picture stays until they are ready.
+    // The head turns are fetched when the footer is close, or on a touch screen when it is tapped. The still picture stays until they are ready.
+    const tapped = new Promise((resolve) => foot.addEventListener('pointerup', (e) => resolve(e.clientX), { once: true }));
     new IntersectionObserver(
         async (seen, watch) => {
             if (!seen.some((s) => s.isIntersecting)) return;
             watch.disconnect();
+            const x = await (canHover ? awake : tapped);
             draw();
             peek.append(body);
             const sheet = new Image();
@@ -93,13 +96,14 @@ if (peek && !still) {
             foot.addEventListener('pointerleave', (e) => e.pointerType !== 'touch' && rest());
             // On a touch screen he looks to where the footer is tapped, then settles.
             let settle;
-            foot.addEventListener('pointerup', (e) => {
-                if (e.pointerType !== 'touch') return;
+            const glance = (at) => {
                 lift(0.06);
-                follow(e.clientX);
+                follow(at);
                 clearTimeout(settle);
                 settle = setTimeout(rest, 1600);
-            });
+            };
+            foot.addEventListener('pointerup', (e) => e.pointerType === 'touch' && glance(e.clientX));
+            if (x !== undefined) glance(x);
         },
         { rootMargin: '600px' },
     ).observe(foot);
@@ -231,10 +235,14 @@ if (!still) {
     });
 
     // 3D loops, 48 frames each: the check objects and the three featured mascots play on hover or keyboard focus.
-    // The mascots also play once when they first come into view. Frames load only when their section comes near.
+    // The mascots also play once when they first come into view, so their frames load when
+    // they come near. The others load theirs when the pointer or keyboard focus enters their section.
     const near = new IntersectionObserver((list) => list.forEach(async ({ target, isIntersecting }) => {
         if (!isIntersecting) return;
         near.unobserve(target);
+        const mine = target.closest('a, .cup');
+        const area = mine.closest('section') || mine;
+        await (mine.matches('.star') ? awake : new Promise((resolve) => ['pointerenter', 'focusin'].forEach((sign) => area.addEventListener(sign, resolve, { once: true }))));
         const frames = new Image();
         frames.src = target.firstElementChild.src.replace('.webp', '-move.webp');
         try {
@@ -246,7 +254,7 @@ if (!still) {
         target.classList.add('moving');
         target.replaceChildren();
         // Leaving lets the current loop finish, so nothing jumps.
-        const card = target.closest('a, .cup');
+        const card = mine;
         let wanted = card.matches(':hover, :focus-visible');
         const start = () => {
             wanted = true;

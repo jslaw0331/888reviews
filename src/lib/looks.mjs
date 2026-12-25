@@ -183,7 +183,7 @@ export const LOOKS = {
     },
     baccarat: {
         act: ['baccarat', 600, 532],
-        cta: ['#how-to-play-baccarat-a-beginner-s-guide', 'Count a hand'],
+        cta: ['#how-to-play-baccarat-a-beginners-guide', 'Count a hand'],
         plan: [
             ['panel', 'gold flip', 'clipboard'],
             ['jump', '', 'sign'],

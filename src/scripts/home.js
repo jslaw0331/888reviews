@@ -34,8 +34,10 @@ if (host) {
         };
         document.head.append(script);
     };
-    if (document.readyState === 'complete') wake();
-    else addEventListener('load', wake, { once: true });
+    // The 3D engine is heavy to start, so the page finishes first.
+    const soon = () => (window.requestIdleCallback ? requestIdleCallback(wake, { timeout: 1500 }) : setTimeout(wake, 200));
+    if (document.readyState === 'complete') soon();
+    else addEventListener('load', soon, { once: true });
 }
 
 /* ---------- licence filter ---------- */

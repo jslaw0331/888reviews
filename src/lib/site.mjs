@@ -1,6 +1,6 @@
 export const SITE = 'https://888reviews.com';
 export const CONTENT_LASTMOD = '2026-12-18';
-export const DEFAULT_OG_IMAGE = `${SITE}/assets/img/888review-siteicon.webp`;
+export const DEFAULT_OG_IMAGE = `${SITE}/assets/img/share.jpg`;
 export const PLACEHOLDER_IMAGE =
     'https://images.unsplash.com/photo-1596838132731-3301c3fd4317?w=1000&auto=format&fit=crop';
 

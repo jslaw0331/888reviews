@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostPage from '../../components/PostPage.astro';
-import { completedNews, coverUrl, readingMinutes, renderPostBody } from '../../lib/strapi.mjs';
+import { completedNews, articleData, shareImage, readingMinutes, renderPostBody } from '../../lib/strapi.mjs';
 import { SITE } from '../../lib/site.mjs';
 
 export function getStaticPaths() {
@@ -14,14 +14,14 @@ const title = post.seoTitle || `${post.title} | News | 888reviews`;
 const description = post.seoDescription || post.excerpt || `Latest news on 888reviews: ${post.title}. 18+ only. Play responsibly.`;
 const bodyHtml = renderPostBody(post).replace(/<h1\b[^>]*>[\s\S]*?<\/h1>/i, '');
 const mins = readingMinutes(post);
-const image = coverUrl(post);
+const image = shareImage(post);
 ---
 <BaseLayout
     title={title}
     description={description}
     canonical={canonical}
     ogType="article"
-    ogImage={image.startsWith('http') ? image : `${SITE}${image}`}
+    ogImage={image}
     bodyClass="post post--news"
     jsonLd={[
         {
@@ -32,6 +32,7 @@ const image = coverUrl(post);
             url: canonical,
             inLanguage: 'en-MY',
             publisher: { '@type': 'Organization', name: '888reviews', url: `${SITE}/` },
+            ...articleData(post),
         },
         {
             '@context': 'https://schema.org',

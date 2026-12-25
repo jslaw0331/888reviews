@@ -1,3 +1,5 @@
+import { awake } from './awake.js';
+
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- the checklist vault ---------- */
@@ -51,6 +53,6 @@ if (vault) {
     new IntersectionObserver((entries, watcher) => {
         if (!entries[0].isIntersecting) return;
         watcher.disconnect();
-        load();
+        awake.then(load);
     }, { rootMargin: '300px' }).observe(vault);
 }

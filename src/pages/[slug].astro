@@ -18,6 +18,8 @@ import ReviewsMotion from '../components/ReviewsMotion.astro';
 import TrustMotion from '../components/TrustMotion.astro';
 import PayMotion from '../components/PayMotion.astro';
 import GamesMotion from '../components/GamesMotion.astro';
+import Onward from '../components/Onward.astro';
+import { slotPages } from '../lib/related.mjs';
 import { ROOT_SLUGS, STATIC_PAGES } from '../lib/site.mjs';
 import { completedGuides, completedNews, injectListing } from '../lib/strapi.mjs';
 
@@ -42,6 +44,7 @@ if (slug === 'news') {
 ---
 <BaseLayout {...page} {...(['reviews', 'slots', 'blackjack', 'roulette', 'baccarat', 'guides', 'news', 'casino-apps-malaysia', 'ewallet', 'about', ...TRUST, ...PAY, ...GAMES].includes(slug) && { bodyClass: `at-${slug}${[...TRUST, ...PAY, ...GAMES].includes(slug) ? ' trust' : ''}` })}>
     <ContentPage html={page.mainHtml} look={LOOKS[slug]} />
+    {slug === 'slots' && <Onward id="slot-pages-h2" title="Slot reviews" note="One page per game" links={slotPages()} />}
     {slug === 'live' && <LiveMotion />}
     {slug === 'blackjack' && <BlackjackMotion />}
     {slug === 'roulette' && <RouletteMotion />}

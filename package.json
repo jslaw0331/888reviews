@@ -7,7 +7,7 @@
     "sync:astro": "node scripts/sync-astro-public.mjs",
     "prebuild": "node scripts/sync-astro-public.mjs && node scripts/write-vercel-config.mjs",
     "build": "astro build",
-    "postbuild": "node scripts/write-cloudflare-files.mjs",
+    "postbuild": "node scripts/optimise-html.mjs && node scripts/write-cloudflare-files.mjs",
     "preview": "astro preview",
     "start": "astro preview --host",
     "dev": "node scripts/sync-astro-public.mjs && astro dev",
@@ -23,6 +23,8 @@
     "astro": "^7.5.3",
     "cheerio": "^1.2.0",
     "gsap": "^3.15.1",
-    "marked": "^18.4.4"
+    "marked": "^18.4.4",
+    "postcss": "^8.5.35",
+    "sharp": "^0.35.6"
   }
 }

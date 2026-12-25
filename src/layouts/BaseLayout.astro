@@ -4,6 +4,8 @@ import Footer from '../components/Footer.astro';
 import SeoHead from '../components/SeoHead.astro';
 import '@fontsource-variable/baloo-2/wght.css';
 import '@fontsource-variable/nunito-sans/wght.css';
+import baloo from '@fontsource-variable/baloo-2/files/baloo-2-latin-wght-normal.woff2?url';
+import nunito from '@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2?url';
 import '../styles/site.css';
 
 const {
@@ -29,11 +31,13 @@ const {
 <!DOCTYPE html>
 <html lang={lang}>
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {[baloo, nunito].map((font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin>)}
     <script is:inline>
 (function(){
   function loadGtm(){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-TS95HFR5');}
-  if('requestIdleCallback' in window){requestIdleCallback(loadGtm,{timeout:3000});}
-  else{window.addEventListener('load',loadGtm,{once:true});}
+  window.addEventListener('load',function(){'requestIdleCallback' in window?requestIdleCallback(loadGtm,{timeout:2000}):loadGtm();},{once:true});
 })();
     </script>
     <SeoHead

@@ -1,8 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CasinoMotion from '../../components/CasinoMotion.astro';
+import Onward from '../../components/Onward.astro';
 import OceanHero from '../../components/OceanHero.astro';
 import { licenceOf } from '../../lib/licences.mjs';
+import { pagesAbout } from '../../lib/related.mjs';
 import { listReviews } from '../../lib/reviews.mjs';
 import { actor, pose, scenesFromBody, thing } from '../../lib/scenes.mjs';
 import { SITE } from '../../lib/site.mjs';
@@ -114,6 +116,7 @@ const jsonLd = [
             </div>
         </section>
         <div class="wrap doc scenes" id="cr-review" set:html={body} />
+        <Onward id="related-h2" title={`More about ${review.name}`} note="Comparisons and alternatives" links={pagesAbout(review.name)} />
         {others.length > 0 && (
             <nav class="wrap others" aria-labelledby="others-h2">
                 <h2 id="others-h2">Other casinos marked "{licence.label.toLowerCase()}"</h2>

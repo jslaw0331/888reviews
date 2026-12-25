@@ -1,13 +1,17 @@
+import { awake, canHover } from './awake.js';
+
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Plays a one-shot sheet, eight frames across, on an actor that shows its still picture until the sheet is ready. */
-export function actor(card, frames, length, first = 0) {
+/** Plays a one-shot sheet, eight frames across, on an actor that shows its still picture until the sheet is ready.
+ *  The sheet is fetched when the actor comes near, or with `onDemand` only when play.load() is called. */
+export function actor(card, frames, length, first = 0, onDemand = false) {
     const el = card.querySelector('.play__act');
     const rows = frames / 8;
     let ready = false;
-    new IntersectionObserver(async (entries, watcher) => {
-        if (!entries[0].isIntersecting || still) return;
-        watcher.disconnect();
+    let loading;
+    const load = () => (loading ??= fetchSheet());
+    const fetchSheet = async () => {
+        if (still) return;
         const sheet = new Image();
         sheet.src = el.firstElementChild.src.replace('.webp', '-move.webp');
         try {
@@ -20,7 +24,14 @@ export function actor(card, frames, length, first = 0) {
         el.replaceChildren();
         ready = true;
         if (first) show(first);
-    }, { rootMargin: '300px' }).observe(card);
+    };
+    if (!onDemand) {
+        new IntersectionObserver((entries, watcher) => {
+            if (!entries[0].isIntersecting) return;
+            watcher.disconnect();
+            awake.then(load);
+        }, { rootMargin: '300px' }).observe(card);
+    }
     const show = (f) => {
         if (ready) el.style.backgroundPosition = `${((f % 8) / 7) * 100}% ${(Math.floor(f / 8) / (rows - 1)) * 100}%`;
     };
@@ -37,18 +48,21 @@ export function actor(card, frames, length, first = 0) {
         requestAnimationFrame(step);
     };
     play.show = show;
+    play.load = load;
     return play;
 }
 
-/** Plays an actor's one-shot sheet whenever it is pointed at or tapped, never on top of itself. */
+/** Plays an actor's one-shot sheet whenever it is pointed at or tapped, never on top of itself.
+ *  Touch screens fetch the sheet on the first tap, so nobody pays for a trick they never see. */
 export function onTouch(query, frames, length) {
     const art = document.querySelector(query);
     if (!art) return;
-    const play = actor(art, frames, length);
+    const play = actor(art, frames, length, 0, !canHover);
     let busy = false;
-    const go = () => {
+    const go = async () => {
         if (busy) return;
         busy = true;
+        await play.load();
         play();
         setTimeout(() => (busy = false), length);
     };

@@ -83,13 +83,18 @@ const config = {
             source: '/ms/:path*',
             headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
         },
+        // Only names with a hash in them may be kept for good. A picture that is made again keeps its name.
         {
-            source: '/assets/(.*)',
+            source: '/_astro/(.*)',
             headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
         },
         {
+            source: '/assets/(.*)',
+            headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
+        },
+        {
             source: '/media/(.*)',
-            headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+            headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
         },
     ],
 };

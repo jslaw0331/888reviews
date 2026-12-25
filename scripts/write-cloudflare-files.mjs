@@ -56,10 +56,12 @@ fs.writeFileSync(
     path.join(dist, '_headers'),
     `/ms/*
   X-Robots-Tag: noindex, follow
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 /media/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 `,
 );
 

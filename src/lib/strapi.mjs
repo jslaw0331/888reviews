@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { marked } from 'marked';
-import { PLACEHOLDER_IMAGE, escapeHtml } from './site.mjs';
+import { DEFAULT_OG_IMAGE, PLACEHOLDER_IMAGE, SITE, escapeHtml } from './site.mjs';
 
 const ROOT = process.cwd();
 const DATA_DIR = path.join(ROOT, 'data', 'strapi');
@@ -71,7 +71,36 @@ export function coverUrl(row) {
     return img.url || img.formats?.medium?.url || PLACEHOLDER_IMAGE;
 }
 
+/** The picture for shared links: the post's own cover, or the site's share picture while it only has the stock photo. */
+export function shareImage(row) {
+    const url = coverUrl(row);
+    if (url === PLACEHOLDER_IMAGE) return DEFAULT_OG_IMAGE;
+    return url.startsWith('http') ? url : `${SITE}${url}`;
+}
+
+/** Structured data that guides and news stories have in common. */
+export function articleData(row) {
+    return {
+        image: shareImage(row),
+        ...(row.publishedAt ? { datePublished: row.publishedAt } : {}),
+        ...(row.updatedAt || row.publishedAt ? { dateModified: [row.updatedAt, row.publishedAt].filter(Boolean).sort().at(-1) } : {}),
+        author: { '@type': 'Organization', name: '888reviews editorial desk', url: `${SITE}/editorial-team` },
+    };
+}
+
+/** Links to articles that aren't finished only lead to a redirect, so their words stay and the link goes. */
+function unlinkUnfinished(html) {
+    const unfinished = new Set(incompletePosts().map(postHref));
+    return html.replace(/<a\b[^>]*\bhref="([^"#?]*)[^"]*"[^>]*>([\s\S]*?)<\/a>/gi, (link, href, text) =>
+        unfinished.has(href.replace(SITE, '').replace(/\/$/, '')) ? text : link,
+    );
+}
+
 export function renderPostBody(row) {
+    return unlinkUnfinished(postBody(row));
+}
+
+function postBody(row) {
     const raw = String(row.bodyLinked || row.bodyRaw || '').trim();
     if (!raw) return `<p>${escapeHtml(row.excerpt || '')}</p>`;
     if (/<[a-z][\s\S]*>/i.test(raw) && !raw.trim().startsWith('#')) return raw;
