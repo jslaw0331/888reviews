@@ -33,6 +33,10 @@ const SLOT_ART = {
     'book-of-dead': 'slot-book',
     aviator: 'news-rocket',
     'le-fisherman': 'slot-hat',
+    'mega-moolah': 'cup-jackpot',
+    'gonzo-s-quest': 'news-helmet',
+    starburst: 'slot-star',
+    'space-wars': 'news-alien',
 };
 
 /** Slot reviews, except those whose data still names a casino as the maker of the game. */
