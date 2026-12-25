@@ -13,3 +13,6 @@ The `redesign` branch runs on Cloudflare as a Worker in front of the static site
 
 Connecting 888reviews.com to the Worker releases the site: that address has no
 password.
+
+A build log without a line like `Cloudflare: 157 pages, 313 redirects` used the
+wrong branch: check the Git branch in Settings > Build.
