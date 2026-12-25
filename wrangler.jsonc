@@ -1,4 +1,4 @@
-// Cloudflare: the static site in dist/, behind the Worker that locks test copies.
+// Cloudflare: the static site in dist/, behind the Worker that keeps test copies out of search.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "888reviews",
